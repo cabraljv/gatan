@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e65092169e7024547ba7f8a5ce167136, type: 3}
+  m_Name: DioramaTheme
+  m_EditorClassIdentifier: Camitan.Content::Camitan.Content.VisualTheme
+  terrains:
+  - terrain: Forest
+    variants:
+    - {fileID: 919132149155446097, guid: c8ddfa4460b80f143a7be699b7791bd8, type: 3}
+    - {fileID: 919132149155446097, guid: d02f829b64f080e439345ccd3c15e97c, type: 3}
+    - {fileID: 919132149155446097, guid: 9369d25d600b4a84783ca3864d660de0, type: 3}
+  - terrain: Pasture
+    variants:
+    - {fileID: 919132149155446097, guid: bc8d0a1b0555d054ab9bb671a9f17f0e, type: 3}
+    - {fileID: 919132149155446097, guid: 0d0b80c298ba5474abbdc92b3fce6af7, type: 3}
+    - {fileID: 919132149155446097, guid: 7f9aa0ba8c205b542870c9df7a56790a, type: 3}
+  - terrain: Fields
+    variants:
+    - {fileID: 919132149155446097, guid: 589dc7b0af3946b40923f32c708f4aef, type: 3}
+    - {fileID: 919132149155446097, guid: cb66e6f4ae5f3e544b07b3a8958e6e27, type: 3}
+    - {fileID: 919132149155446097, guid: 11cfc9a970853324c8b8b631d8501070, type: 3}
+  - terrain: Hills
+    variants:
+    - {fileID: 919132149155446097, guid: 47b2a674a575861428938d2b11792ce3, type: 3}
+    - {fileID: 919132149155446097, guid: b310cc4fc63ef6b49b1701683708829d, type: 3}
+    - {fileID: 919132149155446097, guid: fe38e0573b7db5c419eb7a44a1037fae, type: 3}
+  - terrain: Mountains
+    variants:
+    - {fileID: 919132149155446097, guid: 47dfcd125eda8b54c904a631ef310acf, type: 3}
+    - {fileID: 919132149155446097, guid: 583517b1cd9a578408be1466203c50cd, type: 3}
+    - {fileID: 919132149155446097, guid: fc9fd4025bf65634086612612f5ff5f0, type: 3}
+  - terrain: Desert
+    variants:
+    - {fileID: 919132149155446097, guid: 65a293556ffe0494bb43b167df50c5a8, type: 3}
+    - {fileID: 919132149155446097, guid: ff39c7eee2b93ad45a0e9600966c34db, type: 3}
+    - {fileID: 919132149155446097, guid: 1e077b3c231674849a4291cc2088fdd7, type: 3}
+  numberTokens:
+  - number: 2
+    model: {fileID: 919132149155446097, guid: d5851c42cd99aa24c998da26f5eaf0c8, type: 3}
+  - number: 3
+    model: {fileID: 919132149155446097, guid: 4e7d6788c8c5c7e4bb0d05b37812408b, type: 3}
+  - number: 4
+    model: {fileID: 919132149155446097, guid: 1389255de73059d4d8c3d436a95fbccb, type: 3}
+  - number: 5
+    model: {fileID: 919132149155446097, guid: b08c3e3512a994e4b89bd1c309f1208c, type: 3}
+  - number: 6
+    model: {fileID: 919132149155446097, guid: 66c41628d675f3844bf0e6be730b960f, type: 3}
+  - number: 8
+    model: {fileID: 919132149155446097, guid: 406e1b67a41bcdc4c8f91ad1f39d215d, type: 3}
+  - number: 9
+    model: {fileID: 919132149155446097, guid: 8de932ad0535ac94e89774774582a31f, type: 3}
+  - number: 10
+    model: {fileID: 919132149155446097, guid: ba19840a81f12c84c8bf81314b1824cf, type: 3}
+  - number: 11
+    model: {fileID: 919132149155446097, guid: 5b86d97f6a289b243ba498c19a165fee, type: 3}
+  - number: 12
+    model: {fileID: 919132149155446097, guid: 4a147fd5806e6d845a5f7e49a387cbb4, type: 3}
+  tileTopHeight: 0.12
+  settlement: {fileID: 919132149155446097, guid: 44039ccc550a5ab4daa42a3e0b0796c1, type: 3}
+  city: {fileID: 919132149155446097, guid: b4537d1d8c5e8804baf1637ec3029bbb, type: 3}
+  road: {fileID: 919132149155446097, guid: 8e6d3b048a05df340aceb0869c74173d, type: 3}
+  bandit: {fileID: 919132149155446097, guid: d1b826eebac32f14b89fbf2a1499e3c9, type: 3}
+  harbor: {fileID: 919132149155446097, guid: 9e978967ef840374bbb19c83a3c6b057, type: 3}
+  modelMaterial: {fileID: 2100000, guid: 75b57ea2c917ad74389787c20654bd02, type: 2}
+  waterMaterial: {fileID: 2100000, guid: e78178cdb85caf14b83eaa5b1be00e44, type: 2}
+  waterHeight: -0.02
+  waterSize: 90
+  playerColors:
+  - {r: 0.8, g: 0.2, b: 0.18, a: 1}
+  - {r: 0.18, g: 0.4, b: 0.8, a: 1}
+  - {r: 0.95, g: 0.76, b: 0.18, a: 1}
+  - {r: 0.26, g: 0.66, b: 0.38, a: 1}
+  genericHarborColor: {r: 0.95, g: 0.95, b: 0.92, a: 1}
+  resourceColors:
+  - key: Wood
+    color: {r: 0.24, g: 0.52, b: 0.24, a: 1}
+  - key: Brick
+    color: {r: 0.78, g: 0.36, b: 0.2, a: 1}
+  - key: Wool
+    color: {r: 0.62, g: 0.86, b: 0.42, a: 1}
+  - key: Grain
+    color: {r: 0.96, g: 0.8, b: 0.26, a: 1}
+  - key: Ore
+    color: {r: 0.5, g: 0.56, b: 0.66, a: 1}
