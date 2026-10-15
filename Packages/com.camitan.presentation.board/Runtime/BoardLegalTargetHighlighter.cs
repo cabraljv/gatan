@@ -15,7 +15,7 @@ namespace Camitan.Presentation.Board
     {
         [SerializeField, Min(0.01f)] private float hexRadius = 1f;
         [SerializeField, Min(0f)] private float surfaceHeight = 0.14f;
-        [SerializeField, Min(0.01f)] private float markerRadius = 0.2f;
+        [SerializeField, Min(0.01f)] private float markerRadius = 0.15f;
         [SerializeField, Min(0.01f)] private float roadWidth = 0.15f;
 
         private readonly List<Mesh> meshes = new List<Mesh>();

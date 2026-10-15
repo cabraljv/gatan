@@ -9,10 +9,10 @@ namespace Camitan.Presentation.Board
     {
         [SerializeField] private Transform? cameraTransform;
         [SerializeField] private Vector3 focusPoint;
-        [SerializeField, Range(20f, 80f)] private float pitch = 48f;
-        [SerializeField] private float yaw = 35f;
-        [SerializeField, Min(0.1f)] private float distance = 18f;
-        [SerializeField, Min(0.1f)] private float minimumDistance = 7f;
+        [SerializeField, Range(20f, 80f)] private float pitch = 52f;
+        [SerializeField] private float yaw = 0f;
+        [SerializeField, Min(0.1f)] private float distance = 11.5f;
+        [SerializeField, Min(0.1f)] private float minimumDistance = 4.5f;
         [SerializeField, Min(0.1f)] private float maximumDistance = 32f;
         [SerializeField, Min(0.01f)] private float panUnitsPerInput = 0.045f;
         [SerializeField, Min(0.001f)] private float orbitDegreesPerInput = 0.18f;

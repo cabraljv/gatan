@@ -97,6 +97,9 @@ namespace Camitan.Presentation.Board.Tests
             Assert.That(Children(view, "City"), Has.Length.EqualTo(1));
             Assert.That(Children(view, "Road"), Has.Length.EqualTo(1));
             Assert.That(Children(view, "Bandit"), Has.Length.EqualTo(1));
+            Assert.That(definition.Hexes.Single(hex => hex.Position == definition.BanditPosition).NumberToken, Is.Null);
+            Assert.That(Children(view, "Bandit")[0].transform.localPosition.y, Is.EqualTo(theme.TileTopHeight).Within(0.0001f),
+                "Without a number token the bandit stands directly on the tile.");
             var accent = Children(view, "Settlement")[0].GetComponentInChildren<MeshRenderer>().sharedMaterial.GetColor("_AccentColor");
             Assert.That(accent, Is.EqualTo(theme.GetPlayerColor(1)));
         }

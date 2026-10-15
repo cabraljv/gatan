@@ -94,7 +94,7 @@ namespace Camitan.Presentation.Board.Tests
 
                 Assert.That(rig.FocusPoint, Is.Not.EqualTo(Vector3.zero));
                 Assert.That(rig.Pitch, Is.EqualTo(25f).Within(0.001f));
-                Assert.That(rig.Distance, Is.EqualTo(7f).Within(0.001f));
+                Assert.That(rig.Distance, Is.EqualTo(4.5f).Within(0.001f), "Close zoom lets players inspect the diorama models.");
                 Assert.That(cameraObject.transform.position, Is.Not.EqualTo(rig.FocusPoint));
             }
             finally

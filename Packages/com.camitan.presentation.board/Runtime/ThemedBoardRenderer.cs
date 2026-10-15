@@ -19,6 +19,8 @@ namespace Camitan.Presentation.Board
         private readonly List<GameObject> instances = new List<GameObject>();
         private readonly List<UnityEngine.Object> ownedAssets = new List<UnityEngine.Object>();
         private readonly Dictionary<Color, Material> accentMaterials = new Dictionary<Color, Material>();
+        private readonly HashSet<AxialCoord> tokenHexes = new HashSet<AxialCoord>();
+        private const float TokenHeight = 0.047f;
 
         internal ThemedBoardRenderer(Transform parent, VisualTheme theme, float hexRadius)
         {
@@ -42,8 +44,11 @@ namespace Camitan.Presentation.Board
                 {
                     var token = theme.GetNumberToken(hex.NumberToken.Value);
                     if (token != null)
+                    {
+                        tokenHexes.Add(hex.Position);
                         Spawn(token, "Number Token " + hex.NumberToken.Value,
                             HexCenter(hex.Position) + Vector3.up * SurfaceHeight, Quaternion.identity, null);
+                    }
                 }
             }
 
@@ -75,7 +80,9 @@ namespace Camitan.Presentation.Board
         internal void CreateBandit(AxialCoord position)
         {
             if (theme.Bandit == null) return;
-            Spawn(theme.Bandit, "Bandit", HexCenter(position) + Vector3.up * (SurfaceHeight + 0.047f),
+            // The bandit stands on the number token when the hex has one, covering it like the physical piece.
+            var lift = tokenHexes.Contains(position) ? TokenHeight : 0f;
+            Spawn(theme.Bandit, "Bandit", HexCenter(position) + Vector3.up * (SurfaceHeight + lift),
                 Quaternion.Euler(0f, 180f, 0f), null);
         }
 
@@ -86,6 +93,7 @@ namespace Camitan.Presentation.Board
             instances.Clear();
             ownedAssets.Clear();
             accentMaterials.Clear();
+            tokenHexes.Clear();
         }
 
         private void CreateHarbor(BoardDefinition definition, HarborDefinition harbor)
