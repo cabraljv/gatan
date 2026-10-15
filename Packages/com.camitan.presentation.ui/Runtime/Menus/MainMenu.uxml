@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="../Theme/CamitanTheme.uss" />
+  <ui:Style src="Menus.uss" />
+  <!-- Transparent screen: the orbiting demo board stays visible around the logo and the button stack. -->
+  <ui:VisualElement name="mainMenuScreen" class="cm-root menu-screen menu-screen--main" picking-mode="Ignore">
+    <ui:VisualElement name="mainLogo" class="logo menu-logo" picking-mode="Ignore" />
+    <ui:VisualElement name="mainButtons" class="cm-panel cm-panel--raised menu-main-stack">
+      <ui:Button name="continueButton" class="cm-button cm-button--large cm-button--primary menu-main-button" />
+      <ui:Button name="newGameButton" class="cm-button cm-button--large menu-main-button" />
+      <ui:Button name="optionsButton" class="cm-button cm-button--large menu-main-button" />
+      <ui:Button name="quitButton" class="cm-button cm-button--large menu-main-button" />
+    </ui:VisualElement>
+    <ui:Label name="footerLabel" class="cm-label cm-label--muted menu-footer" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

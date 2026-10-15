@@ -1,0 +1,100 @@
+/*
+ * Menu screens (main menu, new game, options): layout only.
+ * Colors, panels, buttons, and icons come from ../Theme/CamitanTheme.uss.
+ */
+
+.menu-screen {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+}
+
+/* ---- main menu ---- */
+.menu-screen--main {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 32px 16px 16px 16px;
+}
+.menu-logo {
+  width: 70%;
+  max-width: 720px;
+  height: 30%;
+  min-height: 120px;
+  max-height: 260px;
+  flex-shrink: 1;
+  margin-bottom: 24px;
+}
+.menu-main-stack {
+  width: 340px;
+  max-width: 90%;
+  padding: 16px 20px;
+}
+.menu-main-button { margin: 6px 0; }
+.menu-footer {
+  position: absolute;
+  bottom: 12px;
+  left: 0; right: 0;
+  -unity-text-align: middle-center;
+  font-size: 13px;
+}
+
+/* ---- dialogs (new game, options) ---- */
+.menu-dialog {
+  width: 560px;
+  max-width: 94%;
+  max-height: 94%;
+  flex-shrink: 1;
+}
+.menu-dialog--wide { width: 760px; }
+.menu-dialog__title { margin-bottom: 12px; }
+.menu-dialog__scroll { flex-shrink: 1; flex-grow: 1; }
+.menu-section { margin-top: 14px; }
+.menu-hint { font-size: 13px; margin-top: 2px; }
+
+/* Board cards: two selectable choices side by side, stacked when narrow. */
+.menu-card-row { flex-direction: row; flex-wrap: wrap; margin: 0 -4px; }
+.menu-card {
+  flex-grow: 1;
+  flex-basis: 240px;
+  min-height: 88px;
+  margin: 4px;
+  padding: 10px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.menu-card__name { margin-bottom: 2px; }
+.menu-card__hint { font-size: 13px; -unity-font-style: normal; -unity-text-align: upper-left; }
+
+/* Seed and victory point target. */
+.menu-field-row { flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
+.menu-field { margin-right: 20px; }
+.menu-field--grow { flex-grow: 1; flex-basis: 260px; }
+.menu-seed-field { flex-grow: 1; min-height: 44px; margin: 0 8px 0 0; font-size: 18px; }
+.menu-seed-field > #unity-text-input { padding: 6px 10px; -unity-text-align: middle-left; }
+
+.menu-stepper { align-items: center; }
+.menu-stepper__button { width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0; }
+.menu-stepper__value { width: 56px; -unity-text-align: middle-center; font-size: 22px; }
+/* Minus and plus glyphs drawn as bars so no literal text is needed. */
+.menu-glyph {
+  position: absolute;
+  background-color: var(--cm-text);
+  border-radius: 2px;
+}
+.menu-glyph--horizontal { width: 18px; height: 4px; left: 13px; top: 20px; }
+.menu-glyph--vertical { width: 4px; height: 18px; left: 20px; top: 13px; }
+
+/* Rival rows. */
+.menu-rival { margin-top: 8px; }
+.menu-rival__header { margin-bottom: 2px; }
+.menu-rival__name { margin-left: 8px; -unity-font-style: bold; }
+
+/* Segmented choices (rival style, language, speed, quality, fullscreen). */
+.menu-choice-row { flex-direction: row; flex-wrap: wrap; margin: 0 -4px; }
+.menu-choice { flex-grow: 1; flex-basis: 110px; margin: 4px; }
+.menu-choice--icon { flex-direction: row; justify-content: center; align-items: center; }
+.menu-choice__label { margin-left: 8px; -unity-font-style: bold; }
+
+.menu-player-hint { margin-top: 14px; }
+.menu-player-hint__label { margin-left: 8px; }
