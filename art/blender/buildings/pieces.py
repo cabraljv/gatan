@@ -137,13 +137,13 @@ def build_number_token(number):
     hot = number in (6, 8)
     ink = color("ink_red") if hot else color("ink")
     mesh = _digit_mesh(str(number))
-    size = 0.24 if number < 10 else 0.2
-    b.merge_mesh(mesh, Matrix.Translation((0.0, 0.035, 0.047)) @ Matrix.Diagonal((size, size, 1.0, 1.0)), ink)
+    size = 0.32 if number < 10 else 0.27
+    b.merge_mesh(mesh, Matrix.Translation((0.0, 0.045, 0.047)) @ Matrix.Diagonal((size, size, 1.0, 1.0)), ink)
     bpy.data.meshes.remove(mesh)
     pips = 6 - abs(7 - number)
     for i in range(pips):
         x = (i - (pips - 1) / 2) * 0.034
-        b.sphere((x, -0.14, 0.047), 0.013, ink, subdivisions=0, scale=(1.0, 1.0, 0.5))
+        b.sphere((x, -0.16, 0.047), 0.014, ink, subdivisions=0, scale=(1.0, 1.0, 0.5))
     return b.to_object(f"NumberToken_{number}")
 
 

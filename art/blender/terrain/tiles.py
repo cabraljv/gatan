@@ -154,9 +154,13 @@ def brick_stack(b, p, angle, layers=3):
 
 
 def clay_mound(b, p, s):
-    tone = shade(color("clay"), b.rng.uniform(0.85, 1.05))
-    b.sphere((p.x, p.y, TILE_TOP - s * 0.25), s, tone, subdivisions=2, jitter=s * 0.05, scale=(1.3, 1.0, 0.65),
-             rotation_z=b.rng.uniform(0, math.tau))
+    tone = mix(color("clay"), color("clay_dark"), b.rng.uniform(0.15, 0.55))
+    rot = b.rng.uniform(0, math.tau)
+    b.sphere((p.x, p.y, TILE_TOP - s * 0.3), s, tone, subdivisions=2, jitter=s * 0.05, scale=(1.25, 1.0, 1.0),
+             rotation_z=rot)
+    # grassy crown so the mounds read as hills, not splotches
+    b.sphere((p.x, p.y, TILE_TOP + s * 0.42), s * 0.62, shade(color("grass"), 0.9), subdivisions=2,
+             scale=(1.25, 1.0, 0.55), rotation_z=rot)
 
 
 def peak(b, p, h, r, snow=True):
@@ -300,7 +304,7 @@ def build_hills(b, variant):
     mounds = scatter(b.rng, 5, 0.46, 0.7, 0.22, avoid=[TOKEN_AVOID, (kiln_pos.x, kiln_pos.y, 0.25)],
                      attempts=1500)
     for p in mounds:
-        clay_mound(b, p, b.rng.uniform(0.15, 0.2))
+        clay_mound(b, p, b.rng.uniform(0.13, 0.17))
     avoid = [TOKEN_AVOID, (kiln_pos.x, kiln_pos.y, 0.18)] + [(m.x, m.y, 0.2) for m in mounds]
     if variant != 1:
         kiln(b, kiln_pos)

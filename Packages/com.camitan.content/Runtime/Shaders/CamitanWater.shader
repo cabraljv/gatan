@@ -5,10 +5,10 @@ Shader "Camitan/StylizedWater"
     {
         _ShallowColor ("Shallow Color", Color) = (0.36, 0.78, 0.82, 1)
         _DeepColor ("Deep Color", Color) = (0.08, 0.30, 0.52, 1)
-        _ShallowRadius ("Shallow Radius", Float) = 5.2
-        _ShallowFalloff ("Shallow Falloff", Float) = 5.0
+        _ShallowRadius ("Shallow Radius", Float) = 4.6
+        _ShallowFalloff ("Shallow Falloff", Float) = 7.0
         _GlintColor ("Glint Color", Color) = (0.85, 0.95, 1, 1)
-        _GlintStrength ("Glint Strength", Range(0, 1)) = 0.35
+        _GlintStrength ("Glint Strength", Range(0, 1)) = 0.22
         _WaveScale ("Wave Scale", Float) = 2.4
         _WaveSpeed ("Wave Speed", Float) = 0.6
     }
@@ -71,9 +71,10 @@ Shader "Camitan/StylizedWater"
                 half depth = saturate((length(p) - _ShallowRadius) / max(_ShallowFalloff, 0.001));
                 half3 color = lerp(_ShallowColor.rgb, _DeepColor.rgb, depth);
 
-                float waves = sin(p.x * _WaveScale + t) * sin(p.y * _WaveScale * 0.83 - t * 0.7)
-                    + 0.5 * sin((p.x + p.y) * _WaveScale * 1.7 + t * 1.3);
-                half glint = smoothstep(1.05, 1.35, waves) * _GlintStrength * (1.0h - depth * 0.6h);
+                // Long, thin crests drifting across the sea, broken up by a slower cross wave.
+                float crest = sin(p.y * _WaveScale + sin(p.x * _WaveScale * 0.37 + t * 0.5) * 1.6 + t);
+                float breakup = sin(p.x * _WaveScale * 0.53 - t * 0.8) * sin(p.y * _WaveScale * 0.21 + t * 0.3);
+                half glint = smoothstep(0.93, 1.0, crest) * smoothstep(0.1, 0.6, breakup) * _GlintStrength;
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half shadow = lerp(0.65h, 1.0h, mainLight.shadowAttenuation);

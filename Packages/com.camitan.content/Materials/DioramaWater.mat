@@ -25,9 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _GlintStrength: 0.35
-    - _ShallowFalloff: 5
-    - _ShallowRadius: 5.2
+    - _GlintStrength: 0.14
+    - _ShallowFalloff: 7
+    - _ShallowRadius: 4.6
     - _WaveScale: 2.4
     - _WaveSpeed: 0.6
     m_Colors:
