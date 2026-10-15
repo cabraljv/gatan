@@ -1,6 +1,6 @@
 # ADR 0001: Use the URP 3D Template for the 2.5D Board
 
-- Status: Accepted
+- Status: Accepted (platform scope superseded by [ADR 0003](0003-platform-agnostic-targets.md))
 - Date: 2026-10-15
 
 ## Context

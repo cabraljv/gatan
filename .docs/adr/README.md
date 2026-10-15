@@ -3,3 +3,22 @@
 This directory records durable technical decisions for Camitan.
 
 Create each ADR as `NNNN-short-title.md` and include its status, context, decision, and consequences. Do not rewrite an accepted decision to hide a later change; add a superseding ADR and link the records.
+
+## Index
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-urp-3d-diorama.md) | Use the URP 3D template for the 2.5D board | Accepted (platform scope superseded by 0003) |
+| [0002](0002-local-git-and-conventional-commits.md) | Use local Git with Conventional Commits | Accepted |
+| [0003](0003-platform-agnostic-targets.md) | Platform-agnostic targets with a mobile-ready path | Accepted |
+| [0004](0004-modular-upm-packages.md) | Modules as embedded UPM packages with enforced layering | Accepted |
+| [0005](0005-pure-core-tested-with-dotnet.md) | Pure C# modules tested with `dotnet test` | Accepted |
+| [0006](0006-command-event-deterministic-engine.md) | Deterministic command → validation → events engine | Accepted |
+| [0007](0007-test-pyramid-and-tooling.md) | Test pyramid and tooling first | Accepted |
+| [0008](0008-bots-playerview-heuristic-then-ismcts.md) | Fair bots via PlayerView, heuristic first, then ISMCTS | Accepted |
+| [0009](0009-art-as-code-pipeline.md) | Art as code | Accepted |
+| [0010](0010-ui-toolkit-input-system-localization.md) | UI Toolkit, semantic input, and localization from day one | Accepted |
+| [0011](0011-game-session-and-multiplayer-direction.md) | Game session abstraction and multiplayer direction | Accepted |
+| [0012](0012-ip-safe-terminology.md) | IP-safe terminology and identity | Accepted |
+| [0013](0013-replay-based-saves.md) | Replay-based saves with versioned JSON | Accepted |
+| [0014](0014-documentation-conventions.md) | Documentation conventions: AGENTS.md per module and `.docs/` | Accepted |
