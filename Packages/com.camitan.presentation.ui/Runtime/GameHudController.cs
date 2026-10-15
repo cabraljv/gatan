@@ -16,7 +16,7 @@ namespace Camitan.Presentation.UI
     /// <summary>Runtime UI Toolkit HUD. The app owns session construction and event animation.</summary>
     public sealed class GameHudController : MonoBehaviour
     {
-        private const string TableName = "Camitan UI";
+        private const string TableName = UiStringCatalog.TableName;
         [SerializeField] private UIDocument? _document;
         private IGameSession? _session;
         private PlayerId _player;

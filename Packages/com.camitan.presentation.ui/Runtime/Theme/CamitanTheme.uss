@@ -1,0 +1,205 @@
+/*
+ * Camitan UI theme: shared tokens, components, and icon classes for every screen.
+ * Direction (art/ui/README.md): crafted miniature objects, walnut panels, brass trim, parchment cards.
+ * Feature stylesheets (Menus/*.uss, Hud/*.uss) build on these classes; keep colors here.
+ */
+
+:root {
+  --cm-walnut: rgba(36, 26, 19, 0.94);
+  --cm-walnut-solid: rgb(36, 26, 19);
+  --cm-walnut-light: rgba(62, 45, 31, 0.96);
+  --cm-brass: rgb(214, 172, 92);
+  --cm-brass-dim: rgba(214, 172, 92, 0.55);
+  --cm-parchment: rgb(242, 228, 194);
+  --cm-parchment-dark: rgb(222, 201, 156);
+  --cm-ink: rgb(58, 41, 27);
+  --cm-ink-muted: rgb(110, 88, 64);
+  --cm-text: rgb(246, 238, 218);
+  --cm-text-muted: rgb(198, 184, 156);
+  --cm-teal: rgb(30, 78, 70);
+  --cm-teal-light: rgb(42, 104, 92);
+  --cm-danger: rgb(168, 52, 40);
+  --cm-success: rgb(60, 128, 64);
+  --cm-shadow: rgba(0, 0, 0, 0.45);
+  --cm-player-0: rgb(204, 51, 46);
+  --cm-player-1: rgb(46, 102, 204);
+  --cm-player-2: rgb(242, 194, 46);
+  --cm-player-3: rgb(66, 168, 97);
+}
+
+/* ---- layout helpers ---- */
+.cm-root { flex-grow: 1; color: var(--cm-text); font-size: 16px; }
+.cm-row { flex-direction: row; align-items: center; }
+.cm-column { flex-direction: column; }
+.cm-grow { flex-grow: 1; }
+.cm-hidden { display: none; }
+
+/* ---- panels ---- */
+.cm-panel {
+  background-color: var(--cm-walnut);
+  border-width: 2px;
+  border-color: var(--cm-brass-dim);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.cm-panel--raised { border-color: var(--cm-brass); }
+.cm-parchment {
+  background-color: var(--cm-parchment);
+  border-width: 2px;
+  border-color: var(--cm-parchment-dark);
+  border-radius: 8px;
+  color: var(--cm-ink);
+  padding: 10px 12px;
+}
+.cm-divider { height: 2px; margin: 10px 0; background-color: var(--cm-brass-dim); }
+
+/* ---- text ---- */
+.cm-title { color: var(--cm-brass); font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.cm-heading { color: var(--cm-brass); font-size: 18px; -unity-font-style: bold; margin-bottom: 6px; }
+.cm-label { color: var(--cm-text); white-space: normal; }
+.cm-label--muted { color: var(--cm-text-muted); }
+.cm-label--ink { color: var(--cm-ink); }
+.cm-number { -unity-font-style: bold; font-size: 18px; }
+
+/* ---- buttons (min touch target 44px) ---- */
+.cm-button {
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 8px 16px;
+  background-color: var(--cm-walnut-light);
+  border-width: 2px;
+  border-color: var(--cm-brass-dim);
+  border-radius: 8px;
+  color: var(--cm-text);
+  font-size: 16px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+  transition-duration: 0.12s;
+  transition-property: background-color, border-color, scale;
+}
+.cm-button:hover { border-color: var(--cm-brass); background-color: rgb(84, 61, 41); }
+.cm-button:active { scale: 0.97 0.97; }
+.cm-button:disabled { opacity: 0.45; }
+.cm-button--primary { background-color: var(--cm-teal); border-color: var(--cm-brass); }
+.cm-button--primary:hover { background-color: var(--cm-teal-light); }
+.cm-button--danger { background-color: var(--cm-danger); }
+.cm-button--large { min-height: 56px; font-size: 20px; padding: 10px 28px; }
+.cm-button--selected { border-color: var(--cm-brass); background-color: var(--cm-teal); }
+
+/* Square button showing an icon; add an icon--* class on the button or on a child .cm-icon. */
+.cm-icon-button {
+  width: 64px;
+  height: 64px;
+  margin: 4px;
+  padding: 4px;
+  background-color: var(--cm-walnut-light);
+  border-width: 2px;
+  border-color: var(--cm-brass-dim);
+  border-radius: 12px;
+  -unity-background-scale-mode: scale-to-fit;
+  transition-duration: 0.12s;
+  transition-property: border-color, scale, background-color;
+}
+.cm-icon-button:hover { border-color: var(--cm-brass); scale: 1.06 1.06; }
+.cm-icon-button:disabled { opacity: 0.35; scale: 1 1; }
+.cm-icon-button--large { width: 88px; height: 88px; border-radius: 16px; }
+.cm-icon-button--small { width: 48px; height: 48px; border-radius: 10px; }
+
+/* ---- icons ---- */
+.cm-icon { width: 40px; height: 40px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.cm-icon--small { width: 28px; height: 28px; }
+.cm-icon--large { width: 64px; height: 64px; }
+
+.icon--wood { background-image: url("/Packages/com.camitan.content/Textures/UI/Resource_Wood.png"); }
+.icon--brick { background-image: url("/Packages/com.camitan.content/Textures/UI/Resource_Brick.png"); }
+.icon--wool { background-image: url("/Packages/com.camitan.content/Textures/UI/Resource_Wool.png"); }
+.icon--grain { background-image: url("/Packages/com.camitan.content/Textures/UI/Resource_Grain.png"); }
+.icon--ore { background-image: url("/Packages/com.camitan.content/Textures/UI/Resource_Ore.png"); }
+
+.icon--roll-dice { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_RollDice.png"); }
+.icon--end-turn { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_EndTurn.png"); }
+.icon--build-road { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_BuildRoad.png"); }
+.icon--build-village { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_BuildSettlement.png"); }
+.icon--upgrade-town { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_UpgradeCity.png"); }
+.icon--buy-card { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_BuyDevelopmentCard.png"); }
+.icon--maritime-trade { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_MaritimeTrade.png"); }
+.icon--domestic-trade { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_DomesticTrade.png"); }
+.icon--discard { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_DiscardResources.png"); }
+.icon--move-bandit { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_MoveBandit.png"); }
+.icon--steal { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_StealResource.png"); }
+.icon--card-guard { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayGuard.png"); }
+.icon--card-road-crew { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayRoadCrew.png"); }
+.icon--card-bountiful-year { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayBountifulYear.png"); }
+.icon--card-monopoly { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayMonopoly.png"); }
+.icon--card-landmark { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_BuyDevelopmentCard.png"); }
+.icon--accept { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_AcceptTrade.png"); }
+.icon--reject { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_RejectTrade.png"); }
+.icon--pause { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_Pause.png"); }
+.icon--resume { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_Resume.png"); }
+.icon--save { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_Save.png"); }
+.icon--speed-one { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_SpeedOne.png"); }
+.icon--speed-two { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_SpeedTwo.png"); }
+.icon--skip { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_SkipAnimations.png"); }
+.logo { background-image: url("/Packages/com.camitan.content/Textures/UI/CamitanLogo.png"); -unity-background-scale-mode: scale-to-fit; }
+
+/* ---- player swatches ---- */
+.cm-swatch { width: 14px; height: 14px; border-radius: 7px; border-width: 2px; border-color: var(--cm-parchment); }
+.player-0 { background-color: var(--cm-player-0); }
+.player-1 { background-color: var(--cm-player-1); }
+.player-2 { background-color: var(--cm-player-2); }
+.player-3 { background-color: var(--cm-player-3); }
+.player-border-0 { border-color: var(--cm-player-0); }
+.player-border-1 { border-color: var(--cm-player-1); }
+.player-border-2 { border-color: var(--cm-player-2); }
+.player-border-3 { border-color: var(--cm-player-3); }
+
+/* ---- count badge on icons/cards ---- */
+.cm-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  background-color: var(--cm-ink);
+  border-width: 2px;
+  border-color: var(--cm-brass);
+  color: var(--cm-parchment);
+  font-size: 14px;
+  -unity-font-style: bold;
+  -unity-text-align: middle-center;
+}
+
+/* ---- modals ---- */
+.cm-backdrop {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(10, 8, 6, 0.62);
+}
+.cm-modal {
+  min-width: 380px;
+  max-width: 760px;
+  padding: 20px 24px;
+  background-color: var(--cm-walnut-solid);
+  border-width: 3px;
+  border-color: var(--cm-brass);
+  border-radius: 14px;
+}
+.cm-modal__header { flex-direction: row; align-items: center; margin-bottom: 12px; }
+.cm-modal__footer { flex-direction: row; justify-content: flex-end; margin-top: 16px; }
+.cm-modal__footer > .cm-button { margin-left: 10px; min-width: 120px; }
+
+/* ---- toast / prompt ---- */
+.cm-toast {
+  padding: 10px 18px;
+  background-color: var(--cm-walnut);
+  border-width: 2px;
+  border-color: var(--cm-brass);
+  border-radius: 20px;
+  color: var(--cm-text);
+  -unity-text-align: middle-center;
+  white-space: normal;
+}

@@ -8,6 +8,7 @@
     "com.camitan.foundation": "0.1.0",
     "com.camitan.game": "0.1.0",
     "com.camitan.session": "0.1.0",
+    "com.camitan.content": "0.1.0",
     "com.unity.localization": "1.5.13"
   },
   "author": { "name": "Camitan" }
