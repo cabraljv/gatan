@@ -45,9 +45,10 @@ namespace Camitan.App.Editor
             panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             if (panelSettings == null) throw new System.InvalidOperationException("The match HUD panel settings asset could not be loaded.");
 
-            var visualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                "Packages/com.camitan.presentation.ui/Runtime/GameHud.uxml");
+            var visualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudController.DefaultVisualTreePath);
             if (visualTree == null) throw new System.InvalidOperationException("The game HUD UXML asset could not be loaded.");
+            var menuTrees = MenuController.DefaultAssetPaths.Select(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>).ToArray();
+            if (menuTrees.Any(tree => tree == null)) throw new System.InvalidOperationException("The menu UXML assets could not be loaded.");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -113,6 +114,18 @@ namespace Camitan.App.Editor
             documentSerialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(document);
             var hud = hudObject.AddComponent<GameHudController>();
+
+            var menuObject = new GameObject("Menus");
+            var menuDocument = menuObject.AddComponent<UIDocument>();
+            menuDocument.panelSettings = panelSettings;
+            menuDocument.sortingOrder = 10;
+            var menuDocumentSerialized = new SerializedObject(menuDocument);
+            menuDocumentSerialized.FindProperty("m_PanelSettings").objectReferenceValue = panelSettings;
+            menuDocumentSerialized.ApplyModifiedPropertiesWithoutUndo();
+            var menus = menuObject.AddComponent<MenuController>();
+            menus.SetAssets(menuTrees[0], menuTrees[1], menuTrees[2]);
+            EditorUtility.SetDirty(menus);
+
             var app = hudObject.AddComponent<SampleMatchApp>();
 
             var hudSerialized = new SerializedObject(hud);
@@ -125,6 +138,8 @@ namespace Camitan.App.Editor
             appSerialized.FindProperty("hud").objectReferenceValue = hud;
             appSerialized.FindProperty("uiDocument").objectReferenceValue = document;
             appSerialized.FindProperty("boardCamera").objectReferenceValue = camera;
+            appSerialized.FindProperty("menus").objectReferenceValue = menus;
+            appSerialized.FindProperty("menuDocument").objectReferenceValue = menuDocument;
             appSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -137,14 +152,15 @@ namespace Camitan.App.Editor
             AssetDatabase.Refresh();
 
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            var savedDocument = Object.FindAnyObjectByType<UIDocument>();
-            if (savedDocument == null) throw new System.InvalidOperationException("The generated HUD document could not be reloaded.");
-            var savedDocumentSerialized = new SerializedObject(savedDocument);
-            savedDocumentSerialized.Update();
-            savedDocumentSerialized.FindProperty("m_PanelSettings").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            savedDocumentSerialized.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(savedDocument);
+            foreach (var savedDocument in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+            {
+                var savedDocumentSerialized = new SerializedObject(savedDocument);
+                savedDocumentSerialized.Update();
+                savedDocumentSerialized.FindProperty("m_PanelSettings").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+                savedDocumentSerialized.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(savedDocument);
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();

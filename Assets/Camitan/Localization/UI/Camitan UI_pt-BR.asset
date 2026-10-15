@@ -191,7 +191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2255003687
-    m_Localized: Barro
+    m_Localized: Tijolo
     m_Metadata:
       m_Items: []
   - m_Id: 2255003688
@@ -256,6 +256,674 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2255003703
     m_Localized: "Pular anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678386425856
+    m_Localized: Guarda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534720
+    m_Localized: Monumento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534721
+    m_Localized: Construtores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534722
+    m_Localized: Ano farto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534723
+    m_Localized: "Monop\xF3lio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534724
+    m_Localized: Mova o bandido e roube uma carta. Conta para a maior guarda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534725
+    m_Localized: "Vale 1 ponto de vit\xF3ria oculto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534726
+    m_Localized: "Construa 2 estradas de gra\xE7a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534727
+    m_Localized: Pegue 2 recursos quaisquer do banco.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534728
+    m_Localized: Todos os jogadores lhe entregam todas as cartas de um recurso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534729
+    m_Localized: Estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534730
+    m_Localized: Vila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534731
+    m_Localized: Cidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534732
+    m_Localized: Carta de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534733
+    m_Localized: "Voc\xEA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534734
+    m_Localized: Rival {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534735
+    m_Localized: Vermelho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534736
+    m_Localized: Azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534737
+    m_Localized: Amarelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534738
+    m_Localized: Verde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534739
+    m_Localized: Maior estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534740
+    m_Localized: Maior guarda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534741
+    m_Localized: "Pontos de vit\xF3ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534742
+    m_Localized: '{0} PV'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534743
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534744
+    m_Localized: "Portugu\xEAs (Brasil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534745
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534746
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534747
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534748
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534749
+    m_Localized: Ligado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534750
+    m_Localized: Desligado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534751
+    m_Localized: "Rodada de prepara\xE7\xE3o {0}: coloque uma vila em um cruzamento destacado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534752
+    m_Localized: "Rodada de prepara\xE7\xE3o {0}: coloque uma estrada em um caminho destacado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534753
+    m_Localized: 'Sua vez: role os dados'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534754
+    m_Localized: Construa, troque ou encerre o turno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534755
+    m_Localized: Escolha um caminho destacado para a estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534756
+    m_Localized: Escolha um cruzamento destacado para a vila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534757
+    m_Localized: Escolha uma vila para virar cidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534758
+    m_Localized: "Construtores: escolha um caminho para uma estrada gr\xE1tis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534759
+    m_Localized: 'Mova o bandido: escolha um terreno destacado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534760
+    m_Localized: Escolha de quem roubar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534761
+    m_Localized: 'Cartas demais: descarte {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534762
+    m_Localized: "{0} prop\xF5e uma troca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534763
+    m_Localized: "Aguardando {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534764
+    m_Localized: '{0} venceu a partida'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534765
+    m_Localized: Rolar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534766
+    m_Localized: Encerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534767
+    m_Localized: Carta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534768
+    m_Localized: Trocar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534769
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534770
+    m_Localized: Jogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534771
+    m_Localized: Construir uma estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534772
+    m_Localized: Construir uma vila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534773
+    m_Localized: Transformar uma vila em cidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534774
+    m_Localized: Comprar uma carta de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534775
+    m_Localized: "Pausar anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534776
+    m_Localized: "Retomar anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534777
+    m_Localized: Velocidade normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534778
+    m_Localized: Velocidade dupla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534779
+    m_Localized: "Pular anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534780
+    m_Localized: "Cartas na m\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534781
+    m_Localized: Cartas de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534782
+    m_Localized: Guardas jogados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534783
+    m_Localized: Comprimento da estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534784
+    m_Localized: "Sua m\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534785
+    m_Localized: Cartas de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534786
+    m_Localized: "{0} nova(s) \xB7 pr\xF3ximo turno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534787
+    m_Localized: "\xDAltima rolagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534788
+    m_Localized: Registro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534789
+    m_Localized: Troca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534790
+    m_Localized: Com o banco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534791
+    m_Localized: Com rivais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534792
+    m_Localized: '{0}:1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534793
+    m_Localized: "Nenhuma troca com o banco \xE9 poss\xEDvel agora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534794
+    m_Localized: "Nenhuma oferta \xE9 poss\xEDvel agora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534795
+    m_Localized: Trocar com
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534796
+    m_Localized: "Voc\xEA d\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534797
+    m_Localized: "Voc\xEA recebe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534798
+    m_Localized: Propor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534799
+    m_Localized: Dar {0} {1} a {2} por {3} {4}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534800
+    m_Localized: Descartar cartas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534801
+    m_Localized: Selecionadas {0} de {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534802
+    m_Localized: Roubar uma carta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534803
+    m_Localized: '{0} cartas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534804
+    m_Localized: Escolha dois recursos do banco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534805
+    m_Localized: Escolha um recurso para tomar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534806
+    m_Localized: Proposta de troca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534807
+    m_Localized: "{0} d\xE1 {1} {2} por {3} {4} seus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534808
+    m_Localized: Aceitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534809
+    m_Localized: Recusar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534810
+    m_Localized: '{0} venceu a partida!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534811
+    m_Localized: "Classifica\xE7\xE3o final"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534812
+    m_Localized: Jogar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534813
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534814
+    m_Localized: Pausado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534815
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534816
+    m_Localized: Salvar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534817
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534818
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534819
+    m_Localized: Partida salva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534820
+    m_Localized: "N\xE3o foi poss\xEDvel salvar a partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534821
+    m_Localized: "Essa a\xE7\xE3o n\xE3o est\xE1 mais dispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534822
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534823
+    m_Localized: '{0} colocou uma vila'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534824
+    m_Localized: '{0} colocou uma estrada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534825
+    m_Localized: '{0} recebeu {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534826
+    m_Localized: "Prepara\xE7\xE3o conclu\xEDda. {0} come\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534827
+    m_Localized: '{0} rolou {1} ({2} + {3})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534828
+    m_Localized: '{0} recebeu {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534829
+    m_Localized: '{0} construiu uma estrada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534830
+    m_Localized: '{0} construiu uma vila'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534831
+    m_Localized: '{0} ergueu uma cidade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534832
+    m_Localized: '{0} comprou uma carta de desenvolvimento'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534833
+    m_Localized: '{0} comprou {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534834
+    m_Localized: '{0} jogou {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534835
+    m_Localized: '{0} trocou {1} {2} por 1 {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534836
+    m_Localized: '{0} descartou {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534837
+    m_Localized: '{0} moveu o bandido'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534838
+    m_Localized: '{0} roubou uma carta de {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534839
+    m_Localized: '{0} roubou {2} de {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534840
+    m_Localized: '{0} pegou {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534841
+    m_Localized: '{0} tomou {1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534842
+    m_Localized: "{0} colocou {1} estradas gr\xE1tis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534843
+    m_Localized: '{0} ofereceu {1} {2} a {3} por {4} {5}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534844
+    m_Localized: '{0} aceitou a troca'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534845
+    m_Localized: '{0} recusou a troca'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534846
+    m_Localized: 'Vez de: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534847
+    m_Localized: '{0} venceu com {1} PV!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534848
+    m_Localized: '{0} tem agora a maior estrada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534849
+    m_Localized: '{0} tem agora a maior guarda'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534850
+    m_Localized: "Ningu\xE9m tem a maior estrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534851
+    m_Localized: "Ningu\xE9m tem a maior guarda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534852
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534853
+    m_Localized: Novo jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534854
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534855
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534856
+    m_Localized: "Vers\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534857
+    m_Localized: Novo jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534858
+    m_Localized: Tabuleiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534859
+    m_Localized: Inicial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534860
+    m_Localized: "O mapa cl\xE1ssico para iniciantes. Justo e f\xE1cil de ler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534861
+    m_Localized: "Aleat\xF3rio equilibrado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534862
+    m_Localized: Uma ilha nova a partir da semente, sem pontos quentes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534863
+    m_Localized: Semente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534864
+    m_Localized: Mesma semente, mesma ilha e mesmos dados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534865
+    m_Localized: "Pontos de vit\xF3ria para vencer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534866
+    m_Localized: Rivais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534867
+    m_Localized: "Voc\xEA joga com o Vermelho e come\xE7a a partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534868
+    m_Localized: "Come\xE7ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534869
+    m_Localized: Equilibrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534870
+    m_Localized: "Pesa todas as op\xE7\xF5es e se adapta ao tabuleiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534871
+    m_Localized: Construtor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534872
+    m_Localized: "Expande r\xE1pido com estradas, vilas e cidades."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534873
+    m_Localized: Mercador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534874
+    m_Localized: Negocia muito e procura bons portos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534875
+    m_Localized: Guerreiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534876
+    m_Localized: "Joga guardas e mant\xE9m o bandido no l\xEDder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534877
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534878
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534879
+    m_Localized: "Velocidade padr\xE3o das anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534880
+    m_Localized: "1\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534881
+    m_Localized: "2\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534882
+    m_Localized: "Qualidade gr\xE1fica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534883
+    m_Localized: PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534884
+    m_Localized: Celular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534885
+    m_Localized: Tela cheia
     m_Metadata:
       m_Items: []
   references:

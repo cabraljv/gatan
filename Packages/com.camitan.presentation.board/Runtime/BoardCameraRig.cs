@@ -23,16 +23,44 @@ namespace Camitan.Presentation.Board
         public float Yaw => yaw;
         public float Distance => distance;
 
+        private float defaultPitch;
+        private float defaultYaw;
+        private float defaultDistance;
+        private bool defaultsCaptured;
+
         private void Awake()
         {
             if (cameraTransform == null) cameraTransform = GetComponentInChildren<Camera>()?.transform;
             ClampSettings();
+            CaptureDefaults();
+        }
+
+        /// <summary>Returns pitch, yaw, distance, and focus to the configured starting view.</summary>
+        public void ResetView(Vector3 focus)
+        {
+            CaptureDefaults();
+            pitch = defaultPitch;
+            yaw = defaultYaw;
+            distance = defaultDistance;
+            focusPoint = focus;
+            ClampSettings();
+            UpdateCameraTransform();
+        }
+
+        private void CaptureDefaults()
+        {
+            if (defaultsCaptured) return;
+            defaultPitch = pitch;
+            defaultYaw = yaw;
+            defaultDistance = distance;
+            defaultsCaptured = true;
         }
 
         private void LateUpdate() => UpdateCameraTransform();
 
         public void Focus(Vector3 point)
         {
+            CaptureDefaults();
             focusPoint = point;
             UpdateCameraTransform();
         }
@@ -40,6 +68,7 @@ namespace Camitan.Presentation.Board
         /// <summary>Moves the board focus in its horizontal camera plane. Delta is a pointer displacement.</summary>
         public void Pan(Vector2 delta)
         {
+            CaptureDefaults();
             var heading = Quaternion.Euler(0f, yaw, 0f);
             var right = heading * Vector3.right;
             var forward = heading * Vector3.forward;
@@ -49,6 +78,7 @@ namespace Camitan.Presentation.Board
 
         public void Orbit(Vector2 delta)
         {
+            CaptureDefaults();
             yaw = Mathf.Repeat(yaw + delta.x * orbitDegreesPerInput, 360f);
             pitch = Mathf.Clamp(pitch - delta.y * orbitDegreesPerInput, 25f, 75f);
             UpdateCameraTransform();
@@ -57,6 +87,7 @@ namespace Camitan.Presentation.Board
         /// <summary>Positive input zooms in, negative input zooms out.</summary>
         public void Zoom(float input)
         {
+            CaptureDefaults();
             ClampSettings();
             distance = Mathf.Clamp(distance * Mathf.Exp(-input * zoomSensitivity), minimumDistance, maximumDistance);
             UpdateCameraTransform();

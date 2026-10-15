@@ -38,13 +38,25 @@ namespace Camitan.App.Tests
             Assert.That(Object.FindAnyObjectByType<UIDocument>()!.panelSettings, Is.Not.Null,
                 "The generated scene must serialize panel settings so the HUD can render in a player build.");
 
+            Assert.That(Object.FindAnyObjectByType<MenuController>(), Is.Not.Null);
+            Assert.That(Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None), Has.Length.EqualTo(2),
+                "The HUD and the menus each own a UI document.");
+
             yield return new EnterPlayMode();
             yield return null;
 
             var app = Object.FindAnyObjectByType<SampleMatchApp>();
+            var menus = Object.FindAnyObjectByType<MenuController>();
+            Assert.That(menus!.IsVisible, Is.True, "The app opens on the main menu.");
+            Assert.That(app!.InMatch, Is.False);
+            app.StartNewMatch(new MatchOptions { Seed = 20261015UL });
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.That(menus.IsVisible, Is.False, "Starting a match hides the menus.");
             var board = Object.FindAnyObjectByType<BoardView>();
             var hud = Object.FindAnyObjectByType<GameHudController>();
-            var document = Object.FindAnyObjectByType<UIDocument>();
+            var document = Object.FindAnyObjectByType<GameHudController>()!.GetComponent<UIDocument>();
             Assert.That(app, Is.Not.Null);
             Assert.That(app!.Session, Is.Not.Null);
             Assert.That(board, Is.Not.Null);
@@ -57,9 +69,10 @@ namespace Camitan.App.Tests
             Assert.That(document.rootVisualElement.resolvedStyle.height, Is.GreaterThan(0f));
             Assert.That(hud!.CurrentModel, Is.Not.Null);
             Assert.That(hud.CurrentModel!.LegalCommands, Is.Not.Empty);
-            Assert.That(document!.rootVisualElement.Q<VisualElement>("actionList"), Is.Not.Null);
-            Assert.That(document.rootVisualElement.Q<ScrollView>("actionList")!.contentContainer.childCount,
-                Is.GreaterThan(0), "The running HUD must show an actionable setup choice.");
+            Assert.That(document!.rootVisualElement.Q<Button>("rollButton"), Is.Not.Null);
+            Assert.That(document.rootVisualElement.Q<VisualElement>("playersPanel")!.childCount, Is.EqualTo(4),
+                "The HUD shows one card per seat.");
+            Assert.That(hud.HighlightedCommands, Is.Not.Empty, "The running HUD must offer an actionable setup choice.");
 
             var initialView = app.Session!.GetPlayerView(new PlayerId(0));
             Assert.That(initialView.Phase, Is.EqualTo(GamePhase.Setup));
@@ -94,7 +107,8 @@ namespace Camitan.App.Tests
             Assert.That(hud.CurrentModel!.IsGameOver, Is.True);
             Assert.That(hud.CurrentModel.Winner, Is.EqualTo(new PlayerId(0)));
             Assert.That(hud.CurrentModel.VictoryPoints, Is.EqualTo(2));
-            Assert.That(document.rootVisualElement.Q<VisualElement>("gameOverBanner")!.ClassListContains("is-hidden"), Is.False);
+            Assert.That(hud.ActiveModal, Is.EqualTo(HudModalKind.GameOver), "A finished match shows the game-over screen.");
+            Assert.That(document.rootVisualElement.Q<VisualElement>("modalLayer")!.ClassListContains("cm-hidden"), Is.False);
             yield return null;
             Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Bandit"), Is.EqualTo(1));
 

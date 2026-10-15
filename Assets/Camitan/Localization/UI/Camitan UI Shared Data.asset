@@ -255,6 +255,674 @@ MonoBehaviour:
     m_Key: animation.skipAll
     m_Metadata:
       m_Items: []
+  - m_Id: 148678386425856
+    m_Key: card.guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534720
+    m_Key: card.landmark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534721
+    m_Key: card.roadCrew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534722
+    m_Key: card.bountifulYear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534723
+    m_Key: card.monopoly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534724
+    m_Key: card.guard.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534725
+    m_Key: card.landmark.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534726
+    m_Key: card.roadCrew.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534727
+    m_Key: card.bountifulYear.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534728
+    m_Key: card.monopoly.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534729
+    m_Key: piece.road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534730
+    m_Key: piece.village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534731
+    m_Key: piece.town
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534732
+    m_Key: piece.developmentCard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534733
+    m_Key: player.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534734
+    m_Key: player.bot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534735
+    m_Key: player.color.red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534736
+    m_Key: player.color.blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534737
+    m_Key: player.color.yellow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534738
+    m_Key: player.color.green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534739
+    m_Key: badge.longestRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534740
+    m_Key: badge.largestGuard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534741
+    m_Key: common.victoryPoints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534742
+    m_Key: common.victoryPointsShort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534743
+    m_Key: language.english.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534744
+    m_Key: language.portuguese.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534745
+    m_Key: common.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534746
+    m_Key: common.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534747
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534748
+    m_Key: common.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534749
+    m_Key: common.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534750
+    m_Key: common.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534751
+    m_Key: hud.prompt.setupVillage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534752
+    m_Key: hud.prompt.setupRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534753
+    m_Key: hud.prompt.roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534754
+    m_Key: hud.prompt.main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534755
+    m_Key: hud.prompt.buildRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534756
+    m_Key: hud.prompt.buildVillage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534757
+    m_Key: hud.prompt.upgradeTown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534758
+    m_Key: hud.prompt.roadCrew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534759
+    m_Key: hud.prompt.moveBandit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534760
+    m_Key: hud.prompt.chooseVictim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534761
+    m_Key: hud.prompt.discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534762
+    m_Key: hud.prompt.tradeOffer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534763
+    m_Key: hud.prompt.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534764
+    m_Key: hud.prompt.gameOver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534765
+    m_Key: hud.action.roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534766
+    m_Key: hud.action.endTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534767
+    m_Key: hud.action.buyCard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534768
+    m_Key: hud.action.trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534769
+    m_Key: hud.action.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534770
+    m_Key: hud.action.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534771
+    m_Key: hud.tooltip.buildRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534772
+    m_Key: hud.tooltip.buildVillage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534773
+    m_Key: hud.tooltip.upgradeTown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534774
+    m_Key: hud.tooltip.buyCard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534775
+    m_Key: hud.tooltip.animationPause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534776
+    m_Key: hud.tooltip.animationResume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534777
+    m_Key: hud.tooltip.speedOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534778
+    m_Key: hud.tooltip.speedTwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534779
+    m_Key: hud.tooltip.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534780
+    m_Key: hud.tooltip.handSize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534781
+    m_Key: hud.tooltip.developmentCards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534782
+    m_Key: hud.tooltip.guardsPlayed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534783
+    m_Key: hud.tooltip.roadLength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534784
+    m_Key: hud.hand.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534785
+    m_Key: hud.hand.developmentCards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534786
+    m_Key: hud.hand.newCard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534787
+    m_Key: hud.dice.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534788
+    m_Key: hud.log.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534789
+    m_Key: hud.trade.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534790
+    m_Key: hud.trade.maritimeTab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534791
+    m_Key: hud.trade.domesticTab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534792
+    m_Key: hud.trade.ratio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534793
+    m_Key: hud.trade.noMaritime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534794
+    m_Key: hud.trade.noDomestic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534795
+    m_Key: hud.trade.target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534796
+    m_Key: hud.trade.give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534797
+    m_Key: hud.trade.get
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534798
+    m_Key: hud.trade.propose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534799
+    m_Key: hud.trade.offerSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534800
+    m_Key: hud.discard.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534801
+    m_Key: hud.discard.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534802
+    m_Key: hud.victim.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534803
+    m_Key: hud.victim.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534804
+    m_Key: hud.bountifulYear.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534805
+    m_Key: hud.monopoly.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534806
+    m_Key: hud.incoming.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534807
+    m_Key: hud.incoming.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534808
+    m_Key: hud.incoming.accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534809
+    m_Key: hud.incoming.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534810
+    m_Key: hud.gameOver.winner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534811
+    m_Key: hud.gameOver.standings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534812
+    m_Key: hud.gameOver.playAgain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534813
+    m_Key: hud.menu.mainMenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534814
+    m_Key: hud.pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534815
+    m_Key: hud.pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534816
+    m_Key: hud.pause.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534817
+    m_Key: hud.pause.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534818
+    m_Key: hud.pause.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534819
+    m_Key: hud.message.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534820
+    m_Key: hud.message.saveFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534821
+    m_Key: hud.message.actionRejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534822
+    m_Key: hud.log.amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534823
+    m_Key: hud.log.setupVillage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534824
+    m_Key: hud.log.setupRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534825
+    m_Key: hud.log.startingResources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534826
+    m_Key: hud.log.setupComplete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534827
+    m_Key: hud.log.diceRolled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534828
+    m_Key: hud.log.produced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534829
+    m_Key: hud.log.roadBuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534830
+    m_Key: hud.log.villageBuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534831
+    m_Key: hud.log.townBuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534832
+    m_Key: hud.log.cardBought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534833
+    m_Key: hud.log.cardBoughtOwn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534834
+    m_Key: hud.log.cardPlayed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534835
+    m_Key: hud.log.maritimeTrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534836
+    m_Key: hud.log.discarded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534837
+    m_Key: hud.log.banditMoved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534838
+    m_Key: hud.log.stole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534839
+    m_Key: hud.log.stoleResource
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534840
+    m_Key: hud.log.bountifulYear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534841
+    m_Key: hud.log.monopoly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534842
+    m_Key: hud.log.roadCrewFinished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534843
+    m_Key: hud.log.tradeProposed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534844
+    m_Key: hud.log.tradeAccepted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534845
+    m_Key: hud.log.tradeDeclined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534846
+    m_Key: hud.log.turnStarted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534847
+    m_Key: hud.log.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534848
+    m_Key: hud.log.longestRoadGained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534849
+    m_Key: hud.log.largestGuardGained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534850
+    m_Key: hud.log.longestRoadLost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534851
+    m_Key: hud.log.largestGuardLost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534852
+    m_Key: menu.main.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534853
+    m_Key: menu.main.newGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534854
+    m_Key: menu.main.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534855
+    m_Key: menu.main.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534856
+    m_Key: menu.main.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534857
+    m_Key: menu.newGame.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534858
+    m_Key: menu.newGame.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534859
+    m_Key: menu.newGame.board.starter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534860
+    m_Key: menu.newGame.board.starter.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534861
+    m_Key: menu.newGame.board.balancedRandom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534862
+    m_Key: menu.newGame.board.balancedRandom.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534863
+    m_Key: menu.newGame.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534864
+    m_Key: menu.newGame.seed.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534865
+    m_Key: menu.newGame.victoryPointTarget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534866
+    m_Key: menu.newGame.rivals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534867
+    m_Key: menu.newGame.playerHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534868
+    m_Key: menu.newGame.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534869
+    m_Key: menu.rival.balanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534870
+    m_Key: menu.rival.balanced.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534871
+    m_Key: menu.rival.builder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534872
+    m_Key: menu.rival.builder.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534873
+    m_Key: menu.rival.merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534874
+    m_Key: menu.rival.merchant.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534875
+    m_Key: menu.rival.warlord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534876
+    m_Key: menu.rival.warlord.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534877
+    m_Key: menu.options.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534878
+    m_Key: menu.options.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534879
+    m_Key: menu.options.animationSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534880
+    m_Key: menu.options.animationSpeed.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534881
+    m_Key: menu.options.animationSpeed.two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534882
+    m_Key: menu.options.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534883
+    m_Key: menu.options.quality.pc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534884
+    m_Key: menu.options.quality.mobile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534885
+    m_Key: menu.options.fullscreen
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

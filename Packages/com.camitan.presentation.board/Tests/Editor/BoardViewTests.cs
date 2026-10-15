@@ -104,6 +104,35 @@ namespace Camitan.Presentation.Board.Tests
         }
 
         [Test]
+        public void CameraRig_ResetViewRestoresStartingPitchYawAndDistance()
+        {
+            var root = new GameObject("Camera reset test");
+            var cameraObject = new GameObject("Board camera");
+            cameraObject.transform.SetParent(root.transform);
+            cameraObject.AddComponent<Camera>();
+            try
+            {
+                var rig = root.AddComponent<BoardCameraRig>();
+                var pitch = rig.Pitch;
+                var yaw = rig.Yaw;
+                var distance = rig.Distance;
+                rig.Orbit(new Vector2(200f, 50f));
+                rig.Zoom(800f);
+
+                rig.ResetView(new Vector3(1f, 0f, 2f));
+
+                Assert.That(rig.Pitch, Is.EqualTo(pitch).Within(0.001f));
+                Assert.That(rig.Yaw, Is.EqualTo(yaw).Within(0.001f));
+                Assert.That(rig.Distance, Is.EqualTo(distance).Within(0.001f));
+                Assert.That(rig.FocusPoint, Is.EqualTo(new Vector3(1f, 0f, 2f)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LegalTargetHighlighter_BuildsTypedTargetsFromCommandsAndHexIds()
         {
             var definition = new StarterBoardGenerator().Generate(BoardLayout.CreateStandard(), 17UL);

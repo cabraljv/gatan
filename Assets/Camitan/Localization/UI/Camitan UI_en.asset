@@ -258,6 +258,674 @@ MonoBehaviour:
     m_Localized: Skip animations
     m_Metadata:
       m_Items: []
+  - m_Id: 148678386425856
+    m_Localized: Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534720
+    m_Localized: Landmark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534721
+    m_Localized: Road crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534722
+    m_Localized: Bountiful year
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534723
+    m_Localized: Monopoly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534724
+    m_Localized: Move the bandit and steal one card. Counts toward the largest guard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534725
+    m_Localized: Worth 1 hidden victory point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534726
+    m_Localized: Build 2 roads for free.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534727
+    m_Localized: Take any 2 resources from the bank.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534728
+    m_Localized: Every player gives you all their cards of one resource.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534729
+    m_Localized: Road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534730
+    m_Localized: Village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534731
+    m_Localized: Town
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534732
+    m_Localized: Development card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534733
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534734
+    m_Localized: Rival {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534735
+    m_Localized: Red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534736
+    m_Localized: Blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534737
+    m_Localized: Yellow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534738
+    m_Localized: Green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534739
+    m_Localized: Longest road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534740
+    m_Localized: Largest guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534741
+    m_Localized: Victory points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534742
+    m_Localized: '{0} VP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534743
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534744
+    m_Localized: "Portugu\xEAs (Brasil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534745
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534746
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534747
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534748
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534749
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534750
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534751
+    m_Localized: 'Setup round {0}: place a village on a highlighted crossing'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534752
+    m_Localized: 'Setup round {0}: place a road on a highlighted path'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534753
+    m_Localized: 'Your turn: roll the dice'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534754
+    m_Localized: Build, trade, or end your turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534755
+    m_Localized: Choose a highlighted path for your road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534756
+    m_Localized: Choose a highlighted crossing for your village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534757
+    m_Localized: Choose a village to upgrade to a town
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534758
+    m_Localized: 'Road crew: choose a path for a free road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534759
+    m_Localized: 'Move the bandit: choose a highlighted tile'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534760
+    m_Localized: Choose who to steal from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534761
+    m_Localized: 'Too many cards: discard {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534762
+    m_Localized: '{0} offers you a trade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534763
+    m_Localized: "Waiting for {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534764
+    m_Localized: '{0} won the match'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534765
+    m_Localized: Roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534766
+    m_Localized: End turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534767
+    m_Localized: Card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534768
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534769
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534770
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534771
+    m_Localized: Build a road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534772
+    m_Localized: Build a village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534773
+    m_Localized: Upgrade a village to a town
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534774
+    m_Localized: Buy a development card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534775
+    m_Localized: Pause animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534776
+    m_Localized: Resume animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534777
+    m_Localized: Normal speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534778
+    m_Localized: Double speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534779
+    m_Localized: Skip animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534780
+    m_Localized: Cards in hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534781
+    m_Localized: Development cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534782
+    m_Localized: Guards played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534783
+    m_Localized: Road length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534784
+    m_Localized: Your hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534785
+    m_Localized: Development cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534786
+    m_Localized: "{0} new \xB7 next turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534787
+    m_Localized: Last roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534788
+    m_Localized: Game log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534789
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534790
+    m_Localized: With the bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534791
+    m_Localized: With rivals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534792
+    m_Localized: '{0}:1'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534793
+    m_Localized: No bank trades are possible right now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534794
+    m_Localized: No offers are possible right now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534795
+    m_Localized: Trade with
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534796
+    m_Localized: You give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534797
+    m_Localized: You get
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534798
+    m_Localized: Propose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534799
+    m_Localized: Give {0} {1} to {2} for {3} {4}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534800
+    m_Localized: Discard cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534801
+    m_Localized: Selected {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534802
+    m_Localized: Steal a card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534803
+    m_Localized: '{0} cards'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534804
+    m_Localized: Choose two resources from the bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534805
+    m_Localized: Choose one resource to claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534806
+    m_Localized: Trade offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534807
+    m_Localized: '{0} gives {1} {2} for your {3} {4}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534808
+    m_Localized: Accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534809
+    m_Localized: Decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534810
+    m_Localized: '{0} won the match!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534811
+    m_Localized: Final standings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534812
+    m_Localized: Play again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534813
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534814
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534815
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534816
+    m_Localized: Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534817
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534818
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534819
+    m_Localized: Match saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534820
+    m_Localized: The match could not be saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534821
+    m_Localized: That action is no longer available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534822
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534823
+    m_Localized: '{0} placed a village'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534824
+    m_Localized: '{0} placed a road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534825
+    m_Localized: '{0} received {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534826
+    m_Localized: Setup complete. {0} starts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534827
+    m_Localized: '{0} rolled {1} ({2} + {3})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534828
+    m_Localized: '{0} received {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534829
+    m_Localized: '{0} built a road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534830
+    m_Localized: '{0} built a village'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534831
+    m_Localized: '{0} upgraded to a town'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534832
+    m_Localized: '{0} bought a development card'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534833
+    m_Localized: '{0} bought {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534834
+    m_Localized: '{0} played {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534835
+    m_Localized: '{0} traded {1} {2} for 1 {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534836
+    m_Localized: '{0} discarded {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534837
+    m_Localized: '{0} moved the bandit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534838
+    m_Localized: '{0} stole a card from {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534839
+    m_Localized: '{0} stole {2} from {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534840
+    m_Localized: '{0} took {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534841
+    m_Localized: '{0} claimed {1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534842
+    m_Localized: '{0} placed {1} free roads'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534843
+    m_Localized: '{0} offered {1} {2} to {3} for {4} {5}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534844
+    m_Localized: '{0} accepted the trade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534845
+    m_Localized: '{0} declined the trade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534846
+    m_Localized: 'Turn: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534847
+    m_Localized: '{0} won with {1} VP!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534848
+    m_Localized: '{0} now holds the longest road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534849
+    m_Localized: '{0} now holds the largest guard'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534850
+    m_Localized: Nobody holds the longest road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534851
+    m_Localized: Nobody holds the largest guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534852
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534853
+    m_Localized: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534854
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534855
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534856
+    m_Localized: Version {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534857
+    m_Localized: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534858
+    m_Localized: Board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534859
+    m_Localized: Starter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534860
+    m_Localized: The classic beginner layout. Fair and easy to read.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534861
+    m_Localized: Balanced random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534862
+    m_Localized: A fresh island from the seed, with no hot spots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534863
+    m_Localized: Seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534864
+    m_Localized: Same seed, same island and dice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534865
+    m_Localized: Victory points to win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534866
+    m_Localized: Rivals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534867
+    m_Localized: You play Red and take the first turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534868
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534869
+    m_Localized: Balanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534870
+    m_Localized: Weighs every option and adapts to the board.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534871
+    m_Localized: Builder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534872
+    m_Localized: Expands fast with roads, villages, and towns.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534873
+    m_Localized: Merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534874
+    m_Localized: Trades often and hunts for good harbors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534875
+    m_Localized: Warlord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534876
+    m_Localized: Plays guards and keeps the bandit on the leader.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534877
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534878
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534879
+    m_Localized: Default animation speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534880
+    m_Localized: "1\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534881
+    m_Localized: "2\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534882
+    m_Localized: Graphics quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534883
+    m_Localized: PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534884
+    m_Localized: Mobile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148678453534885
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

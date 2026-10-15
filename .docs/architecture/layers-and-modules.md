@@ -17,6 +17,7 @@ graph TD
   PBoard["presentation.board<br/>board view, camera, input, animation queue"] --> Session
   PBoard --> Content["content<br/>visual themes, prefabs, generated art"]
   PUI["presentation.ui<br/>UI Toolkit screens, localization"] --> Session
+  PUI --> Content
   Session["session<br/>IGameSession, view projection, save/replay"] --> Game
   Session --> Bots
   Bots["bots<br/>heuristic, ISMCTS, opponent model"] --> Game
@@ -34,7 +35,7 @@ graph TD
 | `com.camitan.session` | Pure | `IGameSession`, `LocalGameSession`, bot scheduling, viewer-scoped `PlayerView` projection, save/load (replay), serialization | foundation, game, bots |
 | `com.camitan.content` | Unity | Visual Theme assets, prefabs, materials, imported generated art | — (data only) |
 | `com.camitan.presentation.board` | Unity | Procedural board meshes, camera rig, input action maps, legal-move highlighting, event → sequence presenters, animation queue | session, game (read-only contracts), content |
-| `com.camitan.presentation.ui` | Unity | UI Toolkit screens, HUD, trade panels, localization tables | session, game (read-only contracts) |
+| `com.camitan.presentation.ui` | Unity | UI Toolkit screens (main menu, new game, options, HUD, trade and card flows, pause, game over), theme, localization tables | session, game (read-only contracts), content (icon textures) |
 | `App` (`Assets/Camitan/App`) | Unity | Bootstrap, dependency wiring, scenes, project settings glue | everything above |
 
 **Pure** means the `.asmdef` sets `noEngineReferences: true`, and the code compiles under `netstandard2.1` / C# 9 outside Unity.

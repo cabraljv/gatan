@@ -15,59 +15,71 @@ using UnityEngine.UIElements;
 
 namespace Camitan.App
 {
-    /// <summary>Composes the runtime match, board, bot seats, HUD, and presentation event queue.</summary>
+    /// <summary>
+    /// Composition root: owns the app flow (main menu → match → game over), builds sessions and bot seats from
+    /// menu options, and bridges the board, HUD, menus, and animation queue. It never evaluates rules.
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class SampleMatchApp : MonoBehaviour
     {
-        private const string SaveKey = "Camitan.LocalMatch.Save.v1";
+        public const string SaveKey = "Camitan.LocalMatch.Save.v1";
+        public const string RivalsKey = "Camitan.LocalMatch.Rivals.v1";
         private const float HexRadius = 1f;
         private const float VertexHitRadius = 0.5f;
         private const float EdgeHitRadius = 0.42f;
+        private const float MenuOrbitDegreesPerSecond = 4f;
+        private const ulong DemoBoardSeed = 20261015UL;
 
         [SerializeField] private BoardView? boardView;
         [SerializeField] private BoardLegalTargetHighlighter? highlighter;
         [SerializeField] private BoardEventAnimationQueue? animationQueue;
         [SerializeField] private GameHudController? hud;
         [SerializeField] private UIDocument? uiDocument;
+        [SerializeField] private MenuController? menus;
+        [SerializeField] private UIDocument? menuDocument;
         [SerializeField] private Camera? boardCamera;
-        [SerializeField] private bool resumeSavedMatch = true;
-        [SerializeField] private ulong newMatchSeed = 20261015UL;
+        [SerializeField, Tooltip("Skip the main menu and start a match immediately (used by automated tests).")]
+        private bool startMatchImmediately;
 
-        private readonly PlayerId humanPlayer = new PlayerId(0);
-        private readonly PlayerId[] players = { new PlayerId(0), new PlayerId(1), new PlayerId(2), new PlayerId(3) };
-        private BotTurnScheduler? botScheduler;
-        private readonly BotSeat[] botSeats =
-        {
-            new BotSeat(new PlayerId(1), new HeuristicBotStrategy(), 1103UL, BotPersonality.Balanced),
-            new BotSeat(new PlayerId(2), new HeuristicBotStrategy(), 2207UL, BotPersonality.Builder),
-            new BotSeat(new PlayerId(3), new HeuristicBotStrategy(), 3313UL, BotPersonality.Merchant)
-        };
+        private static readonly PlayerId HumanPlayer = new PlayerId(0);
+        private static readonly PlayerId[] Players = { new PlayerId(0), new PlayerId(1), new PlayerId(2), new PlayerId(3) };
+
+        private readonly ISettingsStore settingsStore = new PlayerPrefsSettingsStore();
+        private GameSettings settings = new GameSettings();
+        private BoardCameraRig? cameraRig;
+        private BoardCameraInput? cameraInput;
         private InputActionMap? inputActions;
         private InputAction? selectBoardTarget;
+        private InputAction? backAction;
         private IGameSession? session;
+        private BotTurnScheduler? botScheduler;
         private BoardDefinition? board;
-        private IReadOnlyList<GameCommand> humanLegalCommands = Array.Empty<GameCommand>();
+        private MatchOptions? currentOptions;
+        private IReadOnlyList<GameCommand> highlightedCommands = Array.Empty<GameCommand>();
+        private bool hudEventsBound;
 
         public IGameSession? Session => session;
+        public bool InMatch => session != null;
 
         private void Start()
         {
             ResolveReferences();
-            ConfigureSelectionInput();
-            session = LoadOrCreateSession();
-            botScheduler = new BotTurnScheduler(session, botSeats);
-            var initialView = session.GetPlayerView(humanPlayer);
-            board = initialView.Board;
-            boardView!.Render(initialView);
-            hud!.Initialize(session, humanPlayer, uiDocument);
-            hud.LegalCommandsUpdated += UpdateLegalTargets;
-            hud.EventsSubmitted += OnEventsSubmitted;
-            hud.SaveRequested += PersistSave;
-            hud.AnimationPauseRequested += paused => animationQueue!.IsPaused = paused;
-            hud.AnimationSpeedRequested += speed => animationQueue!.SetSpeed(speed);
-            hud.AnimationSkipRequested += () => animationQueue!.SkipAll();
-            hud.Refresh();
-            AdvanceBotsToHumanTurn();
+            ConfigureInput();
+            settings = GameSettings.Load(settingsStore);
+            settings.Apply();
+            animationQueue!.SetSpeed(settings.AnimationSpeed);
+
+            FillScreen(uiDocument!.rootVisualElement);
+            FillScreen(menuDocument!.rootVisualElement);
+            menus!.Initialize(menuDocument!, settings, HasSavedMatch());
+            menus.StartMatchRequested += StartNewMatch;
+            menus.ContinueRequested += ContinueSavedMatch;
+            menus.QuitRequested += Quit;
+            menus.SettingsApplied += ApplySettings;
+            BindHudEvents();
+
+            if (startMatchImmediately) StartNewMatch(new MatchOptions());
+            else ShowMainMenu();
         }
 
         private void ResolveReferences()
@@ -77,54 +89,153 @@ namespace Camitan.App
             animationQueue ??= FindAnyObjectByType<BoardEventAnimationQueue>();
             hud ??= FindAnyObjectByType<GameHudController>();
             if (uiDocument == null && hud != null) uiDocument = hud.GetComponent<UIDocument>();
+            menus ??= FindAnyObjectByType<MenuController>();
+            if (menuDocument == null && menus != null) menuDocument = menus.GetComponent<UIDocument>();
             boardCamera ??= FindAnyObjectByType<Camera>();
+            cameraRig = FindAnyObjectByType<BoardCameraRig>();
+            cameraInput = FindAnyObjectByType<BoardCameraInput>();
             var missing = new List<string>();
             if (boardView == null) missing.Add(nameof(boardView));
             if (highlighter == null) missing.Add(nameof(highlighter));
             if (animationQueue == null) missing.Add(nameof(animationQueue));
             if (hud == null) missing.Add(nameof(hud));
             if (uiDocument == null) missing.Add(nameof(uiDocument));
+            if (menus == null) missing.Add(nameof(menus));
+            if (menuDocument == null) missing.Add(nameof(menuDocument));
             if (boardCamera == null) missing.Add(nameof(boardCamera));
             if (missing.Count > 0)
-                throw new InvalidOperationException("The sample match scene is missing required references: " + string.Join(", ", missing) + ".");
+                throw new InvalidOperationException("The match scene is missing required references: " + string.Join(", ", missing) + ".");
         }
 
-        private IGameSession LoadOrCreateSession()
+        // ---- flow -----------------------------------------------------------------------------------------
+
+        private void ShowMainMenu()
         {
-            if (resumeSavedMatch && PlayerPrefs.HasKey(SaveKey))
+            EndMatchState();
+            var demo = new StarterBoardGenerator().Generate(BoardLayout.CreateStandard(), DemoBoardSeed);
+            board = null;
+            boardView!.Render(demo);
+            highlighter!.SetTargets(demo, Array.Empty<AxialCoord>(), Array.Empty<BoardVertexId>(), Array.Empty<BoardEdgeId>());
+            cameraRig?.ResetView(Vector3.zero);
+            SetHudVisible(false);
+            if (cameraInput != null) cameraInput.enabled = false;
+            menus!.ShowMainMenu(HasSavedMatch());
+        }
+
+        /// <summary>Starts a new match from menu options (also used by automated tests).</summary>
+        public void StartNewMatch(MatchOptions options)
+        {
+            var rules = new RulesConfig(victoryPointTarget: options.VictoryPointTarget);
+            IBoardGenerator generator = options.Board == BoardKind.BalancedRandom
+                ? new BalancedRandomBoardGenerator()
+                : new StarterBoardGenerator();
+            var created = new LocalGameSession(new MatchSetup(options.Seed, rules, BoardLayout.CreateStandard(), generator, Players));
+            PlayerPrefs.SetString(RivalsKey, string.Join(",", options.Rivals));
+            BeginMatch(created, options);
+            PersistSave();
+        }
+
+        private void ContinueSavedMatch()
+        {
+            if (!HasSavedMatch()) return;
+            var loaded = LocalGameSession.LoadFromJson(PlayerPrefs.GetString(SaveKey));
+            if (!loaded.IsSuccess)
             {
-                var loaded = LocalGameSession.LoadFromJson(PlayerPrefs.GetString(SaveKey));
-                if (loaded.IsSuccess) return loaded.Value;
                 PlayerPrefs.DeleteKey(SaveKey);
+                menus!.ShowMainMenu(false);
+                return;
             }
-
-            return new LocalGameSession(new MatchSetup(
-                newMatchSeed, RulesConfig.Default, BoardLayout.CreateStandard(), new StarterBoardGenerator(), players));
+            var options = new MatchOptions { Rivals = LoadRivalStyles() };
+            BeginMatch(loaded.Value, options);
         }
 
-        private void ConfigureSelectionInput()
+        private void BeginMatch(IGameSession created, MatchOptions options)
         {
-            inputActions = new InputActionMap("BoardSelection");
-            selectBoardTarget = inputActions.AddAction("SelectBoardTarget", InputActionType.Button);
-            selectBoardTarget.AddBinding("<Mouse>/leftButton");
-            selectBoardTarget.AddBinding("<Touchscreen>/primaryTouch/press");
-            inputActions.Enable();
+            EndMatchState();
+            session = created;
+            currentOptions = options;
+            var rivals = options.Rivals;
+            var seats = new List<BotSeat>();
+            var seatInfo = new List<SeatInfo> { new SeatInfo(HumanPlayer, true, null) };
+            for (var index = 1; index < Players.Length; index++)
+            {
+                var style = rivals.Count >= index ? rivals[index - 1] : RivalStyle.Balanced;
+                seats.Add(new BotSeat(Players[index], new HeuristicBotStrategy(), 1103UL * (ulong)index + options.Seed, ToPersonality(style)));
+                seatInfo.Add(new SeatInfo(Players[index], false, style));
+            }
+            botScheduler = new BotTurnScheduler(session, seats);
+
+            var view = session.GetPlayerView(HumanPlayer);
+            board = view.Board;
+            boardView!.Render(view);
+            cameraRig?.ResetView(Vector3.zero);
+            if (cameraInput != null) cameraInput.enabled = true;
+            menus!.HideAll();
+            SetHudVisible(true);
+            hud!.Initialize(session, HumanPlayer, uiDocument);
+            hud.ConfigureSeats(seatInfo);
+            hud.Refresh();
+            AdvanceBotsToHumanTurn();
         }
 
-        private void Update()
+        private void EndMatchState()
         {
-            if (session == null || selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame()) return;
-            if (!TryGetPointerPosition(out var screenPosition) || IsOverHud(screenPosition)) return;
-            if (boardCamera == null || board == null || !TryGetBoardPoint(screenPosition, out var point)) return;
-
-            if (humanLegalCommands.OfType<MoveBanditCommand>().Any() && TryFindNearestHex(point, out var hex)) hud!.TrySubmitHexTarget(hex);
-            else if (TryFindNearestVertex(point, out var vertex)) hud!.TrySubmitVertexTarget(vertex);
-            else if (TryFindNearestEdge(point, out var edge)) hud!.TrySubmitEdgeTarget(edge);
+            animationQueue?.SkipAll();
+            session = null;
+            botScheduler = null;
+            highlightedCommands = Array.Empty<GameCommand>();
         }
 
-        private void UpdateLegalTargets(IReadOnlyList<GameCommand> commands)
+        private void ReturnToMainMenu()
         {
-            humanLegalCommands = commands;
+            PersistSave();
+            ShowMainMenu();
+        }
+
+        private void Rematch()
+        {
+            var options = currentOptions ?? new MatchOptions();
+            options.Seed = MatchOptions.NewRandomSeed();
+            StartNewMatch(options);
+        }
+
+        private void Quit()
+        {
+            PersistSave();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void ApplySettings(GameSettings applied)
+        {
+            settings = applied;
+            animationQueue!.SetSpeed(applied.AnimationSpeed);
+        }
+
+        // ---- HUD bridge -----------------------------------------------------------------------------------
+
+        private void BindHudEvents()
+        {
+            if (hudEventsBound) return;
+            hud!.LegalCommandsUpdated += UpdateHighlights;
+            hud.EventsSubmitted += OnHumanEventsSubmitted;
+            hud.SaveRequested += json => StoreSave(json);
+            hud.AnimationPauseRequested += paused => animationQueue!.IsPaused = paused;
+            hud.AnimationSpeedRequested += speed => animationQueue!.SetSpeed(speed);
+            hud.AnimationSkipRequested += () => animationQueue!.SkipAll();
+            hud.OptionsRequested += () => menus!.ShowOptions();
+            hud.MainMenuRequested += ReturnToMainMenu;
+            hud.QuitRequested += Quit;
+            hud.RematchRequested += Rematch;
+            hudEventsBound = true;
+        }
+
+        private void UpdateHighlights(IReadOnlyList<GameCommand> commands)
+        {
+            highlightedCommands = commands;
             if (board == null) return;
             var vertices = commands.Select(command =>
             {
@@ -143,7 +254,7 @@ namespace Camitan.App
             highlighter!.SetTargets(board, hexes, vertices, edges);
         }
 
-        private void OnEventsSubmitted(IReadOnlyList<GameEvent> events)
+        private void OnHumanEventsSubmitted(IReadOnlyList<GameEvent> events)
         {
             animationQueue!.EnqueueEvents(events);
             AdvanceBotsToHumanTurn();
@@ -152,31 +263,74 @@ namespace Camitan.App
         private void AdvanceBotsToHumanTurn()
         {
             if (session == null || botScheduler == null) return;
-            for (var step = 0; step < 128; step++)
+            for (var step = 0; step < 256; step++)
             {
                 var result = botScheduler.ExecuteNextCommand();
                 if (result.IsFailure) break;
-                if (result.Value.Executed) animationQueue!.EnqueueEvents(result.Value.Events);
+                if (result.Value.Executed)
+                {
+                    animationQueue!.EnqueueEvents(result.Value.Events);
+                    hud!.AppendEvents(result.Value.Events);
+                }
                 if (result.Value.GameOver || !result.Value.Executed) break;
             }
-            boardView!.Render(session.GetPlayerView(humanPlayer));
+            var view = session.GetPlayerView(HumanPlayer);
+            boardView!.Render(view);
             hud!.Refresh();
+            if (view.Winner.HasValue) PlayerPrefs.DeleteKey(SaveKey);
         }
+
+        // ---- input ----------------------------------------------------------------------------------------
+
+        private void ConfigureInput()
+        {
+            inputActions = new InputActionMap("BoardSelection");
+            selectBoardTarget = inputActions.AddAction("SelectBoardTarget", InputActionType.Button);
+            selectBoardTarget.AddBinding("<Mouse>/leftButton");
+            selectBoardTarget.AddBinding("<Touchscreen>/primaryTouch/press");
+            backAction = inputActions.AddAction("Back", InputActionType.Button);
+            backAction.AddBinding("<Keyboard>/escape");
+            inputActions.Enable();
+        }
+
+        private void Update()
+        {
+            if (!InMatch)
+            {
+                cameraRig?.Orbit(new Vector2(MenuOrbitDegreesPerSecond * Time.unscaledDeltaTime / 0.18f, 0f));
+                return;
+            }
+            if (backAction != null && backAction.WasPressedThisFrame() && !menus!.IsVisible)
+            {
+                if (highlightedCommands.Count > 0 && !IsForcedTargetPhase()) hud!.CancelBuildMode();
+                else hud!.ShowPauseMenu(true);
+            }
+            if (selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame() || menus!.IsVisible) return;
+            if (!TryGetPointerPosition(out var screenPosition) || IsOverUi(screenPosition)) return;
+            if (boardCamera == null || board == null || !TryGetBoardPoint(screenPosition, out var point)) return;
+
+            if (highlightedCommands.OfType<MoveBanditCommand>().Any() && TryFindNearestHex(point, out var hex)) hud!.TrySubmitHexTarget(hex);
+            else if (TryFindNearestVertex(point, out var vertex)) hud!.TrySubmitVertexTarget(vertex);
+            else if (TryFindNearestEdge(point, out var edge)) hud!.TrySubmitEdgeTarget(edge);
+        }
+
+        private bool IsForcedTargetPhase() =>
+            highlightedCommands.Any(command => command is PlaceSetupSettlementCommand || command is PlaceSetupRoadCommand
+                || command is MoveBanditCommand);
 
         private bool TryFindNearestVertex(Vector3 point, out BoardVertexId best)
         {
             best = default;
             var nearest = VertexHitRadius * VertexHitRadius;
             var found = false;
-            foreach (var command in humanLegalCommands)
+            foreach (var command in highlightedCommands)
             {
                 BoardVertexId candidate;
                 if (command is PlaceSetupSettlementCommand setup) candidate = setup.Vertex;
                 else if (command is BuildSettlementCommand settlement) candidate = settlement.Vertex;
                 else if (command is UpgradeSettlementToCityCommand city) candidate = city.Vertex;
                 else continue;
-                var position = HexCenter(candidate.A) + HexCenter(candidate.B) + HexCenter(candidate.C);
-                position /= 3f;
+                var position = (HexCenter(candidate.A) + HexCenter(candidate.B) + HexCenter(candidate.C)) / 3f;
                 var distance = HorizontalDistanceSquared(point, position);
                 if (distance >= nearest) continue;
                 nearest = distance;
@@ -191,7 +345,7 @@ namespace Camitan.App
             best = default;
             var nearest = HexRadius * HexRadius * 0.32f;
             var found = false;
-            foreach (var candidate in humanLegalCommands.OfType<MoveBanditCommand>().Select(command => command.Target).Distinct())
+            foreach (var candidate in highlightedCommands.OfType<MoveBanditCommand>().Select(command => command.Target).Distinct())
             {
                 var distance = HorizontalDistanceSquared(point, HexCenter(candidate));
                 if (distance >= nearest) continue;
@@ -207,7 +361,7 @@ namespace Camitan.App
             best = default;
             var nearest = EdgeHitRadius * EdgeHitRadius;
             var found = false;
-            foreach (var command in humanLegalCommands)
+            foreach (var command in highlightedCommands)
             {
                 BoardEdgeId candidate;
                 if (command is PlaceSetupRoadCommand setup) candidate = setup.Edge;
@@ -236,18 +390,27 @@ namespace Camitan.App
             return false;
         }
 
-        private bool IsOverHud(Vector2 screenPosition)
+        /// <summary>True when the pointer is over an interactive or opaque UI element of either document.</summary>
+        private bool IsOverUi(Vector2 screenPosition) =>
+            IsOverDocument(uiDocument, screenPosition) || IsOverDocument(menuDocument, screenPosition);
+
+        private static bool IsOverDocument(UIDocument? document, Vector2 screenPosition)
         {
-            var root = hud!.GetComponent<UIDocument>()?.rootVisualElement;
-            if (root?.panel == null) return false;
+            var root = document?.rootVisualElement;
+            if (root?.panel == null || root.resolvedStyle.display == DisplayStyle.None) return false;
             var panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, screenPosition);
             var picked = root.panel.Pick(panelPosition);
-            for (var current = picked; current != null; current = current.parent)
+            for (var current = picked; current != null && current != root; current = current.parent)
             {
-                if (current is Button || current.ClassListContains("panel") || current.ClassListContains("overlay")) return true;
+                if (current is Button || current is Toggle || current is TextField || current is ScrollView) return true;
+                foreach (var blocking in BlockingClasses)
+                    if (current.ClassListContains(blocking)) return true;
             }
             return false;
         }
+
+        private static readonly string[] BlockingClasses =
+            { "cm-panel", "cm-parchment", "cm-modal", "cm-backdrop", "cm-toast", "cm-button", "cm-icon-button", "panel", "overlay" };
 
         private static bool TryGetPointerPosition(out Vector2 position)
         {
@@ -276,20 +439,67 @@ namespace Camitan.App
             new Vector3(Mathf.Sqrt(3f) * HexRadius * (position.Q + position.R * 0.5f), 0f,
                 1.5f * HexRadius * position.R);
 
-        private static void PersistSave(string json)
+        // ---- persistence ----------------------------------------------------------------------------------
+
+        private static bool HasSavedMatch() => PlayerPrefs.HasKey(SaveKey);
+
+        private void PersistSave()
+        {
+            if (session is LocalGameSession local && !session.GetPlayerView(HumanPlayer).Winner.HasValue)
+            {
+                var saved = local.SaveToJson();
+                if (saved.IsSuccess) StoreSave(saved.Value);
+            }
+        }
+
+        private static void StoreSave(string json)
         {
             PlayerPrefs.SetString(SaveKey, json);
             PlayerPrefs.Save();
         }
 
+        private static IReadOnlyList<RivalStyle> LoadRivalStyles()
+        {
+            var stored = PlayerPrefs.GetString(RivalsKey, string.Empty);
+            var styles = stored.Split(',')
+                .Select(value => Enum.TryParse<RivalStyle>(value, out var style) ? style : RivalStyle.Balanced)
+                .Take(3).ToList();
+            while (styles.Count < 3) styles.Add(RivalStyle.Balanced);
+            return styles;
+        }
+
+        /// <summary>Both documents share one panel; each root must cover the screen instead of stacking in flow.</summary>
+        private static void FillScreen(VisualElement root)
+        {
+            root.style.position = Position.Absolute;
+            root.style.left = 0f;
+            root.style.top = 0f;
+            root.style.right = 0f;
+            root.style.bottom = 0f;
+            root.pickingMode = PickingMode.Ignore;
+        }
+
+        private void SetHudVisible(bool visible)
+        {
+            var root = uiDocument?.rootVisualElement;
+            if (root != null) root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private static BotPersonality ToPersonality(RivalStyle style)
+        {
+            switch (style)
+            {
+                case RivalStyle.Builder: return BotPersonality.Builder;
+                case RivalStyle.Merchant: return BotPersonality.Merchant;
+                case RivalStyle.Warlord: return BotPersonality.Warlord;
+                default: return BotPersonality.Balanced;
+            }
+        }
+
+        private void OnApplicationQuit() => PersistSave();
+
         private void OnDestroy()
         {
-            if (hud != null)
-            {
-                hud.LegalCommandsUpdated -= UpdateLegalTargets;
-                hud.EventsSubmitted -= OnEventsSubmitted;
-                hud.SaveRequested -= PersistSave;
-            }
             inputActions?.Disable();
             inputActions?.Dispose();
         }
