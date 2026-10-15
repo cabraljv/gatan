@@ -1,10 +1,10 @@
 # Roadmap
 
-- Status: Draft v1
+- Status: M0–M7 complete — first playable graybox; M8–M9 planned
 
 Development is test-driven. **Tooling comes first**: before any game rule exists, every test layer must run end to end with a trivial test, so every later change is verifiable by the agent.
 
-## M0 — Walking skeleton (tooling)
+## M0 — Walking skeleton (tooling) — Complete
 
 Goal: every layer of the test pyramid and the art loop runs with a trivial case.
 
@@ -20,31 +20,31 @@ Goal: every layer of the test pyramid and the art loop runs with a trivial case.
 
 Exit: `scripts/test --full` is green and the agent can see a rendered PNG.
 
-## M1 — Board
+## M1 — Board — Complete
 
 Hex math and topology (axial coordinates, derived vertices and edges), `BoardLayout`, the *Starter* and *Balanced Random* generators, and the board invariants (R-BRD-*).
 
-## M2 — Setup, turns, and production
+## M2 — Setup, turns, and production — Complete
 
 Seats, the snake setup (R-SET-*), turn flow (R-TRN-*), dice, production, and bank shortage (R-PRD-*).
 
-## M3 — Building and maritime trade
+## M3 — Building and maritime trade — Complete
 
 Costs, placement rules, the distance rule, supply limits (R-BLD-*), and bank and harbor trades (R-TRD-03).
 
-## M4 — Bandit, development cards, and victory
+## M4 — Bandit, development cards, and victory — Complete
 
 The 7 flow and discards (R-ROB-*), the development deck and cards (R-DEV-*), longest road, largest army, and victory (R-VIC-*). Domestic trade (R-TRD-*).
 
-## M5 — Session, views, and saves
+## M5 — Session, views, and saves — Complete
 
 `IGameSession`/`LocalGameSession`, the `PlayerView` projection, `GetLegalCommands` completeness, JSON serialization with schema version, and save/load by replay. Golden replay tests.
 
-## M6 — Heuristic bots
+## M6 — Heuristic bots — Complete
 
 `IBotStrategy`, the heuristic engine, trade negotiation, and tactical puzzle tests. Simulator fuzz becomes a full-game fuzz across thousands of seeds.
 
-## M7 — Graybox presentation
+## M7 — Graybox presentation — Complete
 
 The board view (procedural hex meshes), the camera, input action maps, legal-move highlighting, the event animation queue with speed controls, UI Toolkit HUD and flows, and localization (PT-BR and EN).
 

@@ -1,0 +1,19 @@
+{
+  "name": "Camitan.Session",
+  "rootNamespace": "Camitan.Session",
+  "references": [
+    "Camitan.Bots",
+    "Camitan.Game",
+    "Camitan.Foundation",
+    "Newtonsoft.Json"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

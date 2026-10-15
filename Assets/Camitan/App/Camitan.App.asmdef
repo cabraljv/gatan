@@ -1,0 +1,22 @@
+{
+  "name": "Camitan.App",
+  "rootNamespace": "Camitan.App",
+  "references": [
+    "Camitan.Foundation",
+    "Camitan.Game",
+    "Camitan.Bots",
+    "Camitan.Session",
+    "Camitan.Presentation.Board",
+    "Camitan.Presentation.UI",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

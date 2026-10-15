@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="GameHud.uss" />
+  <ui:VisualElement name="hudRoot" class="hud-root">
+    <ui:VisualElement name="topBar" class="top-bar">
+      <ui:Label name="turnLabel" class="turn-label" />
+      <ui:VisualElement class="language-controls">
+        <ui:Button name="pauseButton" class="language-button" />
+        <ui:Button name="englishButton" class="language-button" />
+        <ui:Button name="portugueseButton" class="language-button" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="gameOverBanner" class="game-over-banner is-hidden">
+      <ui:Label name="winnerLabel" class="game-over-title" />
+      <ui:Label name="victoryPointsLabel" class="game-over-points" />
+    </ui:VisualElement>
+    <ui:VisualElement name="leftPanel" class="panel left-panel">
+      <ui:Label name="resourcesTitle" class="section-title" />
+      <ui:VisualElement name="resourceList" class="resource-list" />
+      <ui:VisualElement class="separator" />
+      <ui:Label name="opponentsTitle" class="section-title" />
+      <ui:VisualElement name="opponentsList" class="opponents-list" />
+    </ui:VisualElement>
+    <ui:VisualElement name="rightPanel" class="panel right-panel">
+      <ui:Label name="phaseLabel" class="phase-label" />
+      <ui:Label name="statusLabel" class="status-label" />
+      <ui:ScrollView name="actionList" class="action-list" />
+      <ui:VisualElement class="separator" />
+      <ui:Label name="animationTitle" class="section-title" />
+      <ui:Button name="animationPauseButton" class="action-button" />
+      <ui:VisualElement class="animation-speed-controls">
+        <ui:Button name="animationSpeedOneButton" class="action-button speed-button" />
+        <ui:Button name="animationSpeedTwoButton" class="action-button speed-button" />
+      </ui:VisualElement>
+      <ui:Button name="animationSkipButton" class="action-button" />
+    </ui:VisualElement>
+    <ui:VisualElement name="messageBar" class="message-bar">
+      <ui:Label name="messageLabel" class="message-label" />
+    </ui:VisualElement>
+    <ui:VisualElement name="pauseOverlay" class="overlay is-hidden">
+      <ui:VisualElement class="menu-card">
+        <ui:Label name="pauseTitle" class="menu-title" />
+        <ui:Button name="resumeButton" class="action-button primary-button" />
+        <ui:Button name="saveButton" class="action-button" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

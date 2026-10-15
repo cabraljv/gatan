@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Packages/" />
+  <Folder Name="/Packages/com.camitan.bots/" />
+  <Folder Name="/Packages/com.camitan.bots/Tests~/">
+    <Project Path="Packages/com.camitan.bots/Tests~/Camitan.Bots.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Packages/com.camitan.foundation/" />
+  <Folder Name="/Packages/com.camitan.foundation/Tests~/">
+    <Project Path="Packages/com.camitan.foundation/Tests~/Camitan.Foundation.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Packages/com.camitan.game/" />
+  <Folder Name="/Packages/com.camitan.game/Tests~/">
+    <Project Path="Packages/com.camitan.game/Tests~/Camitan.Game.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Packages/com.camitan.session/" />
+  <Folder Name="/Packages/com.camitan.session/Tests~/">
+    <Project Path="Packages/com.camitan.session/Tests~/Camitan.Session.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Camitan.ArchTests/Camitan.ArchTests.csproj" />
+    <Project Path="tools/Camitan.CoverageGate/Camitan.CoverageGate.csproj" />
+    <Project Path="tools/Camitan.Simulator/Camitan.Simulator.csproj" />
+  </Folder>
+</Solution>

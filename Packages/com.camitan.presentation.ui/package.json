@@ -1,0 +1,14 @@
+{
+  "name": "com.camitan.presentation.ui",
+  "version": "0.1.0",
+  "displayName": "Camitan UI Presentation",
+  "description": "Localized UI Toolkit match HUD and menu flows.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.camitan.foundation": "0.1.0",
+    "com.camitan.game": "0.1.0",
+    "com.camitan.session": "0.1.0",
+    "com.unity.localization": "1.5.13"
+  },
+  "author": { "name": "Camitan" }
+}

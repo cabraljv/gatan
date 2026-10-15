@@ -1,6 +1,7 @@
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
+[Bb]in/
 [Bb]uild/
 [Bb]uilds/
 [Ll]ogs/
@@ -28,6 +29,8 @@
 *.VC.db
 *.tmp
 *.orig
+[Tt]est[Rr]esults/
+coverage/
 
 .DS_Store
 Thumbs.db

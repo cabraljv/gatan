@@ -1,0 +1,268 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Camitan UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Camitan UI
+  m_TableCollectionNameGuidString: 4353c42ec02a39f47a045b7bfa78c012
+  m_Entries:
+  - m_Id: 2141757440
+    m_Key: hud.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2246615040
+    m_Key: hud.resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809344
+    m_Key: hud.opponents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809345
+    m_Key: phase.setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003648
+    m_Key: phase.awaitingRoll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003649
+    m_Key: phase.main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003650
+    m_Key: phase.gameOver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003651
+    m_Key: status.yourTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003652
+    m_Key: status.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003653
+    m_Key: status.selectSettlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003654
+    m_Key: status.selectRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003655
+    m_Key: status.actionRejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003656
+    m_Key: status.finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003657
+    m_Key: action.roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003658
+    m_Key: action.endTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003659
+    m_Key: action.setupSettlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003660
+    m_Key: action.setupRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003661
+    m_Key: action.buildSettlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003662
+    m_Key: action.buildRoad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003663
+    m_Key: action.upgradeCity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003664
+    m_Key: action.buyDevelopment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003665
+    m_Key: action.trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003666
+    m_Key: action.discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003667
+    m_Key: action.moveBandit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003668
+    m_Key: action.playKnight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003669
+    m_Key: action.playRoadBuilding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003670
+    m_Key: action.playYearOfPlenty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003671
+    m_Key: action.playMonopoly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003672
+    m_Key: action.domesticTradeOffer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003673
+    m_Key: action.acceptTrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003674
+    m_Key: action.rejectTrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003675
+    m_Key: status.selectHex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003676
+    m_Key: status.selectVictim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003677
+    m_Key: player.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003678
+    m_Key: bandit.hex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003679
+    m_Key: resource.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003680
+    m_Key: action.stealFrom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003681
+    m_Key: resource.exchange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003682
+    m_Key: menu.pauseTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003683
+    m_Key: menu.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003684
+    m_Key: menu.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003685
+    m_Key: menu.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003686
+    m_Key: resource.wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003687
+    m_Key: resource.brick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003688
+    m_Key: resource.wool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003689
+    m_Key: resource.grain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003690
+    m_Key: resource.ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003691
+    m_Key: player.opponentName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003692
+    m_Key: player.cardCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003693
+    m_Key: trade.format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003694
+    m_Key: result.winner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003695
+    m_Key: result.victoryPoints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003696
+    m_Key: resource.format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003697
+    m_Key: language.english
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003698
+    m_Key: language.portuguese
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003699
+    m_Key: animation.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003700
+    m_Key: animation.pauseToggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003701
+    m_Key: animation.speedOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003702
+    m_Key: animation.speedTwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003703
+    m_Key: animation.skipAll
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5683611245164625920
+  references:
+    version: 2
+    RefIds:
+    - rid: 5683611245164625920
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792045149802

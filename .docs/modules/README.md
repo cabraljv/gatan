@@ -16,7 +16,7 @@ One file per module: `<module>.md` (e.g. `game.md` for `com.camitan.game`). Each
 | `com.camitan.foundation` | `foundation.md` | Planned (M0) |
 | `com.camitan.game` | `game.md` | Planned (M0–M4) |
 | `com.camitan.session` | `session.md` | Planned (M0, M5) |
-| `com.camitan.bots` | `bots.md` | Planned (M6, M9) |
+| `com.camitan.bots` | `bots.md` | In progress (M6 heuristic) |
 | `com.camitan.content` | `content.md` | Planned (M7–M8) |
 | `com.camitan.presentation.board` | `presentation-board.md` | Planned (M0, M7) |
 | `com.camitan.presentation.ui` | `presentation-ui.md` | Planned (M7) |

@@ -1,0 +1,17 @@
+{
+  "autoReferenced": true,
+  "name": "Camitan.Bots",
+  "noEngineReferences": true,
+  "versionDefines": [],
+  "rootNamespace": "Camitan.Bots",
+  "overrideReferences": false,
+  "includePlatforms": [],
+  "references": [
+    "Camitan.Foundation",
+    "Camitan.Game"
+  ],
+  "excludePlatforms": [],
+  "defineConstraints": [],
+  "allowUnsafeCode": false,
+  "precompiledReferences": []
+}

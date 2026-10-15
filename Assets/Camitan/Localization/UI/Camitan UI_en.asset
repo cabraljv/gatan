@@ -1,0 +1,263 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Camitan UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 4353c42ec02a39f47a045b7bfa78c012, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2141757440
+    m_Localized: Player {0}'s turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2246615040
+    m_Localized: Resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809344
+    m_Localized: Opponents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809345
+    m_Localized: Settlement and road setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003648
+    m_Localized: Roll the dice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003649
+    m_Localized: Main phase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003650
+    m_Localized: Match complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003651
+    m_Localized: Choose a legal action or select a highlighted board target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003652
+    m_Localized: Waiting for the active player.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003653
+    m_Localized: Select a highlighted vertex on the board.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003654
+    m_Localized: Select a highlighted edge on the board.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003655
+    m_Localized: That action is no longer available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003656
+    m_Localized: The match is over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003657
+    m_Localized: Roll dice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003658
+    m_Localized: End turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003659
+    m_Localized: Place settlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003660
+    m_Localized: Place road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003661
+    m_Localized: Build settlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003662
+    m_Localized: Build road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003663
+    m_Localized: Upgrade to city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003664
+    m_Localized: Buy development card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003665
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003666
+    m_Localized: 'Discard: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003667
+    m_Localized: Move bandit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003668
+    m_Localized: Play Knight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003669
+    m_Localized: Play Road Building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003670
+    m_Localized: 'Play Year of Plenty: {0} + {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003671
+    m_Localized: 'Play Monopoly: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003672
+    m_Localized: Offer {1} {0} for {3} {2} to Player {4}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003673
+    m_Localized: Accept trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003674
+    m_Localized: Reject trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003675
+    m_Localized: Select a highlighted hex for the bandit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003676
+    m_Localized: Choose a player to steal from.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003677
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003678
+    m_Localized: Hex {0}, {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003679
+    m_Localized: "{0} \xD7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003680
+    m_Localized: Steal from Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003681
+    m_Localized: "{0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003682
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003683
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003684
+    m_Localized: Resume match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003685
+    m_Localized: Save match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003686
+    m_Localized: Wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003687
+    m_Localized: Brick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003688
+    m_Localized: Wool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003689
+    m_Localized: Grain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003690
+    m_Localized: Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003691
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003692
+    m_Localized: '{0} cards'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003693
+    m_Localized: "{0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003694
+    m_Localized: Player {0} wins!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003695
+    m_Localized: 'Victory points: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003696
+    m_Localized: Resource
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003697
+    m_Localized: EN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003698
+    m_Localized: PT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003699
+    m_Localized: Event animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003700
+    m_Localized: Pause / resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003701
+    m_Localized: "1\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003702
+    m_Localized: "2\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003703
+    m_Localized: Skip animations
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

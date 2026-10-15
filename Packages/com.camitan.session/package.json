@@ -1,0 +1,14 @@
+{
+  "name": "com.camitan.session",
+  "version": "0.1.0",
+  "displayName": "Camitan Session",
+  "description": "Player-scoped game sessions and replay-based saves.",
+  "unity": "6000.0",
+  "author": { "name": "Camitan" },
+  "dependencies": {
+    "com.camitan.bots": "0.1.0",
+    "com.camitan.foundation": "0.1.0",
+    "com.camitan.game": "0.1.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  }
+}

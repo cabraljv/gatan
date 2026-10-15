@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "displayName": "Camitan Bots",
+  "author": {
+    "name": "Camitan"
+  },
+  "description": "Deterministic bot strategies for Camitan matches.",
+  "name": "com.camitan.bots",
+  "dependencies": {
+    "com.camitan.foundation": "0.1.0",
+    "com.camitan.game": "0.1.0"
+  }
+}

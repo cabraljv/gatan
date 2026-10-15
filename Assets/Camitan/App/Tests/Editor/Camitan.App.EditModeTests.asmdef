@@ -1,0 +1,22 @@
+{
+  "name": "Camitan.App.EditModeTests",
+  "rootNamespace": "Camitan.App.Tests",
+  "references": [
+    "Camitan.Foundation",
+    "Camitan.Game",
+    "Camitan.Session",
+    "Camitan.Presentation.Board",
+    "Camitan.Presentation.UI",
+    "Camitan.App"
+  ],
+  "includePlatforms": [ "Editor" ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false,
+  "defineConstraints": [ "UNITY_INCLUDE_TESTS" ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [ "TestAssemblies" ]
+}

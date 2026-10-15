@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+repo_root="$(git rev-parse --show-toplevel)"
+if command -v bash >/dev/null 2>&1 && [ -f "$repo_root/scripts/test.sh" ]; then
+  exec bash "$repo_root/scripts/test.sh" --fast
+fi
+exec pwsh -NoProfile -File "$repo_root/scripts/test.ps1" -Mode fast

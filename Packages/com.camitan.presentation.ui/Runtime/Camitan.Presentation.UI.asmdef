@@ -1,0 +1,14 @@
+{
+  "name": "Camitan.Presentation.UI",
+  "rootNamespace": "Camitan.Presentation.UI",
+  "references": [ "Camitan.Foundation", "Camitan.Game", "Camitan.Session", "Unity.Localization" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

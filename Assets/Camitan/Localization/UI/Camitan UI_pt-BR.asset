@@ -1,0 +1,263 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Camitan UI_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 4353c42ec02a39f47a045b7bfa78c012, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2141757440
+    m_Localized: Turno do jogador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2246615040
+    m_Localized: Recursos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809344
+    m_Localized: Oponentes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2250809345
+    m_Localized: "Prepara\xE7\xE3o de assentamentos e estradas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003648
+    m_Localized: Role os dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003649
+    m_Localized: Fase principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003650
+    m_Localized: "Partida conclu\xEDda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003651
+    m_Localized: "Escolha uma a\xE7\xE3o legal ou selecione um alvo destacado no tabuleiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003652
+    m_Localized: Aguardando o jogador da vez.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003653
+    m_Localized: "Selecione um v\xE9rtice destacado no tabuleiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003654
+    m_Localized: Selecione uma aresta destacada no tabuleiro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003655
+    m_Localized: "Essa a\xE7\xE3o n\xE3o est\xE1 mais dispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003656
+    m_Localized: A partida terminou.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003657
+    m_Localized: Rolar dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003658
+    m_Localized: Encerrar turno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003659
+    m_Localized: Colocar assentamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003660
+    m_Localized: Colocar estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003661
+    m_Localized: Construir assentamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003662
+    m_Localized: Construir estrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003663
+    m_Localized: Melhorar para cidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003664
+    m_Localized: Comprar carta de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003665
+    m_Localized: Trocar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003666
+    m_Localized: 'Descartar: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003667
+    m_Localized: Mover o bandido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003668
+    m_Localized: Jogar Cavaleiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003669
+    m_Localized: "Jogar Constru\xE7\xE3o de estradas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003670
+    m_Localized: "Jogar Ano de abund\xE2ncia: {0} + {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003671
+    m_Localized: "Jogar Monop\xF3lio: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003672
+    m_Localized: Oferecer {1} {0} por {3} {2} ao jogador {4}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003673
+    m_Localized: Aceitar troca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003674
+    m_Localized: Recusar troca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003675
+    m_Localized: "Selecione um hex\xE1gono destacado para o bandido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003676
+    m_Localized: Escolha um jogador para roubar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003677
+    m_Localized: Jogador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003678
+    m_Localized: "Hex\xE1gono {0}, {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003679
+    m_Localized: "{0} \xD7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003680
+    m_Localized: Roubar do jogador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003681
+    m_Localized: "{0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003682
+    m_Localized: Pausado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003683
+    m_Localized: Pausar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003684
+    m_Localized: Retomar partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003685
+    m_Localized: Salvar partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003686
+    m_Localized: Madeira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003687
+    m_Localized: Barro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003688
+    m_Localized: "L\xE3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003689
+    m_Localized: Trigo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003690
+    m_Localized: "Min\xE9rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003691
+    m_Localized: Jogador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003692
+    m_Localized: '{0} cartas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003693
+    m_Localized: "{0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003694
+    m_Localized: O jogador {0} venceu!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003695
+    m_Localized: "Pontos de vit\xF3ria: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003696
+    m_Localized: Recurso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003697
+    m_Localized: EN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003698
+    m_Localized: PT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003699
+    m_Localized: "Anima\xE7\xF5es de eventos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003700
+    m_Localized: Pausar / retomar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003701
+    m_Localized: "1\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003702
+    m_Localized: "2\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2255003703
+    m_Localized: "Pular anima\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
