@@ -1,6 +1,6 @@
 # Content
 
-`com.camitan.content` is the data-only art package: the Visual Theme, shaders, materials, and models generated from `art/` ([ADR 0009](../adr/0009-art-as-code-pipeline.md), [ADR 0016](../adr/0016-vertex-colored-toon-models.md)). It references no game code.
+`com.camitan.content` is the data-only art package: the Visual Theme, shaders, materials, models, and HUD image assets generated from `art/` ([ADR 0009](../adr/0009-art-as-code-pipeline.md), [ADR 0016](../adr/0016-vertex-colored-toon-models.md)). It references no game code.
 
 ## Contents
 
@@ -13,6 +13,9 @@
 | `Models/Pieces/*.fbx` | Settlement, City, Road, Bandit, Harbor, `NumberToken_<n>` (2–6, 8–12) |
 | `Materials/` | `DioramaModel.mat` (ToonLit) and `DioramaWater.mat` |
 | `Themes/DioramaTheme.asset` | The shipped theme |
+| `Textures/UI/Resource_*.png` | Transparent Wood, Brick, Wool, Grain, and Ore HUD sprites |
+| `Textures/UI/Action_*.png` | Transparent gameplay and trade action sprites, including setup/build, development-card effects, bandit flow, and trade responses |
+| `Textures/UI/CamitanLogo.png` | Transparent horizontal game logo |
 | `Editor/CamitanModelPostprocessor.cs` | FBX import contract for everything under `Models/` |
 | `Editor/DioramaThemeBuilder.cs` | `Camitan/Content/Rebuild Diorama Theme`: creates materials and wires the theme to the models |
 
@@ -30,6 +33,11 @@
 3. Review `art/renders/models-contact-sheet.png` and `art/renders/board-preview.png`.
 4. In Unity, run `Camitan/Content/Rebuild Diorama Theme` (only needed when models are added or renamed).
 5. Commit the FBX files, their `.meta` files, and the review PNGs together.
+
+HUD image assets are generated from the source atlases and prompt notes in `art/ui/`. Run
+`./art/ui/export-icons.ps1`; this crops individual transparent 512×512 icons into `Textures/UI/`
+and copies the logo. Unity imports them as single sprites with mipmaps disabled. Commit generated
+sprites and `.meta` files with the source atlases, script, and `art/ui/README.md`.
 
 ## Testing
 

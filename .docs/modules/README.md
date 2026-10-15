@@ -17,7 +17,7 @@ One file per module: `<module>.md` (e.g. `game.md` for `com.camitan.game`). Each
 | `com.camitan.game` | [game.md](game.md) | Done (M0–M5) |
 | `com.camitan.session` | [session.md](session.md) | Done (M5) |
 | `com.camitan.bots` | [bots.md](bots.md) | Heuristic done (M6); ISMCTS planned (M9) |
-| `com.camitan.content` | [content.md](content.md) | Diorama models and theme (M8, in progress) |
+| `com.camitan.content` | [content.md](content.md) | Diorama models, theme, and HUD image assets (M8, in progress) |
 | `com.camitan.presentation.board` | [presentation-board.md](presentation-board.md) | Themed rendering (M8, in progress) |
 | `com.camitan.presentation.ui` | [presentation.ui.md](presentation.ui.md) | Graybox HUD (M7) |
 

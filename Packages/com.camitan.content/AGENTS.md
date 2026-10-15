@@ -10,6 +10,8 @@ Data-only Unity package: the Visual Theme, shaders, materials, and art generated
 - After regenerating models, run `Camitan/Content/Rebuild Diorama Theme` (`DioramaThemeBuilder.Rebuild`).
 - `VisualTheme` maps domain names (terrain, resource) to visuals. It must not reference game code;
   presentation modules translate enums to names.
+- HUD sprites and the logo are generated from `art/ui/`; run `./art/ui/export-icons.ps1` to rebuild
+  `Textures/UI/`. Unity imports them as single sprites with alpha transparency and no mipmaps.
 - `Camitan/ToonLit` reads sRGB vertex colors; vertex alpha 0 marks accent faces tinted by `_AccentColor`
   (player color for pieces, resource color for harbors).
 - Commit every asset together with its `.meta` file.
