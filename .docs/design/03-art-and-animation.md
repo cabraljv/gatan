@@ -23,17 +23,22 @@ Every asset is generated from versioned source in `art/`, so the agent can creat
 
 | Asset class | Technique | Source location |
 |---|---|---|
-| Hex terrain (relief, water, coast, edges) | Procedural meshes in C# + Shader Graph | `com.camitan.presentation.board` |
-| Buildings, roads, props (settlement, city, trees, rocks, sheep, harbors) | Blender Python (`bpy`) scripts, run headless, exported as glTF/FBX | `art/blender/{lib,terrain,buildings,props}/` |
+| Hex terrain tiles (slab plus terrain props: trees, sheep, crops, clay works, peaks, dunes) | Blender Python (`bpy`) scripts, run headless, exported as FBX | `art/blender/terrain/` |
+| Sea | Procedural quad + `Camitan/StylizedWater` shader | `com.camitan.presentation.board`, `com.camitan.content` |
+| Buildings, roads, props (settlement, city, road, bandit, harbor, number tokens) | Blender Python (`bpy`) scripts, run headless, exported as FBX | `art/blender/buildings/` (shared helpers in `art/blender/lib/`) |
 | Characters (woodcutter, miner, shepherd, brickmaker, farmer) | Generative 3D API (Meshy or Tripo: prompt/image → model → auto-rig → animation library), then a Blender cleanup and normalization script | `art/characters/` (prompts, configs, cleanup scripts) |
 | Simple motion (buildings rising, roads unrolling, cards flying) | Code tweens + Timeline | Presentation modules |
 
 ### Review loop
 
-1. Edit a generator script, for example `art/blender/buildings/city.py`. Scripts are parameterized (`make_city(style, player_color)`) and share helpers from `art/blender/lib/`.
-2. Run the export script. Blender renders a **turntable** (4 angles, PNG) next to the export.
-3. The agent inspects the PNGs against the mood board in `art/references/` and iterates.
-4. When approved, the output is exported into the `com.camitan.content` package with `.meta` files. Generation is deterministic: re-running a script yields the same asset.
+1. Edit a generator, for example `build_city()` in `art/blender/buildings/pieces.py`. Generators share `MeshBuilder` and the palette from `art/blender/lib/camitan_art.py`.
+2. Run `blender --background --factory-startup --python art/blender/build_all.py`. It exports FBX into `com.camitan.content/Models/`, renders one review frame per model to `art/renders/models/`, a contact sheet (`art/renders/models-contact-sheet.png`), and a composed board (`art/renders/board-preview.png`).
+3. The agent inspects the PNGs, then checks the result in Unity (Play Mode capture), and iterates.
+4. Generation is deterministic (seeded RNG per model): re-running a script yields the same asset. Commit FBX files with their `.meta` files.
+
+### Shading model
+
+Models carry per-face sRGB vertex colors and no textures. Vertex alpha 0 marks accent faces (roofs, flags, road cobbles) that `Camitan/ToonLit` tints with the player or harbor resource color. See [ADR 0016](../adr/0016-vertex-colored-toon-models.md) and [../modules/content.md](../modules/content.md).
 
 An optional Blender MCP connection allows interactive sessions where the human watches the scene change live.
 
@@ -76,3 +81,5 @@ Rules:
 ## Graybox first
 
 Until the art pipeline milestone, the graybox theme uses colored hexes, cubes for pieces, and capsules for workers. All choreography still runs (workers walk, "work", and a card flies), so gameplay and pacing are validated before any art exists.
+
+The graybox remains the fallback: `BoardView` without a `VisualTheme` renders it, and its EditMode tests keep running. The sample scene uses the Diorama theme.

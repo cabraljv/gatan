@@ -9,16 +9,16 @@ One file per module: `<module>.md` (e.g. `game.md` for `com.camitan.game`). Each
 5. Testing approach and notable fixtures
 6. Related ADRs
 
-## Planned modules
+## Modules
 
 | Module | Doc | Status |
 |---|---|---|
-| `com.camitan.foundation` | `foundation.md` | Planned (M0) |
-| `com.camitan.game` | `game.md` | Planned (M0–M4) |
-| `com.camitan.session` | `session.md` | Planned (M0, M5) |
-| `com.camitan.bots` | `bots.md` | In progress (M6 heuristic) |
-| `com.camitan.content` | `content.md` | Planned (M7–M8) |
-| `com.camitan.presentation.board` | `presentation-board.md` | Planned (M0, M7) |
-| `com.camitan.presentation.ui` | `presentation-ui.md` | Planned (M7) |
+| `com.camitan.foundation` | [foundation.md](foundation.md) | Done (M0–M1) |
+| `com.camitan.game` | [game.md](game.md) | Done (M0–M5) |
+| `com.camitan.session` | [session.md](session.md) | Done (M5) |
+| `com.camitan.bots` | [bots.md](bots.md) | Heuristic done (M6); ISMCTS planned (M9) |
+| `com.camitan.content` | [content.md](content.md) | Diorama models and theme (M8, in progress) |
+| `com.camitan.presentation.board` | [presentation-board.md](presentation-board.md) | Themed rendering (M8, in progress) |
+| `com.camitan.presentation.ui` | [presentation.ui.md](presentation.ui.md) | Graybox HUD (M7) |
 
 See [../architecture/layers-and-modules.md](../architecture/layers-and-modules.md) for the catalog and dependency rules.

@@ -22,3 +22,5 @@ Create each ADR as `NNNN-short-title.md` and include its status, context, decisi
 | [0012](0012-ip-safe-terminology.md) | IP-safe terminology and identity | Accepted |
 | [0013](0013-replay-based-saves.md) | Replay-based saves with versioned JSON | Accepted |
 | [0014](0014-documentation-conventions.md) | Documentation conventions: AGENTS.md per module and `.docs/` | Accepted |
+| [0015](0015-player-view-game-contract.md) | Keep the PlayerView contract in the game layer | Accepted |
+| [0016](0016-vertex-colored-toon-models.md) | Vertex-colored toon models with an accent mask | Accepted |

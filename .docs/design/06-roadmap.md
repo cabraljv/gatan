@@ -1,6 +1,6 @@
 # Roadmap
 
-- Status: M0–M7 complete — first playable graybox; M8–M9 planned
+- Status: M0–M7 complete — first playable graybox; M8 in progress (3D models done); M9 planned
 
 Development is test-driven. **Tooling comes first**: before any game rule exists, every test layer must run end to end with a trivial test, so every later change is verifiable by the agent.
 
@@ -50,9 +50,17 @@ The board view (procedural hex meshes), the camera, input action maps, legal-mov
 
 Exit (**first playable**): a full graybox match, 1 human vs 3 heuristic bots, on Windows.
 
-## M8 — Art pipeline and look
+## M8 — Art pipeline and look — In progress
 
 URP lighting and post stack, procedural terrain art, Blender-generated buildings and props, the characters pipeline (choose a provider via ADR), and the final Visual Theme with production choreography.
+
+Done:
+
+- `com.camitan.content` with the `VisualTheme`, `Camitan/ToonLit` and `Camitan/StylizedWater` shaders, and the FBX import contract ([ADR 0016](../adr/0016-vertex-colored-toon-models.md)).
+- Blender generators (`art/blender/build_all.py`) for 18 terrain tiles (forests, pastures with sheep, wheat fields with windmill/barn, clay hills with kilns, mountains with mines, desert), settlement, city, road, bandit, harbor, and number tokens, with review renders in `art/renders/`.
+- Themed `BoardView` rendering (tiles, tokens, harbors, sea, player-tinted pieces) and a sample scene with warm soft-shadowed key light, fog, and a post-processing volume.
+
+Remaining: tilt-shift depth of field and edge haze, building/road choreography, characters pipeline, production animations, and highlight markers styled for the diorama.
 
 ## M9 — Smart bots
 
