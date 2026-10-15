@@ -9,6 +9,12 @@
         "com.camitan.game": "0.1.0"
       }
     },
+    "com.camitan.content": {
+      "version": "file:com.camitan.content",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.camitan.foundation": {
       "version": "file:com.camitan.foundation",
       "depth": 0,

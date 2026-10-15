@@ -1,0 +1,8 @@
+{
+  "name": "com.camitan.content",
+  "version": "0.1.0",
+  "displayName": "Camitan Content",
+  "description": "Visual Theme assets, shaders, materials, and art generated from art/ (Blender).",
+  "unity": "6000.0",
+  "author": { "name": "Camitan" }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Camitan.Content.Editor",
+  "rootNamespace": "Camitan.Content.Editor",
+  "references": [ "Camitan.Content" ],
+  "includePlatforms": [ "Editor" ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

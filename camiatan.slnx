@@ -6,10 +6,12 @@
   <Project Path="Camitan.Session.csproj" />
   <Project Path="Camitan.Bots.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="Camitan.Content.Editor.csproj" />
   <Project Path="Camitan.M0.EditModeTests.csproj" />
   <Project Path="Camitan.Presentation.Board.Tests.csproj" />
   <Project Path="Camitan.Presentation.UI.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Camitan.Presentation.UI.Tests.csproj" />
+  <Project Path="Camitan.Content.csproj" />
   <Project Path="Camitan.App.csproj" />
 </Solution>
