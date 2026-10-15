@@ -35,7 +35,7 @@ namespace Camitan.Presentation.UI.Tests
         [Test]
         public void DefaultAssetPaths_LoadAsVisualTreeAssets()
         {
-            Assert.That(MenuController.DefaultAssetPaths, Has.Count.EqualTo(3));
+            Assert.That(MenuController.DefaultAssetPaths.Count, Is.EqualTo(3));
             foreach (var path in MenuController.DefaultAssetPaths)
                 Assert.That(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path), Is.Not.Null, path);
         }

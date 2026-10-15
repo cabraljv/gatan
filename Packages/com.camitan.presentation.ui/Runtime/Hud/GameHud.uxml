@@ -1,0 +1,121 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="../Theme/CamitanTheme.uss" />
+  <ui:Style src="GameHud.uss" />
+  <ui:VisualElement name="hudRoot" class="cm-root hud-root" picking-mode="Ignore">
+
+    <!-- Top-left: one card per seat -->
+    <ui:VisualElement name="playersPanel" class="hud-players" picking-mode="Ignore" />
+
+    <!-- Top-center: prompt banner and transient messages -->
+    <ui:VisualElement name="promptArea" class="hud-prompt-area" picking-mode="Ignore">
+      <ui:VisualElement name="promptBanner" class="cm-toast hud-prompt">
+        <ui:Label name="promptLabel" class="hud-prompt__label" />
+        <ui:Button name="cancelBuildButton" class="cm-button hud-prompt__cancel cm-hidden" />
+      </ui:VisualElement>
+      <ui:Label name="messageLabel" class="cm-toast hud-message cm-hidden" />
+    </ui:VisualElement>
+
+    <!-- Top-right: controls, dice, log -->
+    <ui:VisualElement name="sidePanel" class="hud-side" picking-mode="Ignore">
+      <ui:VisualElement name="controlBar" class="cm-panel hud-controls">
+        <ui:Button name="animationPauseButton" class="cm-icon-button cm-icon-button--small icon--pause" />
+        <ui:Button name="animationSpeedOneButton" class="cm-icon-button cm-icon-button--small icon--speed-one" />
+        <ui:Button name="animationSpeedTwoButton" class="cm-icon-button cm-icon-button--small icon--speed-two" />
+        <ui:Button name="animationSkipButton" class="cm-icon-button cm-icon-button--small icon--skip" />
+        <ui:Button name="menuButton" class="cm-button hud-menu-button" />
+      </ui:VisualElement>
+      <ui:VisualElement name="dicePanel" class="cm-panel hud-dice cm-hidden">
+        <ui:Label name="diceTitle" class="hud-section-title" />
+        <ui:VisualElement class="hud-dice__row">
+          <ui:VisualElement name="diceSwatch" class="cm-swatch hud-dice__swatch" />
+          <ui:Label name="dieOne" class="hud-die" />
+          <ui:Label name="dieTwo" class="hud-die" />
+          <ui:Label name="diceTotal" class="hud-dice__total" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="logPanel" class="cm-panel hud-log">
+        <ui:Button name="logToggle" class="hud-log__toggle">
+          <ui:Label name="logTitle" class="hud-section-title hud-log__title" picking-mode="Ignore" />
+          <ui:Label name="logArrow" class="hud-log__arrow" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:ScrollView name="logList" class="hud-log__list" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Bottom: hand (left) and actions (right) -->
+    <ui:VisualElement name="bottomDock" class="hud-bottom" picking-mode="Ignore">
+      <ui:VisualElement name="handPanel" class="cm-panel hud-hand">
+        <ui:VisualElement class="hud-hand__group">
+          <ui:Label name="handTitle" class="hud-section-title" />
+          <ui:VisualElement name="resourceCards" class="hud-hand__resources" />
+        </ui:VisualElement>
+        <ui:VisualElement name="developmentGroup" class="hud-hand__group hud-hand__group--cards cm-hidden">
+          <ui:Label name="developmentTitle" class="hud-section-title" />
+          <ui:VisualElement name="developmentCards" class="hud-hand__cards" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement name="actionPanel" class="cm-panel hud-actions">
+        <ui:VisualElement name="buildBar" class="hud-build-bar">
+          <ui:VisualElement class="hud-action-item">
+            <ui:Button name="buildRoadButton" class="cm-icon-button hud-action-button icon--build-road" />
+            <ui:Label name="buildRoadLabel" class="hud-action-label" />
+            <ui:VisualElement name="buildRoadCost" class="hud-cost" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-action-item">
+            <ui:Button name="buildVillageButton" class="cm-icon-button hud-action-button icon--build-village" />
+            <ui:Label name="buildVillageLabel" class="hud-action-label" />
+            <ui:VisualElement name="buildVillageCost" class="hud-cost" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-action-item">
+            <ui:Button name="buildTownButton" class="cm-icon-button hud-action-button icon--upgrade-town" />
+            <ui:Label name="buildTownLabel" class="hud-action-label" />
+            <ui:VisualElement name="buildTownCost" class="hud-cost" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-action-item">
+            <ui:Button name="buyCardButton" class="cm-icon-button hud-action-button icon--buy-card" />
+            <ui:Label name="buyCardLabel" class="hud-action-label" />
+            <ui:VisualElement name="buyCardCost" class="hud-cost" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-actions__divider" />
+        <ui:VisualElement class="hud-action-item">
+          <ui:Button name="tradeButton" class="cm-icon-button hud-action-button icon--maritime-trade" />
+          <ui:Label name="tradeLabel" class="hud-action-label" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-action-item hud-action-item--large">
+          <ui:Button name="rollButton" class="cm-icon-button cm-icon-button--large hud-action-button icon--roll-dice" />
+          <ui:Label name="rollLabel" class="hud-action-label" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-action-item hud-action-item--large">
+          <ui:Button name="endTurnButton" class="cm-icon-button cm-icon-button--large hud-action-button icon--end-turn" />
+          <ui:Label name="endTurnLabel" class="hud-action-label" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Decision modals (trade, discard, victim, card pickers, incoming offer, game over) -->
+    <ui:VisualElement name="modalLayer" class="cm-backdrop overlay hud-modal-layer cm-hidden">
+      <ui:VisualElement name="modal" class="cm-modal hud-modal" />
+    </ui:VisualElement>
+
+    <!-- Pause overlay -->
+    <ui:VisualElement name="pauseOverlay" class="cm-backdrop overlay hud-pause-layer cm-hidden">
+      <ui:VisualElement class="cm-modal hud-pause">
+        <ui:VisualElement class="logo hud-pause__logo" />
+        <ui:Label name="pauseTitle" class="cm-title hud-pause__title" />
+        <ui:Button name="resumeButton" class="cm-button cm-button--primary cm-button--large hud-pause__button">
+          <ui:VisualElement class="cm-icon cm-icon--small icon--resume" picking-mode="Ignore" />
+          <ui:Label name="resumeLabel" class="hud-pause__label" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:Button name="saveButton" class="cm-button hud-pause__button">
+          <ui:VisualElement class="cm-icon cm-icon--small icon--save" picking-mode="Ignore" />
+          <ui:Label name="saveLabel" class="hud-pause__label" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:Button name="optionsButton" class="cm-button hud-pause__button" />
+        <ui:Button name="mainMenuButton" class="cm-button hud-pause__button" />
+        <ui:Button name="quitButton" class="cm-button cm-button--danger hud-pause__button" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

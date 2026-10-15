@@ -1,80 +1,156 @@
 namespace Camitan.Presentation.UI
 {
-    /// <summary>Stable keys required by the Unity Localization collection named "Camitan UI".</summary>
+    /// <summary>
+    /// In-match HUD keys in the "Camitan UI" table. Resources, cards, pieces, player names, badges, VP and generic
+    /// buttons are shared and live in <see cref="CommonTextKeys"/>. Defaults: <see cref="HudStrings"/>.
+    /// </summary>
     public static class GameHudTextKeys
     {
-        public const string Turn = "hud.turn";
-        public const string Resources = "hud.resources";
-        public const string Opponents = "hud.opponents";
-        public const string PhaseSetup = "phase.setup";
-        public const string PhaseAwaitingRoll = "phase.awaitingRoll";
-        public const string PhaseMain = "phase.main";
-        public const string PhaseGameOver = "phase.gameOver";
-        public const string StatusYourTurn = "status.yourTurn";
-        public const string StatusWaiting = "status.waiting";
-        public const string StatusSelectSettlement = "status.selectSettlement";
-        public const string StatusSelectRoad = "status.selectRoad";
-        public const string StatusActionRejected = "status.actionRejected";
-        public const string StatusFinished = "status.finished";
-        public const string ActionRoll = "action.roll";
-        public const string ActionEndTurn = "action.endTurn";
-        public const string ActionSetupSettlement = "action.setupSettlement";
-        public const string ActionSetupRoad = "action.setupRoad";
-        public const string ActionBuildSettlement = "action.buildSettlement";
-        public const string ActionBuildRoad = "action.buildRoad";
-        public const string ActionUpgradeCity = "action.upgradeCity";
-        public const string ActionBuyDevelopment = "action.buyDevelopment";
-        public const string ActionTrade = "action.trade";
-        public const string ActionDiscard = "action.discard";
-        public const string ActionMoveBandit = "action.moveBandit";
-        public const string ActionPlayKnight = "action.playKnight";
-        public const string ActionPlayRoadBuilding = "action.playRoadBuilding";
-        public const string ActionPlayYearOfPlenty = "action.playYearOfPlenty";
-        public const string ActionPlayMonopoly = "action.playMonopoly";
-        public const string ActionDomesticTradeOffer = "action.domesticTradeOffer";
-        public const string ActionAcceptTrade = "action.acceptTrade";
-        public const string ActionRejectTrade = "action.rejectTrade";
-        public const string StatusSelectHex = "status.selectHex";
-        public const string StatusSelectVictim = "status.selectVictim";
-        public const string PlayerName = CommonTextKeys.PlayerSeat;
-        public const string BanditHex = "bandit.hex";
-        public const string ResourceExchange = "resource.exchange";
-        public const string ResourceCount = "resource.count";
-        public const string ActionStealFrom = "action.stealFrom";
-        public const string PauseTitle = "menu.pauseTitle";
-        public const string Pause = "menu.pause";
-        public const string Resume = "menu.resume";
-        public const string Save = "menu.save";
-        public const string ResourceWood = CommonTextKeys.ResourceWood;
-        public const string ResourceBrick = CommonTextKeys.ResourceBrick;
-        public const string ResourceWool = CommonTextKeys.ResourceWool;
-        public const string ResourceGrain = CommonTextKeys.ResourceGrain;
-        public const string ResourceOre = CommonTextKeys.ResourceOre;
-        public const string OpponentName = "player.opponentName";
-        public const string OpponentCards = "player.cardCount";
-        public const string TradeFormat = "trade.format";
-        public const string ResultWinner = "result.winner";
-        public const string ResultVictoryPoints = "result.victoryPoints";
-        public const string ResourceFormat = "resource.format";
-        public const string English = CommonTextKeys.LanguageEnglish;
-        public const string Portuguese = CommonTextKeys.LanguagePortuguese;
-        public const string AnimationTitle = "animation.title";
-        public const string AnimationPauseToggle = "animation.pauseToggle";
-        public const string AnimationSpeedOne = "animation.speedOne";
-        public const string AnimationSpeedTwo = "animation.speedTwo";
-        public const string AnimationSkipAll = "animation.skipAll";
+        // Prompt banner
+        /// <summary>{0} = setup round (1-based).</summary>
+        public const string PromptSetupVillage = "hud.prompt.setupVillage";
+        /// <summary>{0} = setup round (1-based).</summary>
+        public const string PromptSetupRoad = "hud.prompt.setupRoad";
+        public const string PromptRoll = "hud.prompt.roll";
+        public const string PromptMain = "hud.prompt.main";
+        public const string PromptBuildRoad = "hud.prompt.buildRoad";
+        public const string PromptBuildVillage = "hud.prompt.buildVillage";
+        public const string PromptUpgradeTown = "hud.prompt.upgradeTown";
+        public const string PromptRoadCrew = "hud.prompt.roadCrew";
+        public const string PromptMoveBandit = "hud.prompt.moveBandit";
+        public const string PromptChooseVictim = "hud.prompt.chooseVictim";
+        /// <summary>{0} = cards to discard.</summary>
+        public const string PromptDiscard = "hud.prompt.discard";
+        /// <summary>{0} = proposer name.</summary>
+        public const string PromptTradeOffer = "hud.prompt.tradeOffer";
+        /// <summary>{0} = player being waited for.</summary>
+        public const string PromptWaiting = "hud.prompt.waiting";
+        /// <summary>{0} = winner name.</summary>
+        public const string PromptGameOver = "hud.prompt.gameOver";
 
-        public static string ForResource(Game.Board.ResourceType resource)
-        {
-            switch (resource)
-            {
-                case Camitan.Game.Board.ResourceType.Wood: return ResourceWood;
-                case Camitan.Game.Board.ResourceType.Brick: return ResourceBrick;
-                case Camitan.Game.Board.ResourceType.Wool: return ResourceWool;
-                case Camitan.Game.Board.ResourceType.Grain: return ResourceGrain;
-                case Camitan.Game.Board.ResourceType.Ore: return ResourceOre;
-                default: return ResourceFormat;
-            }
-        }
+        // Action area and controls
+        public const string ActionRoll = "hud.action.roll";
+        public const string ActionEndTurn = "hud.action.endTurn";
+        public const string ActionBuyCard = "hud.action.buyCard";
+        public const string ActionTrade = "hud.action.trade";
+        public const string ActionMenu = "hud.action.menu";
+        public const string ActionPlay = "hud.action.play";
+        public const string TooltipBuildRoad = "hud.tooltip.buildRoad";
+        public const string TooltipBuildVillage = "hud.tooltip.buildVillage";
+        public const string TooltipUpgradeTown = "hud.tooltip.upgradeTown";
+        public const string TooltipBuyCard = "hud.tooltip.buyCard";
+        public const string TooltipAnimationPause = "hud.tooltip.animationPause";
+        public const string TooltipAnimationResume = "hud.tooltip.animationResume";
+        public const string TooltipSpeedOne = "hud.tooltip.speedOne";
+        public const string TooltipSpeedTwo = "hud.tooltip.speedTwo";
+        public const string TooltipSkip = "hud.tooltip.skip";
+        public const string TooltipHandSize = "hud.tooltip.handSize";
+        public const string TooltipDevelopmentCards = "hud.tooltip.developmentCards";
+        public const string TooltipGuardsPlayed = "hud.tooltip.guardsPlayed";
+        public const string TooltipRoadLength = "hud.tooltip.roadLength";
+
+        // Hand, dice, log
+        public const string HandTitle = "hud.hand.title";
+        public const string DevelopmentCardsTitle = "hud.hand.developmentCards";
+        /// <summary>{0} = cards bought this turn (playable next turn).</summary>
+        public const string DevelopmentCardNew = "hud.hand.newCard";
+        public const string DiceTitle = "hud.dice.title";
+        public const string LogTitle = "hud.log.title";
+
+        // Trade modal
+        public const string TradeTitle = "hud.trade.title";
+        public const string TradeMaritimeTab = "hud.trade.maritimeTab";
+        public const string TradeDomesticTab = "hud.trade.domesticTab";
+        /// <summary>{0} = cards given for one.</summary>
+        public const string TradeRatio = "hud.trade.ratio";
+        public const string TradeNoMaritime = "hud.trade.noMaritime";
+        public const string TradeNoDomestic = "hud.trade.noDomestic";
+        public const string TradeTarget = "hud.trade.target";
+        public const string TradeGive = "hud.trade.give";
+        public const string TradeGet = "hud.trade.get";
+        public const string TradePropose = "hud.trade.propose";
+        /// <summary>{0} offered amount, {1} offered resource, {2} target, {3} requested amount, {4} requested resource.</summary>
+        public const string TradeOfferSummary = "hud.trade.offerSummary";
+
+        // Decision modals
+        public const string DiscardTitle = "hud.discard.title";
+        /// <summary>{0} = selected, {1} = required.</summary>
+        public const string DiscardProgress = "hud.discard.progress";
+        public const string VictimTitle = "hud.victim.title";
+        /// <summary>{0} = cards in hand.</summary>
+        public const string VictimHand = "hud.victim.hand";
+        public const string BountifulYearChoose = "hud.bountifulYear.choose";
+        public const string MonopolyChoose = "hud.monopoly.choose";
+        public const string IncomingTitle = "hud.incoming.title";
+        /// <summary>{0} proposer, {1} offered amount, {2} offered resource, {3} requested amount, {4} requested resource.</summary>
+        public const string IncomingSummary = "hud.incoming.summary";
+        public const string IncomingAccept = "hud.incoming.accept";
+        public const string IncomingDecline = "hud.incoming.decline";
+
+        // Game over and pause
+        /// <summary>{0} = winner name.</summary>
+        public const string GameOverWinner = "hud.gameOver.winner";
+        public const string GameOverStandings = "hud.gameOver.standings";
+        public const string GameOverPlayAgain = "hud.gameOver.playAgain";
+        public const string MainMenu = "hud.menu.mainMenu";
+        public const string PauseTitle = "hud.pause.title";
+        public const string PauseResume = "hud.pause.resume";
+        public const string PauseSave = "hud.pause.save";
+        public const string PauseOptions = "hud.pause.options";
+        public const string PauseQuit = "hud.pause.quit";
+        public const string MessageSaved = "hud.message.saved";
+        public const string MessageSaveFailed = "hud.message.saveFailed";
+        public const string MessageActionRejected = "hud.message.actionRejected";
+
+        // Game log lines; {0} is always the acting player's name unless noted.
+        /// <summary>{0} amount, {1} resource name.</summary>
+        public const string LogAmount = "hud.log.amount";
+        public const string LogSetupVillage = "hud.log.setupVillage";
+        public const string LogSetupRoad = "hud.log.setupRoad";
+        /// <summary>{1} = resource list.</summary>
+        public const string LogStartingResources = "hud.log.startingResources";
+        /// <summary>{0} = first player.</summary>
+        public const string LogSetupComplete = "hud.log.setupComplete";
+        /// <summary>{1} total, {2} first die, {3} second die.</summary>
+        public const string LogDiceRolled = "hud.log.diceRolled";
+        /// <summary>{1} = resource list.</summary>
+        public const string LogProduced = "hud.log.produced";
+        public const string LogRoadBuilt = "hud.log.roadBuilt";
+        public const string LogVillageBuilt = "hud.log.villageBuilt";
+        public const string LogTownBuilt = "hud.log.townBuilt";
+        public const string LogCardBought = "hud.log.cardBought";
+        /// <summary>{1} = card name (only shown for the human's own purchases).</summary>
+        public const string LogCardBoughtOwn = "hud.log.cardBoughtOwn";
+        /// <summary>{1} = card name.</summary>
+        public const string LogCardPlayed = "hud.log.cardPlayed";
+        /// <summary>{1} ratio, {2} given resource, {3} received resource.</summary>
+        public const string LogMaritimeTrade = "hud.log.maritimeTrade";
+        /// <summary>{1} = resource list.</summary>
+        public const string LogDiscarded = "hud.log.discarded";
+        public const string LogBanditMoved = "hud.log.banditMoved";
+        /// <summary>{1} = victim.</summary>
+        public const string LogStole = "hud.log.stole";
+        /// <summary>{1} = victim, {2} = resource (only when the human is involved).</summary>
+        public const string LogStoleResource = "hud.log.stoleResource";
+        /// <summary>{1} = resource list.</summary>
+        public const string LogBountifulYear = "hud.log.bountifulYear";
+        /// <summary>{1} amount, {2} resource.</summary>
+        public const string LogMonopoly = "hud.log.monopoly";
+        /// <summary>{1} = roads placed.</summary>
+        public const string LogRoadCrewFinished = "hud.log.roadCrewFinished";
+        /// <summary>{1} offered amount, {2} offered resource, {3} target, {4} requested amount, {5} requested resource.</summary>
+        public const string LogTradeProposed = "hud.log.tradeProposed";
+        /// <summary>{0} = responding player.</summary>
+        public const string LogTradeAccepted = "hud.log.tradeAccepted";
+        /// <summary>{0} = responding player.</summary>
+        public const string LogTradeDeclined = "hud.log.tradeDeclined";
+        /// <summary>{0} = player whose turn starts.</summary>
+        public const string LogTurnStarted = "hud.log.turnStarted";
+        /// <summary>{1} = victory points.</summary>
+        public const string LogWon = "hud.log.won";
+        public const string LogLongestRoadGained = "hud.log.longestRoadGained";
+        public const string LogLargestGuardGained = "hud.log.largestGuardGained";
+        public const string LogLongestRoadLost = "hud.log.longestRoadLost";
+        public const string LogLargestGuardLost = "hud.log.largestGuardLost";
     }
 }
