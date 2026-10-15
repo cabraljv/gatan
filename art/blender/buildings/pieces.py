@@ -42,7 +42,7 @@ def build_settlement():
     _house(b, (0.0, 0.01, 0.03), 0.0, 0.2, 0.15, 0.12, 0.1, color("plaster"))
     b.box((0.115, -0.06, 0.03), (0.04, 0.03, 0.03), color("wood"), top=color("wood_dark"))
     b.sphere((-0.11, -0.07, 0.04), 0.025, color("leaf_light"), subdivisions=1)
-    return b.to_object("Settlement")
+    return b.to_object("Settlement", scale=1.3)
 
 
 def build_city():
@@ -65,7 +65,7 @@ def build_city():
     b.box((0.145, -0.08, 0.53), (0.05, 0.004, 0.03), (0.85, 0.85, 0.85), accent=True)
     # wall segment
     b.box((-0.02, -0.17, 0.04), (0.16, 0.03, 0.05), color("stone_dark"), top=color("stone"))
-    return b.to_object("City")
+    return b.to_object("City", scale=1.25)
 
 
 def build_road():
@@ -94,13 +94,10 @@ def build_bandit():
     b.sphere((0.0, -0.05, 0.325), 0.05, (0.05, 0.05, 0.06), subdivisions=1, scale=(1.0, 0.5, 0.8))
     for s in (-1, 1):
         b.sphere((s * 0.02, -0.074, 0.33), 0.011, color("eye"), subdivisions=0)
-    # arms and sack of loot
-    for s in (-1, 1):
-        b.cylinder((s * 0.085, 0.0, 0.14), 0.026, 0.12, color("cloak"), segments=6, radius_top=0.022,
-                   tilt=(0.0, s * 0.35))
+    # sack of loot
     b.sphere((0.1, 0.05, 0.08), 0.06, color("hay"), subdivisions=1, scale=(1.0, 1.0, 1.1), jitter=0.004)
     b.cylinder((0.1, 0.05, 0.135), 0.022, 0.03, color("wood_dark"), segments=6)
-    return b.to_object("Bandit")
+    return b.to_object("Bandit", scale=1.35)
 
 
 def _digit_mesh(text):
@@ -110,6 +107,7 @@ def _digit_mesh(text):
     curve.align_y = "CENTER"
     curve.extrude = 0.012
     curve.size = 1.0
+    curve.resolution_u = 3
     font_path = _bold_font()
     if font_path:
         curve.font = bpy.data.fonts.load(font_path, check_existing=True)
@@ -134,18 +132,18 @@ def _bold_font():
 
 def build_number_token(number):
     b = MeshBuilder(seed=500 + number)
-    b.cylinder((0.0, 0.0, 0.0), 0.25, 0.03, color("wood_dark"), segments=16)
-    b.cylinder((0.0, 0.0, 0.03), 0.23, 0.012, color("parchment"), segments=16)
+    b.cylinder((0.0, 0.0, 0.0), 0.29, 0.035, color("wood_dark"), segments=18)
+    b.cylinder((0.0, 0.0, 0.035), 0.265, 0.012, color("parchment"), segments=18)
     hot = number in (6, 8)
     ink = color("ink_red") if hot else color("ink")
     mesh = _digit_mesh(str(number))
-    size = 0.2 if number < 10 else 0.17
-    b.merge_mesh(mesh, Matrix.Translation((0.0, 0.03, 0.042)) @ Matrix.Diagonal((size, size, 1.0, 1.0)), ink)
+    size = 0.24 if number < 10 else 0.2
+    b.merge_mesh(mesh, Matrix.Translation((0.0, 0.035, 0.047)) @ Matrix.Diagonal((size, size, 1.0, 1.0)), ink)
     bpy.data.meshes.remove(mesh)
     pips = 6 - abs(7 - number)
     for i in range(pips):
-        x = (i - (pips - 1) / 2) * 0.03
-        b.sphere((x, -0.12, 0.042), 0.011, ink, subdivisions=0, scale=(1.0, 1.0, 0.5))
+        x = (i - (pips - 1) / 2) * 0.034
+        b.sphere((x, -0.14, 0.047), 0.013, ink, subdivisions=0, scale=(1.0, 1.0, 0.5))
     return b.to_object(f"NumberToken_{number}")
 
 

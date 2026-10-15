@@ -44,7 +44,7 @@ PALETTE = {
     "grass_dark": hex_color("4f8a3a"),
     "forest_floor": hex_color("3f7a34"),
     "pasture": hex_color("9ccc5a"),
-    "field_soil": hex_color("b98a4a"),
+    "field_soil": hex_color("c4a552"),
     "wheat": hex_color("e9c24a"),
     "wheat_dark": hex_color("cf9c2e"),
     "clay": hex_color("c0643a"),
@@ -105,20 +105,22 @@ class MeshBuilder:
         self.rng = random.Random(seed)
 
     # -- painting ---------------------------------------------------------
-    def _paint(self, start, col, top=None, accent=False, accent_top=None):
-        self.bm.faces.ensure_lookup_table()
-        for face in self.bm.faces[start:]:
+    def _paint(self, faces, col, top=None, accent=False, accent_top=None):
+        for face in faces:
             face.normal_update()
             is_top = face.normal.z > 0.7
             use = top if (top is not None and is_top) else col
             alpha = 0.0 if (accent if not is_top or accent_top is None else accent_top) else 1.0
-            linear = tuple(srgb_to_linear(c) for c in use) + (alpha,)
-            for loop in face.loops:
-                loop[self.layer] = linear
+            self._fill(face, use, alpha)
 
-    def _start(self):
-        self.bm.faces.ensure_lookup_table()
-        return len(self.bm.faces)
+    def _fill(self, face, col, alpha=1.0):
+        linear = tuple(srgb_to_linear(c) for c in col) + (alpha,)
+        for loop in face.loops:
+            loop[self.layer] = linear
+
+    @staticmethod
+    def _faces(result):
+        return {face for vert in result["verts"] for face in vert.link_faces}
 
     @staticmethod
     def _matrix(location, rotation_z=0.0, scale=(1.0, 1.0, 1.0), tilt=(0.0, 0.0)):
@@ -131,22 +133,19 @@ class MeshBuilder:
     # -- primitives ---------------------------------------------------------
     def box(self, location, size, col, rotation_z=0.0, top=None, accent=False, accent_top=None, tilt=(0.0, 0.0)):
         """Axis-aligned box whose base is centered on location."""
-        start = self._start()
-        loc = (location[0], location[1], location[2])
-        matrix = self._matrix(loc, rotation_z, size, tilt) @ Matrix.Translation((0.0, 0.0, 0.5))
-        bmesh.ops.create_cube(self.bm, size=1.0, matrix=matrix)
-        self._paint(start, col, top, accent, accent_top)
+        matrix = self._matrix(location, rotation_z, size, tilt) @ Matrix.Translation((0.0, 0.0, 0.5))
+        result = bmesh.ops.create_cube(self.bm, size=1.0, matrix=matrix)
+        self._paint(self._faces(result), col, top, accent, accent_top)
 
     def cylinder(self, location, radius, height, col, segments=8, radius_top=None, top=None,
                  rotation_z=0.0, scale_xy=(1.0, 1.0), accent=False, accent_top=None, tilt=(0.0, 0.0)):
         """Cylinder or frustum standing on location."""
-        start = self._start()
         radius_top = radius if radius_top is None else radius_top
         matrix = (self._matrix(location, rotation_z, (scale_xy[0], scale_xy[1], 1.0), tilt)
                   @ Matrix.Translation((0.0, 0.0, height * 0.5)))
-        bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=segments,
-                              radius1=radius, radius2=max(radius_top, 0.0), depth=height, matrix=matrix)
-        self._paint(start, col, top, accent, accent_top)
+        result = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=segments,
+                                       radius1=radius, radius2=max(radius_top, 0.0), depth=height, matrix=matrix)
+        self._paint(self._faces(result), col, top, accent, accent_top)
 
     def cone(self, location, radius, height, col, segments=8, rotation_z=0.0, accent=False, tilt=(0.0, 0.0)):
         self.cylinder(location, radius, height, col, segments=segments, radius_top=0.0,
@@ -155,21 +154,17 @@ class MeshBuilder:
     def sphere(self, location, radius, col, subdivisions=1, scale=(1.0, 1.0, 1.0), rotation_z=0.0,
                jitter=0.0, accent=False):
         """Icosphere centered on location."""
-        start = self._start()
-        before = len(self.bm.verts)
         matrix = self._matrix(location, rotation_z, scale)
-        bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=radius, matrix=matrix)
+        result = bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=radius, matrix=matrix)
         if jitter > 0.0:
-            self.bm.verts.ensure_lookup_table()
-            for vert in self.bm.verts[before:]:
+            for vert in result["verts"]:
                 vert.co += Vector((self.rng.uniform(-jitter, jitter), self.rng.uniform(-jitter, jitter),
                                    self.rng.uniform(-jitter, jitter)))
-        self._paint(start, col, accent=accent)
+        self._paint(self._faces(result), col, accent=accent)
 
     def gable_roof(self, location, width, depth, height, col, overhang=0.02, rotation_z=0.0, accent=True,
                    gable_col=None):
         """Triangular prism roof; ridge runs along local X, base centered on location."""
-        start = self._start()
         w = width * 0.5 + overhang
         d = depth * 0.5 + overhang
         matrix = self._matrix(location, rotation_z)
@@ -182,19 +177,14 @@ class MeshBuilder:
             (verts[1], verts[2], verts[5]),
             (verts[0], verts[3], verts[2], verts[1]),
         ]
-        for face in faces:
-            self.bm.faces.new(face)
-        self._paint(start, col, accent=accent)
+        created = [self.bm.faces.new(face) for face in faces]
+        self._paint(created, col, accent=accent)
         if gable_col is not None:
-            self.bm.faces.ensure_lookup_table()
-            for face in self.bm.faces[start + 2:start + 4]:
-                linear = tuple(srgb_to_linear(c) for c in gable_col) + (1.0,)
-                for loop in face.loops:
-                    loop[self.layer] = linear
+            for face in created[2:4]:
+                self._fill(face, gable_col)
 
     def hex_tile(self, top_col, side_col, top_variation=0.06, rim_col=None, bumps=0.0):
         """Pointy-top hex slab with a subdivided, color-varied top surface."""
-        start = self._start()
         rings = 3
         corners = [(math.cos(math.radians(30 + 60 * k)), math.sin(math.radians(30 + 60 * k))) for k in range(6)]
         grid = {}
@@ -238,39 +228,37 @@ class MeshBuilder:
             j = (i + 1) % count
             lip_faces.append(self.bm.faces.new((rim[j], rim[i], lip[i], lip[j])))
             side_faces.append(self.bm.faces.new((lip[j], lip[i], bottom[i], bottom[j])))
-        self.bm.faces.new(list(reversed(bottom)))
-        self._paint(start, side_col)
-        for face in top_faces + lip_faces:
-            factor = 1.0 + self.rng.uniform(-top_variation, top_variation)
-            linear = tuple(srgb_to_linear(c) for c in shade(top_col, factor)) + (1.0,)
-            for loop in face.loops:
-                loop[self.layer] = linear
-        if rim_col is not None:
-            for face in lip_faces:
-                linear = tuple(srgb_to_linear(c) for c in rim_col) + (1.0,)
-                for loop in face.loops:
-                    loop[self.layer] = linear
+        bottom_face = self.bm.faces.new(list(reversed(bottom)))
+        for face in side_faces + [bottom_face]:
+            self._fill(face, side_col)
+        for face in top_faces:
+            self._fill(face, shade(top_col, 1.0 + self.rng.uniform(-top_variation, top_variation)))
+        for face in lip_faces:
+            self._fill(face, rim_col if rim_col is not None else top_col)
 
     def ground_patch(self, location, radius, col, segments=7, height=0.006, scale_xy=(1.0, 1.0), rotation_z=0.0):
         self.cylinder(location, radius, height, col, segments=segments, scale_xy=scale_xy, rotation_z=rotation_z)
 
     def merge_mesh(self, mesh, matrix, col, accent=False):
-        start = self._start()
         temp = bmesh.new()
         temp.from_mesh(mesh)
         bmesh.ops.transform(temp, matrix=matrix, verts=temp.verts)
+        temp.verts.index_update()
         mapping = [self.bm.verts.new(v.co) for v in temp.verts]
+        created = []
         for face in temp.faces:
             try:
-                self.bm.faces.new([mapping[v.index] for v in face.verts])
+                created.append(self.bm.faces.new([mapping[v.index] for v in face.verts]))
             except ValueError:
                 pass
         temp.free()
-        self._paint(start, col, accent=accent)
+        self._paint(created, col, accent=accent)
 
     # -- output -------------------------------------------------------------
-    def to_object(self, name):
+    def to_object(self, name, scale=1.0):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0001)
+        if scale != 1.0:
+            bmesh.ops.scale(self.bm, vec=(scale, scale, scale), verts=self.bm.verts)
         mesh = bpy.data.meshes.new(name)
         self.bm.to_mesh(mesh)
         self.bm.free()

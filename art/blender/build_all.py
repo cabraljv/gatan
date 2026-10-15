@@ -102,12 +102,40 @@ def board_preview():
     art.render(os.path.join(RENDER_DIR, "board-preview.png"))
 
 
+def contact_sheet(names, path, columns=6):
+    """Tile the per-model review frames into a single PNG."""
+    import numpy as np
+
+    frames = []
+    for name in names:
+        image = bpy.data.images.load(os.path.join(RENDER_DIR, "models", name + ".png"))
+        width, height = image.size
+        frames.append(np.array(image.pixels[:], dtype=np.float32).reshape(height, width, 4))
+        bpy.data.images.remove(image)
+    height, width = frames[0].shape[:2]
+    rows = (len(frames) + columns - 1) // columns
+    sheet = np.zeros((rows * height, columns * width, 4), dtype=np.float32)
+    for index, frame in enumerate(frames):
+        row = rows - 1 - index // columns  # Blender pixel rows start at the bottom.
+        col = index % columns
+        sheet[row * height:(row + 1) * height, col * width:(col + 1) * width] = frame
+    out = bpy.data.images.new("ContactSheet", columns * width, rows * height, alpha=True)
+    out.pixels[:] = sheet.ravel()
+    out.filepath_raw = path
+    out.file_format = "PNG"
+    out.save()
+
+
 def main():
     only, do_render, do_export, do_preview = parse_args()
+    produced = []
     for name, folder, builder in catalog():
         if only and only not in name:
             continue
         produce(name, folder, builder, do_render, do_export)
+        produced.append(name)
+    if do_render and produced:
+        contact_sheet(produced, os.path.join(RENDER_DIR, "models-contact-sheet.png"))
     if do_render and do_preview and not only:
         board_preview()
 

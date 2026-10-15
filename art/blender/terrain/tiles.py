@@ -155,7 +155,7 @@ def brick_stack(b, p, angle, layers=3):
 
 def clay_mound(b, p, s):
     tone = shade(color("clay"), b.rng.uniform(0.85, 1.05))
-    b.sphere((p.x, p.y, TILE_TOP - s * 0.25), s, tone, subdivisions=1, jitter=s * 0.08, scale=(1.3, 1.0, 0.65),
+    b.sphere((p.x, p.y, TILE_TOP - s * 0.25), s, tone, subdivisions=2, jitter=s * 0.05, scale=(1.3, 1.0, 0.65),
              rotation_z=b.rng.uniform(0, math.tau))
 
 
@@ -228,122 +228,124 @@ def bones(b, p, angle):
 # -- tiles ----------------------------------------------------------------------
 def build_forest(b, variant):
     b.hex_tile(color("forest_floor"), color("dirt"), rim_col=shade(color("forest_floor"), 0.85), bumps=0.01)
-    count = 11 + variant
-    points = scatter(b.rng, count, CENTER_CLEAR + 0.04, PROP_MAX, 0.15, avoid=[TOKEN_AVOID])
+    points = scatter(b.rng, 22 + variant * 2, CENTER_CLEAR + 0.03, 0.76, 0.115, avoid=[TOKEN_AVOID],
+                     corner_clearance=0.26, attempts=1500)
     for i, p in enumerate(points):
-        h = b.rng.uniform(0.26, 0.42) * (0.82 if p.length < 0.5 else 1.0)
-        if (i + variant) % 3 == 0:
-            round_tree(b, p, h)
+        h = b.rng.uniform(0.34, 0.56) * (0.8 if p.length < 0.5 else 1.0)
+        if (i + variant) % 4 == 0:
+            round_tree(b, p, h * 0.9)
         else:
             pine(b, p, h)
-    extra = scatter(b.rng, 4, CENTER_CLEAR, PROP_MAX, 0.12, avoid=[TOKEN_AVOID] + [(q.x, q.y, 0.1) for q in points])
+    extra = scatter(b.rng, 6, CENTER_CLEAR, 0.78, 0.08,
+                    avoid=[TOKEN_AVOID] + [(q.x, q.y, 0.075) for q in points], corner_clearance=0.22)
     for i, p in enumerate(extra):
         if i == 0:
             log_pile(b, p, b.rng.uniform(0, math.pi))
         elif i == 1:
             stump(b, p)
         else:
-            bush(b, p, 0.04)
+            bush(b, p, 0.045)
 
 
 def build_pasture(b, variant):
     b.hex_tile(color("pasture"), color("dirt"), rim_col=shade(color("pasture"), 0.85), top_variation=0.08)
     angle = math.radians(60 * variant + 15)
-    a = Vector((math.cos(angle), math.sin(angle), 0.0)) * 0.66
-    c = Vector((math.cos(angle + 0.85), math.sin(angle + 0.85), 0.0)) * 0.66
-    fence(b, a, c, posts=4)
-    fence_avoid = [((a.x + c.x) / 2, (a.y + c.y) / 2, 0.22)]
-    points = scatter(b.rng, 4 + variant % 2, CENTER_CLEAR + 0.04, PROP_MAX - 0.04, 0.16,
-                     avoid=[TOKEN_AVOID] + fence_avoid)
+    a = Vector((math.cos(angle), math.sin(angle), 0.0)) * 0.68
+    c = Vector((math.cos(angle + 0.9), math.sin(angle + 0.9), 0.0)) * 0.68
+    fence(b, a, c, posts=5)
+    fence_avoid = [((a.x + c.x) / 2, (a.y + c.y) / 2, 0.24)]
+    points = scatter(b.rng, 7, CENTER_CLEAR + 0.04, 0.7, 0.15, avoid=[TOKEN_AVOID] + fence_avoid,
+                     attempts=1500)
     for p in points:
         sheep(b, p, b.rng.uniform(0, math.tau))
-    deco = scatter(b.rng, 6, CENTER_CLEAR, PROP_MAX, 0.12,
-                   avoid=[TOKEN_AVOID] + fence_avoid + [(q.x, q.y, 0.12) for q in points])
+    deco = scatter(b.rng, 10, CENTER_CLEAR, 0.76, 0.1,
+                   avoid=[TOKEN_AVOID] + fence_avoid + [(q.x, q.y, 0.11) for q in points], attempts=1500)
     for i, p in enumerate(deco):
-        if i % 3 == 0:
-            bush(b, p, 0.05)
+        if i < 2 and variant != 1:
+            round_tree(b, p, 0.32)
+        elif i % 3 == 0:
+            bush(b, p, 0.055)
         elif i % 3 == 1:
-            flowers(b, p)
+            flowers(b, p, 6)
         else:
-            round_tree(b, p, 0.26) if variant == 2 and i == 2 else rock(b, p, 0.03)
+            rock(b, p, 0.035)
 
 
 def build_fields(b, variant):
     b.hex_tile(color("field_soil"), color("dirt"), rim_col=shade(color("grass"), 0.9), top_variation=0.05)
-    base_angle = math.radians(60 * variant)
-    patches = [
-        (Vector((math.cos(base_angle), math.sin(base_angle), 0.0)) * 0.52, base_angle + math.pi / 2),
-        (Vector((math.cos(base_angle + 2.1), math.sin(base_angle + 2.1), 0.0)) * 0.52, base_angle + 2.1 + math.pi / 2),
-    ]
-    for center, angle in patches:
-        wheat_patch(b, center, angle, rows=4, length=0.3)
-    landmark_angle = base_angle + 4.2
-    landmark = Vector((math.cos(landmark_angle), math.sin(landmark_angle), 0.0)) * 0.55
-    if variant == 0:
-        windmill(b, landmark, landmark_angle + math.pi)
-    elif variant == 1:
-        barn(b, landmark, landmark_angle + math.pi / 2)
-    else:
-        wheat_patch(b, landmark, landmark_angle + math.pi / 2, rows=3, length=0.26)
-    avoid = [TOKEN_AVOID, (landmark.x, landmark.y, 0.16)] + [(c.x, c.y, 0.2) for c, _ in patches]
-    for p in scatter(b.rng, 3, CENTER_CLEAR, PROP_MAX, 0.12, avoid=avoid):
-        haystack(b, p)
+    base_angle = math.radians(60 * variant + 30)
+    landmark_slot = variant % 3
+    for k in range(3):
+        angle = base_angle + k * math.tau / 3
+        center = Vector((math.cos(angle), math.sin(angle), 0.0)) * 0.56
+        if k == landmark_slot and variant != 2:
+            if variant == 0:
+                windmill(b, center, angle + math.pi)
+            else:
+                barn(b, center, angle + math.pi / 2)
+            haystack(b, center + Vector((math.cos(angle + 1.2), math.sin(angle + 1.2), 0.0)) * 0.17)
+            continue
+        wheat_patch(b, center, angle + math.pi / 2, rows=7, length=0.46, spacing=0.046)
+    for k in range(3):
+        angle = base_angle + math.pi / 3 + k * math.tau / 3
+        center = Vector((math.cos(angle), math.sin(angle), 0.0)) * 0.6
+        wheat_patch(b, center, angle, rows=5, length=0.26, spacing=0.046)
 
 
 def build_hills(b, variant):
     b.hex_tile(color("hill_ground"), color("dirt"), rim_col=shade(color("grass"), 0.9), top_variation=0.06,
                bumps=0.015)
     base_angle = math.radians(60 * variant + 30)
-    mounds = scatter(b.rng, 3, 0.48, PROP_MAX - 0.05, 0.25, avoid=[TOKEN_AVOID])
+    kiln_pos = Vector((math.cos(base_angle), math.sin(base_angle), 0.0)) * 0.55
+    mounds = scatter(b.rng, 5, 0.46, 0.7, 0.22, avoid=[TOKEN_AVOID, (kiln_pos.x, kiln_pos.y, 0.25)],
+                     attempts=1500)
     for p in mounds:
-        clay_mound(b, p, b.rng.uniform(0.12, 0.16))
-    kiln_pos = Vector((math.cos(base_angle), math.sin(base_angle), 0.0)) * 0.5
-    avoid = [TOKEN_AVOID, (kiln_pos.x, kiln_pos.y, 0.14)] + [(m.x, m.y, 0.16) for m in mounds]
+        clay_mound(b, p, b.rng.uniform(0.15, 0.2))
+    avoid = [TOKEN_AVOID, (kiln_pos.x, kiln_pos.y, 0.18)] + [(m.x, m.y, 0.2) for m in mounds]
     if variant != 1:
         kiln(b, kiln_pos)
     else:
-        b.ground_patch((kiln_pos.x, kiln_pos.y, TILE_TOP), 0.11, color("clay_dark"), segments=8)
-        b.ground_patch((kiln_pos.x, kiln_pos.y, TILE_TOP + 0.002), 0.07, shade(color("clay_dark"), 0.75),
+        b.ground_patch((kiln_pos.x, kiln_pos.y, TILE_TOP), 0.14, color("clay_dark"), segments=8)
+        b.ground_patch((kiln_pos.x, kiln_pos.y, TILE_TOP + 0.002), 0.09, shade(color("clay_dark"), 0.75),
                        segments=8)
-    for i, p in enumerate(scatter(b.rng, 4, CENTER_CLEAR, PROP_MAX, 0.12, avoid=avoid)):
-        if i < 2:
-            brick_stack(b, p, b.rng.uniform(0, math.pi), layers=2 + i)
+    for i, p in enumerate(scatter(b.rng, 6, CENTER_CLEAR, 0.76, 0.1, avoid=avoid, attempts=1500)):
+        if i < 3:
+            brick_stack(b, p, b.rng.uniform(0, math.pi), layers=2 + i % 2)
         else:
-            bush(b, p, 0.04, tone=shade(color("grass"), 0.9))
+            bush(b, p, 0.045, tone=shade(color("grass"), 0.9))
 
 
 def build_mountains(b, variant):
     b.hex_tile(color("mountain_ground"), color("rock_dark"), rim_col=shade(color("mountain_ground"), 0.85),
                bumps=0.02)
     base_angle = math.radians(60 * variant + 90)
-    peaks = [
-        (Vector((math.cos(base_angle), math.sin(base_angle), 0.0)) * 0.5, 0.52, 0.24),
-        (Vector((math.cos(base_angle + 1.5), math.sin(base_angle + 1.5), 0.0)) * 0.55, 0.38, 0.19),
-        (Vector((math.cos(base_angle - 1.6), math.sin(base_angle - 1.6), 0.0)) * 0.55, 0.32, 0.17),
-    ]
+    peaks = []
+    for k, (h, r) in enumerate([(0.7, 0.27), (0.5, 0.22), (0.56, 0.23), (0.4, 0.19)]):
+        angle = base_angle + (k - 1.5) * 1.05
+        peaks.append((Vector((math.cos(angle), math.sin(angle), 0.0)) * 0.55, h, r))
     for p, h, r in peaks:
-        peak(b, p, h, r, snow=h > 0.35)
+        peak(b, p, h, r, snow=h > 0.45)
     mine_angle = base_angle + math.pi
     mine = Vector((math.cos(mine_angle), math.sin(mine_angle), 0.0)) * 0.55
     mine_entrance(b, mine, mine_angle + math.pi * 0.85)
-    avoid = [TOKEN_AVOID, (mine.x, mine.y, 0.22)] + [(p.x, p.y, r + 0.05) for p, _, r in peaks]
-    for p in scatter(b.rng, 3, CENTER_CLEAR, PROP_MAX, 0.1, avoid=avoid):
+    avoid = [TOKEN_AVOID, (mine.x, mine.y, 0.24)] + [(p.x, p.y, r + 0.03) for p, _, r in peaks]
+    for p in scatter(b.rng, 4, CENTER_CLEAR, 0.76, 0.1, avoid=avoid, attempts=1500):
         ore_rocks(b, p)
 
 
 def build_desert(b, variant):
     b.hex_tile(color("sand"), color("sand_dark"), rim_col=shade(color("sand"), 0.9), top_variation=0.04)
-    dunes = scatter(b.rng, 3, 0.45, PROP_MAX - 0.06, 0.28, avoid=[TOKEN_AVOID])
+    dunes = scatter(b.rng, 4, 0.45, 0.7, 0.26, avoid=[TOKEN_AVOID], attempts=1500)
     for p in dunes:
-        dune(b, p, b.rng.uniform(0.11, 0.15))
-    avoid = [TOKEN_AVOID] + [(d.x, d.y, 0.18) for d in dunes]
-    for i, p in enumerate(scatter(b.rng, 5, CENTER_CLEAR, PROP_MAX, 0.12, avoid=avoid)):
-        if i < 2 + variant % 2:
-            cactus(b, p, b.rng.uniform(0.11, 0.16))
-        elif i == 3 and variant == 2:
+        dune(b, p, b.rng.uniform(0.15, 0.2))
+    avoid = [TOKEN_AVOID] + [(d.x, d.y, 0.2) for d in dunes]
+    for i, p in enumerate(scatter(b.rng, 8, CENTER_CLEAR, 0.76, 0.11, avoid=avoid, attempts=1500)):
+        if i < 4:
+            cactus(b, p, b.rng.uniform(0.15, 0.22))
+        elif i == 4 and variant == 2:
             bones(b, p, b.rng.uniform(0, math.tau))
         else:
-            rock(b, p, 0.035, tone=shade(color("sand_dark"), 0.85))
+            rock(b, p, 0.04, tone=shade(color("sand_dark"), 0.85))
 
 
 BUILDERS = {

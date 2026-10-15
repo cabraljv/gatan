@@ -33,6 +33,11 @@
 coverage/
 __pycache__/
 *.py[cod]
+*.csproj.meta
+[Bb]in.meta
+[Oo]bj.meta
+Packages/*/Runtime/Packages/
+Packages/*/Runtime/Packages.meta
 
 .DS_Store
 Thumbs.db
