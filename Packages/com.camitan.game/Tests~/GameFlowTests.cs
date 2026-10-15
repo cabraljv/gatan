@@ -548,6 +548,27 @@ namespace Camitan.Game.Tests
         }
 
         [Test]
+        public void R_DEV_02_NewDevelopmentCardsListOnlyCardsBoughtThisTurn()
+        {
+            var engine = CreateEngine(20UL);
+            CompleteSetup(engine);
+            var player = engine.State.ActivePlayerId;
+            engine.State.AddDevelopmentCard(player, DevelopmentCardType.Monopoly, -1);
+            Assert.That(engine.Apply(new RollDiceCommand(player)).IsSuccess, Is.True);
+            GrantResources(engine, player, (ResourceType.Ore, 1), (ResourceType.Wool, 1), (ResourceType.Grain, 1));
+            var bought = engine.Apply(new BuyDevelopmentCardCommand(player));
+            Assert.That(bought.IsSuccess, Is.True);
+            var card = ((DevelopmentCardPurchasedEvent)bought.Value.Single()).Card;
+
+            Assert.That(engine.State.GetPlayer(player).DevelopmentCards, Has.Count.EqualTo(2));
+            Assert.That(engine.State.GetNewDevelopmentCards(player), Is.EqualTo(new[] { card }));
+            Assert.Throws<NotSupportedException>(() => ((IList<DevelopmentCardType>)engine.State.GetNewDevelopmentCards(player))[0] = card);
+
+            if (engine.State.Phase == GamePhase.Main) Assert.That(engine.Apply(new EndTurnCommand(player)).IsSuccess, Is.True);
+            Assert.That(engine.State.GetNewDevelopmentCards(player), Is.Empty);
+        }
+
+        [Test]
         public void R_DEV_02_CannotPlayDevelopmentCardOnTheTurnItWasBought()
         {
             var engine = CreateEngine(20UL);

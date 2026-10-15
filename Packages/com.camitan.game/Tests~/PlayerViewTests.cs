@@ -72,7 +72,47 @@ namespace Camitan.Game.Tests
             Assert.That(summary.HandSize, Is.EqualTo(4));
             Assert.That(summary.PublicVictoryPoints, Is.Zero);
             Assert.That(typeof(PublicPlayerView).GetProperties().Select(property => property.Name),
-                Is.EquivalentTo(new[] { "Id", "Settlements", "Cities", "Roads", "HandSize", "PublicVictoryPoints", "LongestRoadLength", "PlayedKnightCount" }));
+                Is.EquivalentTo(new[] { "Id", "Settlements", "Cities", "Roads", "HandSize", "PublicVictoryPoints", "LongestRoadLength", "PlayedKnightCount", "DevelopmentCardCount" }));
+            Assert.That(summary.DevelopmentCardCount, Is.Zero);
+        }
+
+        [Test]
+        public void PlayerViewExposesOwnDevelopmentCardsNewCardsAndRules()
+        {
+            var player = new PlayerId(0);
+            var board = new StarterBoardGenerator().Generate(BoardLayout.CreateStandard(), 10UL);
+            var own = new Dictionary<DevelopmentCardType, int> { [DevelopmentCardType.Knight] = 2, [DevelopmentCardType.VictoryPoint] = 1 };
+            var fresh = new Dictionary<DevelopmentCardType, int> { [DevelopmentCardType.Knight] = 1 };
+            var rules = new RulesConfig(victoryPointTarget: 12);
+            var opponent = new PublicPlayerView(new PlayerId(1), Enumerable.Empty<BoardVertexId>(), Enumerable.Empty<BoardEdgeId>(), 0,
+                developmentCardCount: 3);
+
+            var view = new PlayerView(player, board, GamePhase.Main, player, player, 0, 0,
+                new[] { opponent }, new Dictionary<ResourceType, int>(), new Dictionary<ResourceType, int>(),
+                ownDevelopmentCards: own, ownNewDevelopmentCards: fresh, rules: rules);
+            own[DevelopmentCardType.Knight] = 0;
+            fresh.Clear();
+
+            Assert.That(view.OwnDevelopmentCards[DevelopmentCardType.Knight], Is.EqualTo(2));
+            Assert.That(view.OwnDevelopmentCards[DevelopmentCardType.VictoryPoint], Is.EqualTo(1));
+            Assert.That(view.OwnNewDevelopmentCards[DevelopmentCardType.Knight], Is.EqualTo(1));
+            Assert.That(view.Rules, Is.SameAs(rules));
+            Assert.That(view.Players[0].DevelopmentCardCount, Is.EqualTo(3));
+            Assert.Throws<System.NotSupportedException>(() => ((IDictionary<DevelopmentCardType, int>)view.OwnDevelopmentCards)[DevelopmentCardType.Knight] = 5);
+            Assert.Throws<System.NotSupportedException>(() => ((IDictionary<DevelopmentCardType, int>)view.OwnNewDevelopmentCards)[DevelopmentCardType.Knight] = 5);
+        }
+
+        [Test]
+        public void PlayerViewDefaultsToNoDevelopmentCardsAndDefaultRules()
+        {
+            var player = new PlayerId(0);
+            var board = new StarterBoardGenerator().Generate(BoardLayout.CreateStandard(), 10UL);
+            var view = new PlayerView(player, board, GamePhase.Main, player, player, 0, 0,
+                System.Array.Empty<PublicPlayerView>(), new Dictionary<ResourceType, int>(), new Dictionary<ResourceType, int>());
+
+            Assert.That(view.OwnDevelopmentCards, Is.Empty);
+            Assert.That(view.OwnNewDevelopmentCards, Is.Empty);
+            Assert.That(view.Rules, Is.SameAs(RulesConfig.Default));
         }
 
         [Test]

@@ -51,7 +51,8 @@ namespace Camitan.Session
                 entry.Cities,
                 _engine.State.GetVictoryPoints(entry.Id) - entry.HiddenVictoryPointCards * _engine.State.RulesConfig.SpecialCardVictoryPoints,
                 _engine.State.GetLongestRoadLength(entry.Id),
-                _engine.State.GetPlayedKnightCount(entry.Id))).ToArray();
+                _engine.State.GetPlayedKnightCount(entry.Id),
+                entry.DevelopmentCards.Count)).ToArray();
             var ownResources = _engine.State.GetPlayer(player).Resources;
             return new PlayerView(
                 player,
@@ -69,7 +70,21 @@ namespace Camitan.Session
                 _engine.State.LongestRoadHolder,
                 _engine.State.LargestArmyHolder,
                 _engine.State.Winner,
-                _engine.State.GetVictoryPoints(player));
+                _engine.State.GetVictoryPoints(player),
+                CountCards(_engine.State.GetPlayer(player).DevelopmentCards),
+                CountCards(_engine.State.GetNewDevelopmentCards(player)),
+                _engine.State.RulesConfig);
+        }
+
+        private static IReadOnlyDictionary<DevelopmentCardType, int> CountCards(IEnumerable<DevelopmentCardType> cards)
+        {
+            var counts = new Dictionary<DevelopmentCardType, int>();
+            foreach (var card in cards)
+            {
+                counts.TryGetValue(card, out var count);
+                counts[card] = count + 1;
+            }
+            return counts;
         }
 
         private PlayerId GetCurrentPlayerId()

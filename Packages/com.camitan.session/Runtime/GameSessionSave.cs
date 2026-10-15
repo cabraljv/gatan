@@ -12,7 +12,8 @@ namespace Camitan.Session
 {
     internal static class GameSessionSave
     {
-        private const int CurrentSchemaVersion = 1;
+        private const int CurrentSchemaVersion = 2;
+        private const int MinimumSchemaVersion = 1;
         private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
         {
             Formatting = Formatting.None,
@@ -31,7 +32,7 @@ namespace Camitan.Session
                     Setup = new SetupDocument
                     {
                         Seed = setup.Seed,
-                        Rules = new RulesDocument { BankCardsPerResource = setup.RulesConfig.BankCardsPerResource },
+                        Rules = ToDocument(setup.RulesConfig),
                         Players = setup.Players.Select(player => player.Value).ToArray(),
                         SeatOrder = seatOrder.Select(player => player.Value).ToArray(),
                         BoardGenerator = generatorId,
@@ -55,7 +56,7 @@ namespace Camitan.Session
             {
                 var document = JsonConvert.DeserializeObject<SaveDocument>(json, JsonSettings);
                 if (document == null) return Result<LocalGameSession>.Failure("The save document is empty.");
-                if (document.SchemaVersion != CurrentSchemaVersion)
+                if (document.SchemaVersion < MinimumSchemaVersion || document.SchemaVersion > CurrentSchemaVersion)
                     return Result<LocalGameSession>.Failure($"Unsupported save schema version {document.SchemaVersion}.");
                 if (document.Setup == null || document.Commands == null)
                     return Result<LocalGameSession>.Failure("The save header and command log are required.");
@@ -68,7 +69,7 @@ namespace Camitan.Session
                 var generator = CreateGenerator(setupData.BoardGenerator);
                 var setup = new MatchSetup(
                     setupData.Seed,
-                    new RulesConfig(setupData.Rules.BankCardsPerResource),
+                    FromDocument(setupData.Rules),
                     layout,
                     generator,
                     setupData.Players.Select(value => new PlayerId(value)),
@@ -104,6 +105,73 @@ namespace Camitan.Session
                 case "balanced-random": return new BalancedRandomBoardGenerator();
                 default: throw new ArgumentException($"Unknown board generator '{generatorId}'.", nameof(generatorId));
             }
+        }
+
+        private static RulesDocument ToDocument(RulesConfig rules) => new RulesDocument
+        {
+            BankCardsPerResource = rules.BankCardsPerResource,
+            DiscardThreshold = rules.DiscardThreshold,
+            RoadCost = ToDocument(rules.RoadCost),
+            SettlementCost = ToDocument(rules.SettlementCost),
+            CityCost = ToDocument(rules.CityCost),
+            DevelopmentCardCost = ToDocument(rules.DevelopmentCardCost),
+            RoadPieceSupply = rules.RoadPieceSupply,
+            SettlementPieceSupply = rules.SettlementPieceSupply,
+            CityPieceSupply = rules.CityPieceSupply,
+            DevelopmentCardCounts = rules.DevelopmentCardCounts.OrderBy(pair => pair.Key)
+                .Select(pair => new CardAmountDocument { Card = pair.Key.ToString(), Amount = pair.Value }).ToArray(),
+            VictoryPointTarget = rules.VictoryPointTarget,
+            LongestRoadMinimum = rules.LongestRoadMinimum,
+            LargestArmyMinimumKnights = rules.LargestArmyMinimumKnights,
+            SpecialCardVictoryPoints = rules.SpecialCardVictoryPoints
+        };
+
+        private static ResourceAmountDocument[] ToDocument(ResourceCost cost) => cost.Amounts.OrderBy(pair => pair.Key)
+            .Select(pair => new ResourceAmountDocument { Resource = pair.Key.ToString(), Amount = pair.Value }).ToArray();
+
+        /// <summary>Restores rules; fields absent from older schema versions fall back to <see cref="RulesConfig.Default"/>.</summary>
+        private static RulesConfig FromDocument(RulesDocument rules)
+        {
+            var defaults = RulesConfig.Default;
+            return new RulesConfig(
+                rules.BankCardsPerResource,
+                rules.DiscardThreshold ?? defaults.DiscardThreshold,
+                FromCostDocument(rules.RoadCost),
+                FromCostDocument(rules.SettlementCost),
+                FromCostDocument(rules.CityCost),
+                FromCostDocument(rules.DevelopmentCardCost),
+                rules.RoadPieceSupply ?? defaults.RoadPieceSupply,
+                rules.SettlementPieceSupply ?? defaults.SettlementPieceSupply,
+                rules.CityPieceSupply ?? defaults.CityPieceSupply,
+                FromDeckDocument(rules.DevelopmentCardCounts),
+                rules.VictoryPointTarget ?? defaults.VictoryPointTarget,
+                rules.LongestRoadMinimum ?? defaults.LongestRoadMinimum,
+                rules.LargestArmyMinimumKnights ?? defaults.LargestArmyMinimumKnights,
+                rules.SpecialCardVictoryPoints ?? defaults.SpecialCardVictoryPoints);
+        }
+
+        private static ResourceCost? FromCostDocument(ResourceAmountDocument[]? cost)
+        {
+            if (cost == null) return null;
+            return new ResourceCost(cost.Select(item =>
+            {
+                if (item == null) throw new ArgumentException("A rules cost entry cannot be null.");
+                return (ParseResource(item.Resource, "A rules cost requires known resource types."), item.Amount);
+            }).ToArray());
+        }
+
+        private static IReadOnlyDictionary<DevelopmentCardType, int>? FromDeckDocument(CardAmountDocument[]? deck)
+        {
+            if (deck == null) return null;
+            var counts = new Dictionary<DevelopmentCardType, int>();
+            foreach (var item in deck)
+            {
+                if (item == null) throw new ArgumentException("A development card count entry cannot be null.");
+                if (!Enum.TryParse(item.Card, out DevelopmentCardType card) || !Enum.IsDefined(typeof(DevelopmentCardType), card))
+                    throw new ArgumentException("The development card counts require known card types.");
+                counts[card] = item.Amount;
+            }
+            return counts;
         }
 
         private static CoordinateDocument ToDocument(AxialCoord coordinate) => new CoordinateDocument { Q = coordinate.Q, R = coordinate.R };
@@ -309,9 +377,29 @@ namespace Camitan.Session
             public CoordinateDocument[] HarborSlots { get; set; } = Array.Empty<CoordinateDocument>();
         }
 
+        /// <summary>Schema 1 stored only <see cref="BankCardsPerResource"/>; every other field is nullable for backward compatibility.</summary>
         private sealed class RulesDocument
         {
             public int BankCardsPerResource { get; set; }
+            public int? DiscardThreshold { get; set; }
+            public ResourceAmountDocument[]? RoadCost { get; set; }
+            public ResourceAmountDocument[]? SettlementCost { get; set; }
+            public ResourceAmountDocument[]? CityCost { get; set; }
+            public ResourceAmountDocument[]? DevelopmentCardCost { get; set; }
+            public int? RoadPieceSupply { get; set; }
+            public int? SettlementPieceSupply { get; set; }
+            public int? CityPieceSupply { get; set; }
+            public CardAmountDocument[]? DevelopmentCardCounts { get; set; }
+            public int? VictoryPointTarget { get; set; }
+            public int? LongestRoadMinimum { get; set; }
+            public int? LargestArmyMinimumKnights { get; set; }
+            public int? SpecialCardVictoryPoints { get; set; }
+        }
+
+        private sealed class CardAmountDocument
+        {
+            public string Card { get; set; } = string.Empty;
+            public int Amount { get; set; }
         }
 
         private sealed class CommandDocument

@@ -57,6 +57,10 @@ namespace Camitan.Game.Rules
         public IReadOnlyDictionary<ResourceType, int> Resources => _resourcesView;
         public int GetResourceCount(ResourceType resource) => _resources[resource];
 
+        /// <summary>Unplayed development cards bought on <paramref name="turn"/>; they cannot be played until a later turn.</summary>
+        public IReadOnlyList<DevelopmentCardType> GetDevelopmentCardsBoughtOnTurn(int turn) =>
+            Array.AsReadOnly(_developmentCards.Where(card => card.BoughtOnTurn == turn).Select(card => card.Type).ToArray());
+
         internal void AddSettlement(BoardVertexId vertex) => _settlements.Add(vertex);
         internal void UpgradeToCity(BoardVertexId vertex) { _settlements.Remove(vertex); _cities.Add(vertex); }
         internal void AddRoad(BoardEdgeId edge) => _roads.Add(edge);
@@ -182,6 +186,8 @@ namespace Camitan.Game.Rules
         internal bool ConsumeDevelopmentCard(PlayerId player, DevelopmentCardType card) => _playersById[player].ConsumeDevelopmentCard(card, TurnNumber);
         internal void MarkDevelopmentCardPlayed() => HasPlayedDevelopmentCard = true;
         internal void RecordKnightPlayed(PlayerId player) { _playersById[player].RecordKnightPlayed(); RecomputeAwards(); }
+        /// <summary>The player's unplayed development cards bought during the current turn.</summary>
+        public IReadOnlyList<DevelopmentCardType> GetNewDevelopmentCards(PlayerId player) => _playersById[player].GetDevelopmentCardsBoughtOnTurn(TurnNumber);
         public int GetPlayedKnightCount(PlayerId player) => _playersById[player].PlayedKnights;
         public int GetLongestRoadLength(PlayerId player) => LongestRoadLength(player);
         public int GetVictoryPoints(PlayerId player)

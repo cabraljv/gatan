@@ -81,7 +81,7 @@ namespace Camitan.Session.Tests
 
             Assert.That(save.IsSuccess, Is.True, save.Error);
             var document = JObject.Parse(save.Value);
-            Assert.That((int?)document["schemaVersion"], Is.EqualTo(1));
+            Assert.That((int?)document["schemaVersion"], Is.EqualTo(2));
             Assert.That((ulong?)document["setup"]?["seed"], Is.EqualTo(42UL));
             Assert.That((string?)document["setup"]?["boardGenerator"], Is.EqualTo("starter"));
             Assert.That((int?)document["setup"]?["rules"]?["bankCardsPerResource"], Is.EqualTo(19));
@@ -164,6 +164,120 @@ namespace Camitan.Session.Tests
             Assert.That(save.IsSuccess, Is.True, save.Error);
             Assert.That((string?)JObject.Parse(save.Value)["setup"]?["boardGenerator"], Is.EqualTo("balanced-random"));
             Assert.That(LocalGameSession.LoadFromJson(save.Value).IsSuccess, Is.True);
+        }
+
+        [Test]
+        public void PlayerViewRevealsOnlyTheViewersOwnDevelopmentCardsAndPassesRulesThrough()
+        {
+            var rules = new RulesConfig(victoryPointTarget: 12);
+            var session = new LocalGameSession(new MatchSetup(42UL, rules, BoardLayout.CreateStandard(),
+                new StarterBoardGenerator(), Players(), Players()));
+            CompleteSetup(session);
+            var buyer = PlayUntilSomeoneBuysADevelopmentCard(session);
+
+            var buyerView = session.GetPlayerView(buyer);
+            Assert.That(buyerView.Rules, Is.SameAs(rules));
+            Assert.That(buyerView.OwnDevelopmentCards.Values.Sum(), Is.EqualTo(1));
+            Assert.That(buyerView.OwnNewDevelopmentCards, Is.EqualTo(buyerView.OwnDevelopmentCards));
+            Assert.That(buyerView.Players.Single(player => player.Id == buyer).DevelopmentCardCount, Is.EqualTo(1));
+
+            var opponent = Players().First(player => player != buyer);
+            var opponentView = session.GetPlayerView(opponent);
+            Assert.That(opponentView.OwnDevelopmentCards, Is.Empty);
+            Assert.That(opponentView.OwnNewDevelopmentCards, Is.Empty);
+            Assert.That(opponentView.Players.Single(player => player.Id == buyer).DevelopmentCardCount, Is.EqualTo(1));
+            Assert.That(opponentView.Players.Single(player => player.Id == opponent).DevelopmentCardCount, Is.Zero);
+
+            Assert.That(session.SubmitCommand(new EndTurnCommand(buyer)).IsSuccess, Is.True);
+            var nextTurnView = session.GetPlayerView(buyer);
+            Assert.That(nextTurnView.OwnDevelopmentCards.Values.Sum(), Is.EqualTo(1));
+            Assert.That(nextTurnView.OwnNewDevelopmentCards, Is.Empty);
+        }
+
+        [Test]
+        public void SaveRoundTripRestoresRulesGeneratorKindAndSeed()
+        {
+            var rules = new RulesConfig(
+                bankCardsPerResource: 17,
+                discardThreshold: 9,
+                roadCost: new ResourceCost((ResourceType.Wood, 2)),
+                developmentCardCost: new ResourceCost((ResourceType.Ore, 2), (ResourceType.Grain, 1)),
+                roadPieceSupply: 13,
+                settlementPieceSupply: 6,
+                cityPieceSupply: 3,
+                developmentCardCounts: new Dictionary<DevelopmentCardType, int> { [DevelopmentCardType.Knight] = 10 },
+                victoryPointTarget: 8,
+                longestRoadMinimum: 4,
+                largestArmyMinimumKnights: 2,
+                specialCardVictoryPoints: 3);
+            var setup = new MatchSetup(777UL, rules, BoardLayout.CreateStandard(), new BalancedRandomBoardGenerator(), Players(), Players());
+            var original = new LocalGameSession(setup);
+            PlaceFirstSetupPair(original);
+            var save = original.SaveToJson();
+            Assert.That(save.IsSuccess, Is.True, save.Error);
+
+            var loaded = LocalGameSession.LoadFromJson(save.Value);
+
+            Assert.That(loaded.IsSuccess, Is.True, loaded.Error);
+            var restored = loaded.Value.GetPlayerView(Player(0)).Rules;
+            Assert.That(restored.VictoryPointTarget, Is.EqualTo(8));
+            Assert.That(restored.BankCardsPerResource, Is.EqualTo(17));
+            Assert.That(restored.DiscardThreshold, Is.EqualTo(9));
+            Assert.That(restored.RoadCost.Amounts, Is.EquivalentTo(rules.RoadCost.Amounts));
+            Assert.That(restored.SettlementCost.Amounts, Is.EquivalentTo(rules.SettlementCost.Amounts));
+            Assert.That(restored.CityCost.Amounts, Is.EquivalentTo(rules.CityCost.Amounts));
+            Assert.That(restored.DevelopmentCardCost.Amounts, Is.EquivalentTo(rules.DevelopmentCardCost.Amounts));
+            Assert.That(restored.RoadPieceSupply, Is.EqualTo(13));
+            Assert.That(restored.SettlementPieceSupply, Is.EqualTo(6));
+            Assert.That(restored.CityPieceSupply, Is.EqualTo(3));
+            Assert.That(restored.DevelopmentCardCounts, Is.EquivalentTo(rules.DevelopmentCardCounts));
+            Assert.That(restored.LongestRoadMinimum, Is.EqualTo(4));
+            Assert.That(restored.LargestArmyMinimumKnights, Is.EqualTo(2));
+            Assert.That(restored.SpecialCardVictoryPoints, Is.EqualTo(3));
+            Assert.That(loaded.Value.GetPlayerView(Player(0)).Board.Hexes,
+                Is.EqualTo(original.GetPlayerView(Player(0)).Board.Hexes));
+            Assert.That(loaded.Value.SaveToJson().Value, Is.EqualTo(save.Value));
+            var header = JObject.Parse(save.Value)["setup"]!;
+            Assert.That((string?)header["boardGenerator"], Is.EqualTo("balanced-random"));
+            Assert.That((ulong?)header["seed"], Is.EqualTo(777UL));
+        }
+
+        [Test]
+        public void VersionOneSavesStillLoadWithDefaultRulesForMissingFields()
+        {
+            var document = JObject.Parse(new LocalGameSession(CreateSetup()).SaveToJson().Value);
+            document["schemaVersion"] = 1;
+            document["setup"]!["rules"] = new JObject { ["bankCardsPerResource"] = 18 };
+
+            var loaded = LocalGameSession.LoadFromJson(document.ToString());
+
+            Assert.That(loaded.IsSuccess, Is.True, loaded.Error);
+            var rules = loaded.Value.GetPlayerView(Player(0)).Rules;
+            Assert.That(rules.BankCardsPerResource, Is.EqualTo(18));
+            Assert.That(rules.VictoryPointTarget, Is.EqualTo(RulesConfig.Default.VictoryPointTarget));
+            Assert.That(rules.DiscardThreshold, Is.EqualTo(RulesConfig.Default.DiscardThreshold));
+            Assert.That(rules.RoadCost.Amounts, Is.EquivalentTo(RulesConfig.Default.RoadCost.Amounts));
+            Assert.That(rules.DevelopmentCardCounts, Is.EquivalentTo(RulesConfig.Default.DevelopmentCardCounts));
+        }
+
+        [Test]
+        public void SavesWithUnknownRuleEntriesAreRejected()
+        {
+            var document = JObject.Parse(new LocalGameSession(CreateSetup()).SaveToJson().Value);
+            document["setup"]!["rules"]!["roadCost"] = new JArray(new JObject { ["resource"] = "Gold", ["amount"] = 1 });
+            Assert.That(LocalGameSession.LoadFromJson(document.ToString()).IsFailure, Is.True);
+
+            document = JObject.Parse(new LocalGameSession(CreateSetup()).SaveToJson().Value);
+            document["setup"]!["rules"]!["developmentCardCounts"] = new JArray(new JObject { ["card"] = "Dragon", ["amount"] = 1 });
+            Assert.That(LocalGameSession.LoadFromJson(document.ToString()).IsFailure, Is.True);
+
+            document = JObject.Parse(new LocalGameSession(CreateSetup()).SaveToJson().Value);
+            document["setup"]!["rules"]!["roadCost"] = new JArray(JValue.CreateNull());
+            Assert.That(LocalGameSession.LoadFromJson(document.ToString()).IsFailure, Is.True);
+
+            document = JObject.Parse(new LocalGameSession(CreateSetup()).SaveToJson().Value);
+            document["setup"]!["rules"]!["developmentCardCounts"] = new JArray(JValue.CreateNull());
+            Assert.That(LocalGameSession.LoadFromJson(document.ToString()).IsFailure, Is.True);
         }
 
         [Test]
@@ -303,6 +417,28 @@ namespace Camitan.Session.Tests
                 var road = session.GetLegalCommands(player).OfType<PlaceSetupRoadCommand>().First();
                 Assert.That(session.SubmitCommand(road).IsSuccess, Is.True);
             }
+        }
+
+        private static PlayerId PlayUntilSomeoneBuysADevelopmentCard(IGameSession session)
+        {
+            for (var step = 0; step < 2000; step++)
+            {
+                var player = session.GetPlayerView(Player(0)).CurrentPlayerId;
+                var legal = session.GetLegalCommands(player);
+                var buy = legal.OfType<BuyDevelopmentCardCommand>().FirstOrDefault();
+                if (buy != null)
+                {
+                    Assert.That(session.SubmitCommand(buy).IsSuccess, Is.True);
+                    return player;
+                }
+
+                var next = legal.FirstOrDefault(command => command is RollDiceCommand || command is DiscardResourcesCommand ||
+                    command is MoveBanditCommand || command is EndTurnCommand) ?? legal.First();
+                Assert.That(session.SubmitCommand(next).IsSuccess, Is.True);
+            }
+
+            Assert.Fail("No player could buy a development card.");
+            return default;
         }
 
         private static void PlaceFirstSetupPair(IGameSession session)

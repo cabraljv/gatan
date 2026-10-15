@@ -11,7 +11,8 @@ namespace Camitan.Game.Rules
     public sealed class PublicPlayerView
     {
         public PublicPlayerView(PlayerId id, IEnumerable<BoardVertexId> settlements, IEnumerable<BoardEdgeId> roads, int handSize,
-            IEnumerable<BoardVertexId>? cities = null, int publicVictoryPoints = 0, int longestRoadLength = 0, int playedKnightCount = 0)
+            IEnumerable<BoardVertexId>? cities = null, int publicVictoryPoints = 0, int longestRoadLength = 0, int playedKnightCount = 0,
+            int developmentCardCount = 0)
         {
             Id = id;
             Settlements = Array.AsReadOnly(settlements.ToArray());
@@ -21,6 +22,7 @@ namespace Camitan.Game.Rules
             PublicVictoryPoints = publicVictoryPoints;
             LongestRoadLength = longestRoadLength;
             PlayedKnightCount = playedKnightCount;
+            DevelopmentCardCount = developmentCardCount;
         }
 
         public PlayerId Id { get; }
@@ -31,6 +33,8 @@ namespace Camitan.Game.Rules
         public int PublicVictoryPoints { get; }
         public int LongestRoadLength { get; }
         public int PlayedKnightCount { get; }
+        /// <summary>Number of unplayed development cards held; card types stay hidden.</summary>
+        public int DevelopmentCardCount { get; }
     }
 
     /// <summary>A read-only, seat-scoped projection of the current game state.</summary>
@@ -52,7 +56,10 @@ namespace Camitan.Game.Rules
             PlayerId? longestRoadHolder = null,
             PlayerId? largestArmyHolder = null,
             PlayerId? winner = null,
-            int victoryPoints = 0)
+            int victoryPoints = 0,
+            IReadOnlyDictionary<DevelopmentCardType, int>? ownDevelopmentCards = null,
+            IReadOnlyDictionary<DevelopmentCardType, int>? ownNewDevelopmentCards = null,
+            RulesConfig? rules = null)
         {
             Viewer = viewer;
             Board = board;
@@ -70,6 +77,9 @@ namespace Camitan.Game.Rules
             LargestArmyHolder = largestArmyHolder;
             Winner = winner;
             VictoryPoints = victoryPoints;
+            OwnDevelopmentCards = CopyCards(ownDevelopmentCards);
+            OwnNewDevelopmentCards = CopyCards(ownNewDevelopmentCards);
+            Rules = rules ?? RulesConfig.Default;
         }
 
         public PlayerId Viewer { get; }
@@ -88,5 +98,16 @@ namespace Camitan.Game.Rules
         public PlayerId? LargestArmyHolder { get; }
         public PlayerId? Winner { get; }
         public int VictoryPoints { get; }
+        /// <summary>Every unplayed development card the viewer holds, including victory point cards and cards bought this turn.</summary>
+        public IReadOnlyDictionary<DevelopmentCardType, int> OwnDevelopmentCards { get; }
+        /// <summary>The subset of <see cref="OwnDevelopmentCards"/> bought this turn, which cannot be played yet.</summary>
+        public IReadOnlyDictionary<DevelopmentCardType, int> OwnNewDevelopmentCards { get; }
+        /// <summary>The match's rules (costs, supplies, victory point target).</summary>
+        public RulesConfig Rules { get; }
+
+        private static IReadOnlyDictionary<DevelopmentCardType, int> CopyCards(IReadOnlyDictionary<DevelopmentCardType, int>? cards) =>
+            new ReadOnlyDictionary<DevelopmentCardType, int>(cards == null
+                ? new Dictionary<DevelopmentCardType, int>()
+                : new Dictionary<DevelopmentCardType, int>(cards.ToDictionary(pair => pair.Key, pair => pair.Value)));
     }
 }
