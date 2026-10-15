@@ -6,6 +6,7 @@
     "Camitan.Game",
     "Camitan.Session",
     "Camitan.Presentation.Board",
+    "Camitan.Content",
     "Camitan.Presentation.UI",
     "Camitan.App"
   ],

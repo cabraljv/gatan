@@ -1,21 +1,27 @@
 #if UNITY_EDITOR
 using System.Linq;
+using Camitan.Content;
+using Camitan.Content.Editor;
 using Camitan.Presentation.Board;
 using Camitan.Presentation.UI;
 using Camitan.Presentation.UI.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
 namespace Camitan.App.Editor
 {
-    /// <summary>Builds a reproducible playable graybox sample scene from package assets.</summary>
+    /// <summary>Builds a reproducible playable diorama sample scene from package assets.</summary>
     public static class SampleSceneGenerator
     {
         private const string ScenePath = "Assets/Scenes/SampleScene.unity";
         private const string PanelSettingsPath = "Assets/Camitan/App/CamitanPanelSettings.asset";
+        private const string VolumeProfilePath = "Assets/Camitan/App/DioramaVolumeProfile.asset";
+        private static readonly Color SeaHaze = new Color(0.36f, 0.56f, 0.66f);
 
         [MenuItem("Camitan/App/Generate Playable Sample Scene")]
         public static void Generate()
@@ -44,13 +50,26 @@ namespace Camitan.App.Editor
             if (visualTree == null) throw new System.InvalidOperationException("The game HUD UXML asset could not be loaded.");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.65f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.34f, 0.40f, 0.47f);
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.18f, 0.20f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.82f);
+            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.50f, 0.52f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.26f, 0.22f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = SeaHaze;
+            RenderSettings.fogStartDistance = 16f;
+            RenderSettings.fogEndDistance = 42f;
+
+            var theme = AssetDatabase.LoadAssetAtPath<VisualTheme>(DioramaThemeBuilder.ThemePath);
+            if (theme == null) DioramaThemeBuilder.Rebuild();
+            theme = AssetDatabase.LoadAssetAtPath<VisualTheme>(DioramaThemeBuilder.ThemePath);
+            if (theme == null) throw new System.InvalidOperationException("The Diorama visual theme could not be loaded.");
 
             var board = new GameObject("Match Board");
             var boardView = board.AddComponent<BoardView>();
+            var boardSerialized = new SerializedObject(boardView);
+            boardSerialized.FindProperty("theme").objectReferenceValue = theme;
+            boardSerialized.ApplyModifiedPropertiesWithoutUndo();
             var highlighter = board.AddComponent<BoardLegalTargetHighlighter>();
             var animationQueue = board.AddComponent<BoardEventAnimationQueue>();
 
@@ -62,18 +81,28 @@ namespace Camitan.App.Editor
             cameraObject.tag = "MainCamera";
             cameraObject.transform.SetParent(cameraRig.transform, false);
             var camera = cameraObject.AddComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.Skybox;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = SeaHaze;
             camera.fieldOfView = 42f;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 200f;
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             cameraObject.AddComponent<AudioListener>();
 
             var lightObject = new GameObject("Diorama Key Light");
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.4f;
-            light.color = new Color(1f, 0.91f, 0.75f);
-            lightObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            light.intensity = 1.25f;
+            light.color = new Color(1f, 0.9f, 0.74f);
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.72f;
+            light.shadowNormalBias = 0.2f;
+            lightObject.transform.rotation = Quaternion.Euler(46f, -38f, 0f);
+
+            var volumeObject = new GameObject("Diorama Post Processing");
+            var volume = volumeObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = EnsureVolumeProfile();
 
             var hudObject = new GameObject("Match HUD");
             var document = hudObject.AddComponent<UIDocument>();
@@ -119,6 +148,32 @@ namespace Camitan.App.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
+        }
+
+        private static VolumeProfile EnsureVolumeProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (profile != null) return profile;
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+
+            var tonemapping = profile.Add<Tonemapping>(true);
+            tonemapping.mode.Override(TonemappingMode.Neutral);
+            var color = profile.Add<ColorAdjustments>(true);
+            color.postExposure.Override(0.15f);
+            color.contrast.Override(12f);
+            color.saturation.Override(14f);
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(0.35f);
+            bloom.threshold.Override(1.05f);
+            bloom.scatter.Override(0.6f);
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(0.22f);
+            vignette.smoothness.Override(0.45f);
+            foreach (var component in profile.components) AssetDatabase.AddObjectToAsset(component, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
 
         private static void EnsureFolder(string path)

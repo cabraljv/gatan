@@ -67,8 +67,10 @@ namespace Camitan.App.Tests
                 "The initial human turn is waiting for a legal setup settlement selection.");
             Assert.That(Object.FindAnyObjectByType<BoardLegalTargetHighlighter>()!.LegalVertexCount,
                 Is.EqualTo(hud.CurrentModel.LegalSettlementTargets.Count));
-            Assert.That(board!.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
-            Assert.That(board.GetComponent<MeshRenderer>().sharedMaterials, Is.Not.Empty);
+            Assert.That(board!.Theme, Is.Not.Null, "The sample scene renders the generated Diorama theme.");
+            Assert.That(board.transform.Cast<Transform>().Count(child => child.name.StartsWith("Tile ")),
+                Is.EqualTo(initialView.Board.Hexes.Count));
+            Assert.That(board.transform.Cast<Transform>().Count(child => child.name == "Sea"), Is.EqualTo(1));
             var projectedSettlementCount = initialView.Players.Sum(player => player.Settlements.Count);
             var projectedCityCount = initialView.Players.Sum(player => player.Cities.Count);
             var projectedRoadCount = initialView.Players.Sum(player => player.Roads.Count);
@@ -76,13 +78,13 @@ namespace Camitan.App.Tests
                 "No settlement is shown until the player selects one of the highlighted setup targets.");
             Assert.That(projectedRoadCount, Is.Zero,
                 "No road is shown until the player selects an edge after placing a settlement.");
-            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Graybox Settlement"),
+            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Settlement"),
                 Is.EqualTo(projectedSettlementCount));
-            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Graybox City"),
+            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "City"),
                 Is.EqualTo(projectedCityCount));
-            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Graybox Road"),
+            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Road"),
                 Is.EqualTo(projectedRoadCount));
-            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Graybox Bandit"), Is.EqualTo(1));
+            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Bandit"), Is.EqualTo(1));
 
             var terminalSession = CreateWonSession();
             var winnerView = terminalSession.GetPlayerView(new PlayerId(0));
@@ -94,7 +96,7 @@ namespace Camitan.App.Tests
             Assert.That(hud.CurrentModel.VictoryPoints, Is.EqualTo(2));
             Assert.That(document.rootVisualElement.Q<VisualElement>("gameOverBanner")!.ClassListContains("is-hidden"), Is.False);
             yield return null;
-            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Graybox Bandit"), Is.EqualTo(1));
+            Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Bandit"), Is.EqualTo(1));
 
             yield return new ExitPlayMode();
         }
