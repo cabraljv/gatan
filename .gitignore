@@ -31,6 +31,8 @@
 *.orig
 [Tt]est[Rr]esults/
 coverage/
+__pycache__/
+*.py[cod]
 
 .DS_Store
 Thumbs.db
