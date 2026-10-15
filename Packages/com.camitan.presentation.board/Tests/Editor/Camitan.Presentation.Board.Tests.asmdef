@@ -1,7 +1,7 @@
 {
   "name": "Camitan.Presentation.Board.Tests",
   "rootNamespace": "Camitan.Presentation.Board.Tests",
-  "references": [ "Camitan.Foundation", "Camitan.Presentation.Board", "Camitan.Game" ],
+  "references": [ "Camitan.Foundation", "Camitan.Presentation.Board", "Camitan.Game", "Camitan.Content" ],
   "includePlatforms": [ "Editor" ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

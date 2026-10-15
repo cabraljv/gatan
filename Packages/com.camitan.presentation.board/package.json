@@ -2,11 +2,12 @@
   "name": "com.camitan.presentation.board",
   "version": "0.1.0",
   "displayName": "Camitan Board Presentation",
-  "description": "Procedural graybox rendering for Camitan boards.",
+  "description": "Board rendering (Visual Theme models or procedural graybox), camera, input, and event animation queue.",
   "unity": "6000.0",
   "dependencies": {
     "com.camitan.foundation": "0.1.0",
     "com.camitan.game": "0.1.0",
+    "com.camitan.content": "0.1.0",
     "com.unity.inputsystem": "1.20.0"
   },
   "author": { "name": "Camitan" }

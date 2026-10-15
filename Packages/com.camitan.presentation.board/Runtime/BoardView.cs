@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using Camitan.Content;
 using Camitan.Game.Board;
 using Camitan.Game.Rules;
 using UnityEngine;
@@ -8,7 +9,10 @@ using BoardTerrain = Camitan.Game.Board.Terrain;
 
 namespace Camitan.Presentation.Board
 {
-    /// <summary>Builds a graybox board mesh directly from the immutable game board definition.</summary>
+    /// <summary>
+    /// Renders the immutable board definition and public pieces. With a <see cref="VisualTheme"/> it instantiates
+    /// the theme's models; without one it falls back to the procedural graybox theme.
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class BoardView : MonoBehaviour
@@ -21,7 +25,9 @@ namespace Camitan.Presentation.Board
 
         [SerializeField, Min(0.01f)] private float hexRadius = 1f;
         [SerializeField, Min(0f)] private float tileThickness = 0.12f;
+        [SerializeField] private VisualTheme? theme;
 
+        private ThemedBoardRenderer? themed;
         private MeshFilter? meshFilter;
         private MeshRenderer? meshRenderer;
         private Mesh? generatedMesh;
@@ -47,12 +53,26 @@ namespace Camitan.Presentation.Board
             set => tileThickness = Mathf.Max(0f, value);
         }
 
+        /// <summary>Visual Theme used for models; null renders the graybox theme.</summary>
+        public VisualTheme? Theme
+        {
+            get => theme;
+            set => theme = value;
+        }
+
         public void Render(BoardDefinition definition)
         {
             if (definition == null) throw new ArgumentNullException(nameof(definition));
             EnsureComponents();
             ClearInfrastructure();
             ReleaseGeneratedAssets();
+
+            if (theme != null)
+            {
+                themed = new ThemedBoardRenderer(transform, theme, hexRadius);
+                themed.RenderTerrain(definition);
+                return;
+            }
 
             var mesh = BuildMesh(definition, hexRadius, tileThickness);
             var materials = CreateTerrainMaterials();
@@ -74,12 +94,21 @@ namespace Camitan.Presentation.Board
             Render(view.Board);
             foreach (var player in view.Players)
             {
+                if (themed != null)
+                {
+                    var accent = theme!.GetPlayerColor(player.Id.Value);
+                    foreach (var vertex in player.Settlements) themed.CreateSettlement(vertex, accent, false);
+                    foreach (var vertex in player.Cities) themed.CreateSettlement(vertex, accent, true);
+                    foreach (var road in player.Roads) themed.CreateRoad(road, accent);
+                    continue;
+                }
                 var color = PlayerColors[Mathf.Abs(player.Id.Value) % PlayerColors.Length];
                 foreach (var vertex in player.Settlements) CreateSettlement(vertex, color, false);
                 foreach (var vertex in player.Cities) CreateSettlement(vertex, color, true);
                 foreach (var road in player.Roads) CreateRoad(road, color);
             }
-            CreateBandit(view.BanditPosition);
+            if (themed != null) themed.CreateBandit(view.BanditPosition);
+            else CreateBandit(view.BanditPosition);
         }
 
         private void EnsureComponents()
@@ -240,6 +269,8 @@ namespace Camitan.Presentation.Board
 
         private void ClearInfrastructure()
         {
+            themed?.Clear();
+            themed = null;
             foreach (var piece in generatedInfrastructure) DestroyAsset(piece);
             foreach (var mesh in infrastructureMeshes) DestroyAsset(mesh);
             foreach (var material in infrastructureMaterials) DestroyAsset(material);
@@ -266,6 +297,8 @@ namespace Camitan.Presentation.Board
         private static void DestroyAsset(UnityEngine.Object? asset)
         {
             if (asset == null) return;
+            // Destroy is deferred in Play Mode; hide the object now so a same-frame re-render never shows duplicates.
+            if (asset is GameObject gameObject) gameObject.SetActive(false);
             if (Application.isPlaying) Destroy(asset);
             else DestroyImmediate(asset);
         }

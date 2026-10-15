@@ -36,6 +36,7 @@
       "dependencies": {
         "com.camitan.foundation": "0.1.0",
         "com.camitan.game": "0.1.0",
+        "com.camitan.content": "0.1.0",
         "com.unity.inputsystem": "1.20.0"
       }
     },
