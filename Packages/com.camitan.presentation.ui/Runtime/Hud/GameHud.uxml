@@ -12,6 +12,8 @@
         <ui:Label name="promptLabel" class="hud-prompt__label" />
         <ui:Button name="cancelBuildButton" class="cm-button hud-prompt__cancel cm-hidden" />
       </ui:VisualElement>
+      <ui:Label name="turnClock" class="cm-panel hud-turn-clock" />
+      <ui:Label name="actionNotice" class="cm-toast hud-action-notice cm-hidden" />
       <ui:Label name="messageLabel" class="cm-toast hud-message cm-hidden" />
     </ui:VisualElement>
 

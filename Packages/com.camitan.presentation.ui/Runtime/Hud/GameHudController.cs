@@ -245,6 +245,12 @@ namespace Camitan.Presentation.UI
             _seats = null;
             _previousModel = null;
             _lastRoll = null;
+            _animatedRoll = null;
+            _presentationBusy = false;
+            _noticeRemaining = 0f;
+            _lastClockText = null;
+            foreach (var popup in _resourcePopups) popup.Label.RemoveFromHierarchy();
+            _resourcePopups.Clear();
             _finalVictoryPoints.Clear();
             _log.Clear();
             _animationsPaused = false;
@@ -268,7 +274,7 @@ namespace Camitan.Presentation.UI
 
         private bool Submit(GameCommand command)
         {
-            if (_session == null || !_session.GetLegalCommands(_player).Any(legal => legal.Equals(command))) return false;
+            if (_presentationBusy || _session == null || !_session.GetLegalCommands(_player).Any(legal => legal.Equals(command))) return false;
             var result = _session.SubmitCommand(command);
             if (!result.IsSuccess)
             {
@@ -292,7 +298,7 @@ namespace Camitan.Presentation.UI
             var seats = model != null ? Seats(model) : new HudSeats(_player, Array.Empty<PlayerId>(), _seatInfo);
             foreach (var gameEvent in events)
             {
-                if (gameEvent is DiceRolledEvent roll) _lastRoll = roll;
+
                 if (gameEvent is GameWonEvent won) _finalVictoryPoints[won.PlayerId] = won.VictoryPoints;
             }
             foreach (var line in HudEventLog.Describe(events, seats)) AddLogEntry(line);

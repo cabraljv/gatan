@@ -926,6 +926,18 @@ MonoBehaviour:
     m_Localized: Fullscreen
     m_Metadata:
       m_Items: []
+  - m_Id: 161229304274944
+    m_Localized: 'Turn time: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161229371383808
+    m_Localized: 'Next rival action: {0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161229371383809
+    m_Localized: '{0}: +{1} {2}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

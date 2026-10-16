@@ -5,6 +5,7 @@
     "Camitan.Foundation",
     "Camitan.Game",
     "Camitan.Session",
+    "Camitan.Bots",
     "Camitan.Presentation.Board",
     "Camitan.Content",
     "Camitan.Presentation.UI",

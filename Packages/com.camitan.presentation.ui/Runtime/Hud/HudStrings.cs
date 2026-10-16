@@ -10,6 +10,9 @@ namespace Camitan.Presentation.UI
 
         private static Dictionary<string, string> English() => new Dictionary<string, string>
         {
+            [K.TurnElapsed] = "Turn time: {0}",
+            [K.BotCountdown] = "Next rival action: {0}s",
+            [K.TileGain] = "{0}: +{1} {2}",
             [K.PromptSetupVillage] = "Setup round {0}: place a village on a highlighted crossing",
             [K.PromptSetupRoad] = "Setup round {0}: place a road on a highlighted path",
             [K.PromptRoll] = "Your turn: roll the dice",
@@ -121,6 +124,9 @@ namespace Camitan.Presentation.UI
 
         private static Dictionary<string, string> Portuguese() => new Dictionary<string, string>
         {
+            [K.TurnElapsed] = "Tempo do turno: {0}",
+            [K.BotCountdown] = "Próxima ação rival: {0}s",
+            [K.TileGain] = "{0}: +{1} {2}",
             [K.PromptSetupVillage] = "Rodada de preparação {0}: coloque uma vila em um cruzamento destacado",
             [K.PromptSetupRoad] = "Rodada de preparação {0}: coloque uma estrada em um caminho destacado",
             [K.PromptRoll] = "Sua vez: role os dados",

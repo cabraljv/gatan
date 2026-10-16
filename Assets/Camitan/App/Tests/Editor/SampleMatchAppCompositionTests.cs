@@ -1,3 +1,4 @@
+#nullable enable
 using System.Collections;
 using System.Linq;
 using Camitan.App;
@@ -17,6 +18,57 @@ namespace Camitan.App.Tests
 {
     public sealed class SampleMatchAppCompositionTests
     {
+        [Test]
+        public void BotActionsWaitTenSecondsAndNeverDrainTheWholeTurn()
+        {
+            var root = new GameObject("Pacing Test");
+            var boardRoot = new GameObject("Pacing Board");
+            try
+            {
+                var app = root.AddComponent<SampleMatchApp>();
+                var document = root.AddComponent<UIDocument>();
+                document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudController.DefaultVisualTreePath);
+                var hud = root.AddComponent<GameHudController>();
+                var queue = root.AddComponent<BoardEventAnimationQueue>();
+                var menus = root.AddComponent<MenuController>();
+                var players = Enumerable.Range(0, 4).Select(value => new PlayerId(value)).ToArray();
+                var session = new LocalGameSession(new MatchSetup(17UL, RulesConfig.Default,
+                    BoardLayout.CreateStandard(), new StarterBoardGenerator(), players, players));
+                // Finish the first human setup placement, leaving the next bot waiting.
+                Assert.That(session.SubmitCommand(session.GetLegalCommands(players[0]).First()).IsSuccess, Is.True);
+                Assert.That(session.SubmitCommand(session.GetLegalCommands(players[0]).First()).IsSuccess, Is.True);
+                hud.Initialize(session, players[0], document);
+                var scheduler = new BotTurnScheduler(session, players.Skip(1).Select(player =>
+                    new BotSeat(player, new Camitan.Bots.HeuristicBotStrategy(), 31UL)));
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                void Set(string field, object value) => typeof(SampleMatchApp).GetField(field, flags)!.SetValue(app, value);
+                void Tick(float seconds) => typeof(SampleMatchApp).GetMethod("AdvanceMatchTime", flags)!.Invoke(app, new object[] { seconds });
+                Set("session", session); Set("botScheduler", scheduler); Set("hud", hud);
+                Set("menus", menus); Set("animationQueue", queue); Set("boardView", boardRoot.AddComponent<BoardView>());
+                var before = session.GetPlayerView(players[0]);
+                var settlements = before.Players.Sum(player => player.Settlements.Count);
+                Tick(9f);
+                Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements));
+                hud.ShowPauseMenu(true);
+                Tick(50f);
+                Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements));
+                hud.ShowPauseMenu(false);
+                Tick(1f);
+                var after = session.GetPlayerView(players[0]);
+                Assert.That(after.Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements + 1));
+                Assert.That(after.CurrentPlayerId, Is.EqualTo(before.CurrentPlayerId), "Only one command runs, leaving the bot's road pending.");
+                var roads = after.Players.Sum(player => player.Roads.Count);
+                Tick(50f);
+                Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads), "Queued animation blocks the next command.");
+                queue.SkipAll();
+                Tick(9f);
+                Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads));
+                Tick(1f);
+                Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads + 1));
+            }
+            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(boardRoot); }
+        }
+
         [UnityTest]
         public IEnumerator GeneratedSceneStartsBoardAndHudAndProjectsInfrastructureAndWinner()
         {

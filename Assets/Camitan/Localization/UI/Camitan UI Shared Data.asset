@@ -923,6 +923,18 @@ MonoBehaviour:
     m_Key: menu.options.fullscreen
     m_Metadata:
       m_Items: []
+  - m_Id: 161229304274944
+    m_Key: hud.timing.elapsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161229371383808
+    m_Key: hud.timing.botCountdown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161229371383809
+    m_Key: hud.production.tileGain
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

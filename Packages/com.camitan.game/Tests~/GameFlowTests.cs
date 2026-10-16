@@ -173,6 +173,13 @@ namespace Camitan.Game.Tests
             var dice = (DiceRolledEvent)events.First();
             var produced = events.OfType<ResourceProducedEvent>().ToArray();
             Assert.That(dice.Total, Is.EqualTo(2));
+            foreach (var item in produced)
+            {
+                Assert.That(item.Sources.Sum(source => source.Amount), Is.EqualTo(item.Amount));
+                Assert.That(item.Sources.All(source => board[source.Hex].NumberToken == dice.Total), Is.True);
+                Assert.That(item.Sources.All(source => source.Hex != board.BanditPosition), Is.True);
+            }
+
 
             foreach (var player in engine.State.Players)
             {
@@ -250,6 +257,8 @@ namespace Camitan.Game.Tests
             Assert.That(((DiceRolledEvent)events.First()).Total, Is.EqualTo(fixture.Roll));
             Assert.That(produced, Has.Length.EqualTo(1));
             Assert.That(produced[0].Amount, Is.EqualTo(producingHexes.Demand - 1));
+            Assert.That(produced[0].Sources.Sum(source => source.Amount), Is.EqualTo(produced[0].Amount));
+            Assert.That(produced[0].Sources.All(source => source.Amount > 0), Is.True);
             Assert.That(engine.State.BankCards[ResourceType.Wood], Is.Zero);
         }
 

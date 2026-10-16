@@ -69,10 +69,19 @@ namespace Camitan.Game.Rules
         public int Total => Dice.Sum();
     }
 
+    public readonly struct TileResourceGrant
+    {
+        public TileResourceGrant(AxialCoord hex, int amount) { Hex = hex; Amount = amount; }
+        public AxialCoord Hex { get; }
+        public int Amount { get; }
+    }
+
     public sealed class ResourceProducedEvent : GameEvent
     {
-        public ResourceProducedEvent(PlayerId playerId, ResourceType resource, int amount)
-        { PlayerId = playerId; Resource = resource; Amount = amount; }
+        public ResourceProducedEvent(PlayerId playerId, ResourceType resource, int amount, IEnumerable<TileResourceGrant>? sources = null)
+        { PlayerId = playerId; Resource = resource; Amount = amount;
+          Sources = Array.AsReadOnly((sources ?? Array.Empty<TileResourceGrant>()).ToArray()); }
+        public IReadOnlyList<TileResourceGrant> Sources { get; }
         public PlayerId PlayerId { get; }
         public ResourceType Resource { get; }
         public int Amount { get; }

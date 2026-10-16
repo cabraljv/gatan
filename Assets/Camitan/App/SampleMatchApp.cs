@@ -57,6 +57,9 @@ namespace Camitan.App
         private MatchOptions? currentOptions;
         private IReadOnlyList<GameCommand> highlightedCommands = Array.Empty<GameCommand>();
         private bool hudEventsBound;
+        private float botWaitSeconds = 10f;
+        private float turnElapsedSeconds;
+        private PlayerId? timedPlayer;
 
         public IGameSession? Session => session;
         public bool InMatch => session != null;
@@ -174,16 +177,28 @@ namespace Camitan.App
             SetHudVisible(true);
             hud!.Initialize(session, HumanPlayer, uiDocument);
             hud.ConfigureSeats(seatInfo);
+            hud.ConfigureTileProjection(hex => {
+                var screen = boardCamera!.WorldToScreenPoint(HexCenter(hex) + Vector3.up * 0.6f);
+                return new Vector2(screen.x, Screen.height - screen.y);
+            });
             hud.Refresh();
-            AdvanceBotsToHumanTurn();
+            botWaitSeconds = 10f;
         }
 
         private void EndMatchState()
         {
-            animationQueue?.SkipAll();
+            animationQueue?.Clear();
+            if (animationQueue != null)
+            {
+                animationQueue.IsPaused = false;
+                animationQueue.IsSuspended = false;
+            }
             session = null;
             botScheduler = null;
             highlightedCommands = Array.Empty<GameCommand>();
+            timedPlayer = null;
+            turnElapsedSeconds = 0f;
+            botWaitSeconds = 10f;
         }
 
         private void ReturnToMainMenu()
@@ -220,7 +235,10 @@ namespace Camitan.App
         private void BindHudEvents()
         {
             if (hudEventsBound) return;
-            hud!.LegalCommandsUpdated += UpdateHighlights;
+            animationQueue!.AnimationStarted += hud!.PresentEvent;
+            animationQueue.AnimationStarted += boardView!.PresentProduction;
+            animationQueue.AnimationCompleted += hud.CompletePresentedEvent;
+            hud.LegalCommandsUpdated += UpdateHighlights;
             hud.EventsSubmitted += OnHumanEventsSubmitted;
             hud.SaveRequested += json => StoreSave(json);
             hud.AnimationPauseRequested += paused => animationQueue!.IsPaused = paused;
@@ -257,22 +275,25 @@ namespace Camitan.App
         private void OnHumanEventsSubmitted(IReadOnlyList<GameEvent> events)
         {
             animationQueue!.EnqueueEvents(events);
-            AdvanceBotsToHumanTurn();
+            hud!.SetPresentationBusy(true);
+            var view = session!.GetPlayerView(HumanPlayer);
+            boardView!.Render(view);
+            if (view.Winner.HasValue) PlayerPrefs.DeleteKey(SaveKey);
+            botWaitSeconds = 10f;
         }
 
         private void AdvanceBotsToHumanTurn()
         {
             if (session == null || botScheduler == null) return;
-            for (var step = 0; step < 256; step++)
+            var result = botScheduler.ExecuteNextCommand();
+            botWaitSeconds = 10f;
+            if (result.IsFailure) Debug.LogError(result.Error);
+            if (result.IsSuccess && result.Value.Executed)
             {
-                var result = botScheduler.ExecuteNextCommand();
-                if (result.IsFailure) break;
-                if (result.Value.Executed)
-                {
-                    animationQueue!.EnqueueEvents(result.Value.Events);
-                    hud!.AppendEvents(result.Value.Events);
-                }
-                if (result.Value.GameOver || !result.Value.Executed) break;
+                animationQueue!.EnqueueEvents(result.Value.Events);
+                hud!.SetPresentationBusy(true);
+                hud!.AppendEvents(result.Value.Events);
+                botWaitSeconds = 10f;
             }
             var view = session.GetPlayerView(HumanPlayer);
             boardView!.Render(view);
@@ -300,18 +321,46 @@ namespace Camitan.App
                 cameraRig?.Orbit(new Vector2(MenuOrbitDegreesPerSecond * Time.unscaledDeltaTime / 0.18f, 0f));
                 return;
             }
+            var busy = AdvanceMatchTime(Time.unscaledDeltaTime);
             if (backAction != null && backAction.WasPressedThisFrame() && !menus!.IsVisible)
             {
                 if (highlightedCommands.Count > 0 && !IsForcedTargetPhase()) hud!.CancelBuildMode();
                 else hud!.ShowPauseMenu(true);
             }
-            if (selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame() || menus!.IsVisible) return;
+            if (selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame() || menus!.IsVisible || hud!.IsPauseMenuVisible || busy) return;
             if (!TryGetPointerPosition(out var screenPosition) || IsOverUi(screenPosition)) return;
             if (boardCamera == null || board == null || !TryGetBoardPoint(screenPosition, out var point)) return;
 
             if (highlightedCommands.OfType<MoveBanditCommand>().Any() && TryFindNearestHex(point, out var hex)) hud!.TrySubmitHexTarget(hex);
             else if (TryFindNearestVertex(point, out var vertex)) hud!.TrySubmitVertexTarget(vertex);
             else if (TryFindNearestEdge(point, out var edge)) hud!.TrySubmitEdgeTarget(edge);
+        }
+
+        // Kept separate from input so pacing can be verified with explicit elapsed time.
+        private bool AdvanceMatchTime(float deltaSeconds)
+        {
+            var view = session!.GetPlayerView(HumanPlayer);
+            if (timedPlayer != view.CurrentPlayerId)
+            {
+                timedPlayer = view.CurrentPlayerId;
+                turnElapsedSeconds = 0f;
+            }
+            var paused = menus!.IsVisible || hud!.IsPauseMenuVisible || animationQueue!.IsPaused;
+            animationQueue!.IsSuspended = menus!.IsVisible || hud!.IsPauseMenuVisible;
+            var busy = animationQueue!.IsAnimating || animationQueue.PendingCount > 0;
+            hud!.SetPresentationBusy(busy);
+            if (!paused && view.Phase != GamePhase.GameOver)
+            {
+                turnElapsedSeconds += deltaSeconds;
+                // Query legality to support bot trade responses/discards during a human turn.
+                if (!busy && session.GetLegalCommands(HumanPlayer).Count == 0)
+                {
+                    botWaitSeconds = Mathf.Max(0f, botWaitSeconds - deltaSeconds);
+                    if (botWaitSeconds <= 0f) AdvanceBotsToHumanTurn();
+                }
+            }
+            hud.SetTurnTiming(turnElapsedSeconds, botWaitSeconds);
+            return animationQueue.IsAnimating || animationQueue.PendingCount > 0;
         }
 
         private bool IsForcedTargetPhase() =>

@@ -439,7 +439,23 @@ namespace Camitan.Game.Rules
                     State.RemoveFromBank(resource, amount);
                     State.AddResource(player, resource, amount);
                     available -= amount;
-                    yield return new ResourceProducedEvent(player, resource, amount);
+                    // Attribute only actual grants, including partial bank payouts, in stable board order.
+                    var sources = new List<TileResourceGrant>();
+                    var remaining = amount;
+                    foreach (var hex in State.Board.Hexes.OrderBy(tile => tile.Position))
+                    {
+                        if (remaining == 0) break;
+                        if (hex.NumberToken != number || hex.Position == State.Board.BanditPosition ||
+                            GameResources.FromTerrain(hex.Terrain) != resource) continue;
+                        var owner = State.GetPlayer(player);
+                        var quantity = owner.Settlements.Count(vertex => AdjacentHexPositions(vertex).Contains(hex.Position))
+                            + 2 * owner.Cities.Count(vertex => AdjacentHexPositions(vertex).Contains(hex.Position));
+                        quantity = Math.Min(quantity, remaining);
+                        if (quantity == 0) continue;
+                        sources.Add(new TileResourceGrant(hex.Position, quantity));
+                        remaining -= quantity;
+                    }
+                    yield return new ResourceProducedEvent(player, resource, amount, sources);
                 }
             }
         }

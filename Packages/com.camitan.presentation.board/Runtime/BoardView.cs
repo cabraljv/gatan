@@ -159,6 +159,34 @@ namespace Camitan.Presentation.Board
             SetPieceMaterial(bandit, new Color(0.15f, 0.16f, 0.18f));
         }
 
+        /// <summary>Visual feedback uses source hexes supplied by the engine; no production rules are evaluated here.</summary>
+        public void PresentProduction(GameEvent gameEvent)
+        {
+            if (gameEvent is ResourceProducedEvent produced)
+                foreach (var source in produced.Sources) StartCoroutine(PulseProductionTile(source.Hex));
+        }
+
+        private System.Collections.IEnumerator PulseProductionTile(Camitan.Foundation.Geometry.AxialCoord hex)
+        {
+            var pulse = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pulse.name = "Resource Tile Pulse";
+            pulse.transform.SetParent(transform, false);
+            pulse.transform.position = HexCenter(hex) + Vector3.up * ((themed?.SurfaceHeight ?? tileThickness) + 0.02f);
+            Destroy(pulse.GetComponent<Collider>());
+            var material = GrayboxMaterialFactory.Create("Resource Pulse", new Color(1f, 0.78f, 0.24f));
+            pulse.GetComponent<MeshRenderer>().sharedMaterial = material;
+            var elapsed = 0f;
+            while (elapsed < 1.4f && pulse != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var size = 0.9f + Mathf.Sin(elapsed * Mathf.PI / 1.4f) * 0.9f;
+                pulse.transform.localScale = new Vector3(size, 0.012f, size);
+                yield return null;
+            }
+            if (pulse != null) Destroy(pulse);
+            Destroy(material);
+        }
+
         private void CreateNumberToken(BoardHex hex)
         {
             var token = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

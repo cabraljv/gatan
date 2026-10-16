@@ -8,3 +8,4 @@
 - `BoardEventAnimationQueue` accepts ordered `GameEvent` batches; App/session code bridges the session event stream.
 - EditMode tests live in `Tests/Editor/` and run through the Unity CLI.
 - Details: [.docs/modules/presentation-board.md](../../.docs/modules/presentation-board.md).
+- `BoardView.PresentProduction` pulses source tiles from production events. Queue `IsSuspended` freezes playback for menus independently from user animation pause.

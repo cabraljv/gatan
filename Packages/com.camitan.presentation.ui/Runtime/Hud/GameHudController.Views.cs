@@ -279,7 +279,7 @@ namespace Camitan.Presentation.UI
 
         private void RenderActions(GameHudModel model)
         {
-            var active = !model.IsGameOver;
+            var active = !model.IsGameOver && !_presentationBusy;
             RenderBuild(model.BuildOption(HudBuildKind.Road), "buildRoad", HudBuildMode.Road, active, model);
             RenderBuild(model.BuildOption(HudBuildKind.Village), "buildVillage", HudBuildMode.Village, active, model);
             RenderBuild(model.BuildOption(HudBuildKind.Town), "buildTown", HudBuildMode.Town, active, model);

@@ -6,6 +6,9 @@ namespace Camitan.Presentation.UI
     /// </summary>
     public static class GameHudTextKeys
     {
+        public const string TurnElapsed = "hud.timing.elapsed";
+        public const string BotCountdown = "hud.timing.botCountdown";
+        public const string TileGain = "hud.production.tileGain";
         // Prompt banner
         /// <summary>{0} = setup round (1-based).</summary>
         public const string PromptSetupVillage = "hud.prompt.setupVillage";

@@ -46,13 +46,13 @@
 .hud-dice__swatch { margin-right: 10px; }
 .hud-die { width: 44px; height: 44px; margin-right: 8px; border-radius: 9px; border-width: 2px; border-color: var(--cm-parchment-dark); background-color: var(--cm-parchment); color: var(--cm-ink); font-size: 24px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .hud-dice__total { margin-left: 8px; font-size: 30px; -unity-font-style: bold; color: var(--cm-brass); }
-.hud-log { margin-top: 8px; padding: 6px 10px; flex-shrink: 1; min-height: 0; }
+.hud-log { margin-top: 8px; padding: 6px 10px; flex-shrink: 1; min-height: 0; overflow: hidden; }
 .hud-log__toggle { flex-direction: row; align-items: center; min-height: 36px; margin: 0; padding: 0 4px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .hud-log__title { flex-grow: 1; margin-bottom: 0; }
 .hud-log__arrow { color: var(--cm-brass); font-size: 14px; }
-.hud-log__list { flex-shrink: 1; max-height: 420px; min-height: 0; }
+.hud-log__list { height: 240px; flex-shrink: 1; min-height: 60px; }
 .hud-log--collapsed > .hud-log__list { display: none; }
-.hud-log__entry { flex-direction: row; align-items: flex-start; padding: 3px 0; border-bottom-width: 1px; border-color: rgba(214, 172, 92, 0.18); }
+.hud-log__entry { flex-direction: row; align-items: flex-start; flex-shrink: 0; padding: 3px 0; border-bottom-width: 1px; border-color: rgba(214, 172, 92, 0.18); }
 .hud-log__entry > .cm-swatch { width: 10px; height: 10px; margin: 4px 8px 0 0; border-width: 1px; flex-shrink: 0; }
 .hud-log__text { flex-shrink: 1; font-size: 14px; color: var(--cm-text); white-space: normal; }
 
@@ -135,3 +135,11 @@
 .hud-pause__label { margin-left: 8px; font-size: 18px; -unity-font-style: bold; color: var(--cm-text); }
 .hud-rich-button { flex-direction: row; align-items: center; justify-content: center; margin: 0 4px; }
 .hud-rich-button__label { margin-left: 8px; color: var(--cm-text); font-size: 16px; -unity-font-style: bold; }
+
+/* Turn pacing and event-driven board feedback. */
+.hud-turn-clock { align-self: center; padding: 6px 18px; margin-top: 6px; font-size: 17px; color: var(--cm-brass); }
+.hud-action-notice { margin-top: 10px; padding: 14px 22px; font-size: 20px; white-space: normal; -unity-text-align: middle-center; }
+.hud-dice--rolling .hud-die { scale: 1.15 1.15; rotate: 12deg; background-color: var(--cm-parchment-dark); }
+.hud-dice--rolling.hud-dice--tumble .hud-die { rotate: -16deg; scale: 0.9 0.9; }
+.hud-die { transition-property: rotate, scale; transition-duration: 0.09s; }
+.hud-tile-gain { position: absolute; min-width: 150px; padding: 8px 12px; border-radius: 12px; background-color: var(--cm-walnut); color: var(--cm-text); font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center; border-bottom-width: 3px; border-bottom-color: var(--cm-brass); }

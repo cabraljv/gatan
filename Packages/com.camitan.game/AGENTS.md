@@ -12,3 +12,4 @@
 - Tests live in `Tests~/` and reference the Runtime project; run with `dotnet test`.
 - GameOver exposes the winner; check victory after the current player acts and when a turn advances to its owner. Keep award ties with the incumbent, and set a broken award aside when no eligible leader is unique.
 - Update `.docs/modules/game.md` when public contracts change.
+- Production events include immutable per-hex `TileResourceGrant` sources whose sum equals the actual payout, including bank shortages.

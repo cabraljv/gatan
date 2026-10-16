@@ -45,3 +45,5 @@ Use `BoardLayout` and `IBoardGenerator` to add another layout or deterministic g
 - [0004 — Modular UPM packages](../adr/0004-modular-upm-packages.md)
 - [0005 — Pure core tested with dotnet](../adr/0005-pure-core-tested-with-dotnet.md)
 - [0006 — Command/event deterministic engine](../adr/0006-command-event-deterministic-engine.md)
+
+Production events carry per-tile source amounts (`ResourceProducedEvent.Sources`) for actual bank payouts. Presentation consumes this attribution without recalculating production. Partial payouts are attributed in sorted hex order.

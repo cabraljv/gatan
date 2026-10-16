@@ -307,6 +307,10 @@ namespace Camitan.Presentation.Board.Tests
                 queue.Advance(2f);
                 Assert.That(queue.CurrentEvent, Is.SameAs(first));
                 queue.IsPaused = false;
+                queue.IsSuspended = true;
+                queue.Advance(5f);
+                Assert.That(queue.CurrentEvent, Is.SameAs(first), "Menu suspension freezes playback independently.");
+                queue.IsSuspended = false;
                 queue.Advance(0.1f);
                 Assert.That(queue.CurrentEvent, Is.SameAs(second));
                 queue.SkipAll();

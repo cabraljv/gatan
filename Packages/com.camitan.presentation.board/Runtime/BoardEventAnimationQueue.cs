@@ -24,6 +24,7 @@ namespace Camitan.Presentation.Board
         public GameEvent? CurrentEvent => currentEvent;
         public bool IsAnimating => currentEvent != null;
         public bool IsPaused { get; set; }
+        public bool IsSuspended { get; set; }
         public float PlaybackSpeed => playbackSpeed;
         public float EventDurationSeconds
         {
@@ -53,7 +54,7 @@ namespace Camitan.Presentation.Board
         public void Advance(float unscaledSeconds)
         {
             if (unscaledSeconds < 0f) throw new ArgumentOutOfRangeException(nameof(unscaledSeconds));
-            if (IsPaused) return;
+            if (IsPaused || IsSuspended) return;
             var scaledSeconds = unscaledSeconds * playbackSpeed;
             while (scaledSeconds > 0f)
             {
@@ -90,7 +91,7 @@ namespace Camitan.Presentation.Board
         {
             if (pendingEvents.Count == 0) return false;
             currentEvent = pendingEvents.Dequeue();
-            remainingSeconds = eventDurationSeconds;
+            remainingSeconds = currentEvent is DiceRolledEvent ? Mathf.Max(1.2f, eventDurationSeconds) : eventDurationSeconds;
             AnimationStarted?.Invoke(currentEvent);
             return true;
         }

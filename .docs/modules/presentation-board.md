@@ -22,3 +22,5 @@
 ## Testing
 
 EditMode tests in `Tests/Editor/`: `BoardViewTests` (graybox, camera, highlighter, queue) and `BoardViewThemeTests` (themed tiles, determinism, tokens, sea, harbors facing out to sea, player-tinted pieces, bandit height).
+
+`BoardView.PresentProduction(GameEvent)` consumes production source hexes to pulse rewarded tiles. App bridges queue start events; UI supplies localized per-player quantities above each source tile. Queue `IsSuspended` freezes menu playback independently from user animation pause.
