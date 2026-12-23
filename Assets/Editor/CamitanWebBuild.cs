@@ -18,13 +18,18 @@ namespace Camitan.App.Editor
     {
         private const string DefaultOutput = "Builds/Web";
 
-        /// <summary>Batchmode entry point. Options: <c>-webOutput &lt;path&gt;</c> and <c>-webFast</c> (quick compile, larger and slower player).</summary>
+        /// <summary>Batchmode entry point. Options: <c>-webOutput &lt;path&gt;</c>, <c>-webVersion &lt;x.y.z&gt;</c>, and <c>-webFast</c> (quick compile, larger and slower player).</summary>
         public static void BuildFromCommandLine()
         {
             var arguments = Environment.GetCommandLineArgs();
-            var outputIndex = Array.IndexOf(arguments, "-webOutput");
-            var output = outputIndex >= 0 && outputIndex + 1 < arguments.Length ? arguments[outputIndex + 1] : DefaultOutput;
-            Build(output, arguments.Contains("-webFast"));
+            if (ValueOf(arguments, "-webVersion") is { } version) PlayerSettings.bundleVersion = version;
+            Build(ValueOf(arguments, "-webOutput") ?? DefaultOutput, arguments.Contains("-webFast"));
+        }
+
+        private static string ValueOf(string[] arguments, string option)
+        {
+            var index = Array.IndexOf(arguments, option);
+            return index >= 0 && index + 1 < arguments.Length ? arguments[index + 1] : null;
         }
 
         private static void Build(string output, bool fast)

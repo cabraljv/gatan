@@ -1,12 +1,11 @@
-# Publishes the game at https://gatan.cabraljv.dev, web player and online matches (ADR 0022).
+# Publishes a release at https://gatan.cabraljv.dev, web player and online matches (ADR 0022, ADR 0023).
 #
-#   gh release create v0.1.0 --target main --generate-notes
-#   gh workflow run deploy.yml -f ref=v0.1.0      # publish another tag or branch, for example to roll back
+#   scripts/release.ps1 0.2.0                  # on the PC: builds the web player and publishes the release
+#   gh workflow run deploy.yml -f ref=v0.1.0   # publish an earlier release again, to roll back
 #
-# "build" makes the web player and the game server on a GitHub runner. "deploy" runs on the self-hosted runner "gatan" (home/runner in
-# cabraljv/homelab), which has root on the server: never use that label in a pull request workflow.
-#
-# Secrets: UNITY_LICENSE (contents of Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD.
+# The web player comes attached to the release, because Unity runs on the author's PC. "build" adds the game server on
+# a GitHub runner. "deploy" runs on the self-hosted runner "gatan" (home/runner in cabraljv/homelab), which has root on
+# the server: never use that label in a pull request workflow.
 name: deploy (homelab)
 
 on:
@@ -15,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Tag, branch, or commit to publish"
-        default: main
+        description: "Tag of the release to publish"
+        required: true
 
 concurrency:
   group: deploy-homelab
@@ -29,54 +28,30 @@ jobs:
   build:
     if: github.repository == 'cabraljv/gatan'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     steps:
-      - name: Check the Unity license secrets
-        env:
-          READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
-        run: |
-          if [[ $READY != true ]]; then
-            echo "::error::Set the secrets UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD (see .docs/guides/web-deploy.md)"
-            exit 1
-          fi
-
-      - name: Free disk space for the Unity image
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          df -h /
-
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.release.tag_name || inputs.ref }}
           persist-credentials: false
 
-      # Before Unity, whose container leaves build/ owned by root
+      - name: Get the web player of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.ref }}
+        run: |
+          mkdir -p build/WebGL/gatan
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern web-player.tar --dir build
+          tar -xf build/web-player.tar -C build/WebGL/gatan
+          rm build/web-player.tar
+          test -f build/WebGL/gatan/index.html
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
 
       - name: Build the game server
         run: dotnet publish server/Camitan.Server -c Release -o build/server -p:UseAppHost=false
-
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-WebGL-
-
-      # Pinned by commit because it receives the Unity password. v4.8.2
-      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: WebGL
-          buildName: gatan
-          versioning: None
-          # The entry point of scripts/build-web, so a release is built with the settings it was tested with
-          buildMethod: Camitan.App.Editor.WebBuild.BuildFromCommandLine
-          customParameters: -webOutput build/WebGL/gatan
 
       - uses: actions/upload-artifact@v4
         with:

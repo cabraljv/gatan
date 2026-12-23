@@ -7,7 +7,9 @@ Unity keeps one import cache per platform and locks an open project, so the buil
 #>
 [CmdletBinding()]
 param(
-    [switch] $Fast
+    [switch] $Fast,
+    # Version shown in the menu; the project setting when omitted
+    [string] $Version
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,6 +36,7 @@ foreach ($folder in "Assets", "Packages", "ProjectSettings") {
 $arguments = @("-batchmode", "-quit", "-nographics", "-projectPath", "`"$copy`"", "-buildTarget", "WebGL",
     "-executeMethod", "Camitan.App.Editor.WebBuild.BuildFromCommandLine", "-webOutput", "`"$output`"", "-logFile", "`"$log`"")
 if ($Fast) { $arguments += "-webFast" }
+if ($Version) { $arguments += @("-webVersion", $Version) }
 Write-Host "==> Building the web player (log: $log)"
 $process = Start-Process -FilePath $unity -ArgumentList $arguments -PassThru -Wait -NoNewWindow
 if ($process.ExitCode -ne 0) {

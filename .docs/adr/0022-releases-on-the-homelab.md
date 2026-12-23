@@ -1,6 +1,6 @@
 # ADR 0022: Releases published on the homelab
 
-- Status: Accepted
+- Status: Accepted; where the web player is built was superseded by [ADR 0023](0023-web-player-built-on-the-pc.md)
 - Date: 2026-12-23
 - Builds on: ADR 0020 (web player) and ADR 0021 (online play)
 

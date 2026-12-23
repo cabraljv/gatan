@@ -1,5 +1,5 @@
-# The game server and the web player in one image (ADR 0022). Both are built beforehand, because Unity needs a license
-# and more memory than the home server has: .github/workflows/deploy.yml does it, or see .docs/guides/web-deploy.md.
+# The game server and the web player in one image (ADR 0022). Both are built beforehand, because neither Unity nor the
+# .NET SDK fits on the home server: see .github/workflows/deploy.yml and .docs/guides/web-deploy.md.
 # Context: repository root.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
 ARG WEB_PLAYER=build/WebGL/gatan
