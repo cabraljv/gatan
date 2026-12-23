@@ -50,9 +50,7 @@ namespace Camitan.Game.Rules
             if (State.Phase == GamePhase.AwaitingBanditMove)
                 return player == State.ActivePlayerId ? GetLegalBanditMoves(player) : Array.Empty<GameCommand>();
             if (State.Phase == GamePhase.AwaitingTradeResponse)
-                return State.PendingDomesticTrade?.Target == player
-                    ? Array.AsReadOnly<GameCommand>(new GameCommand[] { new RespondDomesticTradeCommand(player, false), new RespondDomesticTradeCommand(player, true) })
-                    : Array.Empty<GameCommand>();
+                return GetLegalTradeResponses(player);
             if (State.Phase == GamePhase.PlayingRoadBuilding)
                 return player == State.ActivePlayerId ? GetLegalFreeRoadCommands(player) : Array.Empty<GameCommand>();
 
@@ -137,18 +135,32 @@ namespace Camitan.Game.Rules
             return Array.AsReadOnly(commands.ToArray());
         }
 
+        private IReadOnlyList<GameCommand> GetLegalTradeResponses(PlayerId player)
+        {
+            var offer = State.PendingDomesticTrade;
+            if (offer == null || offer.Target != player) return Array.Empty<GameCommand>();
+            var commands = new List<GameCommand> { new RespondDomesticTradeCommand(player, false) };
+            if (State.GetPlayer(player).GetResourceCount(offer.RequestedResource) >= offer.RequestedAmount)
+                commands.Add(new RespondDomesticTradeCommand(player, true));
+            return Array.AsReadOnly(commands.ToArray());
+        }
+
+        /// <summary>Offers are bounded by the target's public hand size only, so the list never reveals which cards it holds.</summary>
         private void AddDomesticTradeCommands(PlayerId player, List<GameCommand> commands)
         {
             var proposer = State.GetPlayer(player);
             foreach (var target in State.Players.Where(candidate => candidate.Id != player))
+            {
+                var targetHandSize = target.Resources.Values.Sum();
                 foreach (var offered in GameResources.All)
                     for (var offeredAmount = 1; offeredAmount <= proposer.GetResourceCount(offered); offeredAmount++)
                         foreach (var requested in GameResources.All)
                         {
                             if (requested == offered) continue;
-                            for (var requestedAmount = 1; requestedAmount <= target.GetResourceCount(requested); requestedAmount++)
+                            for (var requestedAmount = 1; requestedAmount <= targetHandSize; requestedAmount++)
                                 commands.Add(new ProposeDomesticTradeCommand(player, target.Id, offered, offeredAmount, requested, requestedAmount));
                         }
+            }
         }
 
         private void AddPlayableDevelopmentCommands(PlayerId player, List<GameCommand> commands)
@@ -348,8 +360,7 @@ namespace Camitan.Game.Rules
             {
                 var required = State.SeatOrder.Where(player => State.GetPlayer(player).Resources.Values.Sum() > State.RulesConfig.DiscardThreshold).ToArray();
                 State.BeginSevenResolution(required);
-                if (required.Length == 0) State.BeginBanditMove(GamePhase.Main);
-                else SetCurrentDiscardAmount();
+                if (required.Length > 0) SetCurrentDiscardAmount();
             }
             else
             {

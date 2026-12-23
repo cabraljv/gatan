@@ -75,7 +75,7 @@ This enables variants such as "quick match to 8 VP" and makes tests explicit abo
 | R-ROB-02 | Every player holding more than the discard threshold discards. |
 | R-ROB-03 | The discard amount is half their cards, rounded down, and each player chooses which cards. |
 | R-ROB-04 | The active player must move the bandit to a different hex. |
-| R-ROB-05 | The active player steals one random resource from one player with a settlement or city adjacent to the new hex (if any). |
+| R-ROB-05 | The active player steals one random resource from one player with a settlement or city adjacent to the new hex (if any). After a 7 the turn then continues without another roll, even when a knight was played before the roll. |
 | R-ROB-06 | Playing a knight triggers R-ROB-04 and R-ROB-05, without discards. |
 
 ## Building
@@ -97,6 +97,7 @@ This enables variants such as "quick match to 8 VP" and makes tests explicit abo
 | R-TRD-02 | Trades must exchange at least one card on each side. Giving cards away is not allowed. |
 | R-TRD-03 | Maritime trade: 4:1 with the bank, 3:1 with a generic harbor, 2:1 of the specific resource with a specific harbor, if the player has a settlement or city on that harbor. |
 | R-TRD-04 | Trading is allowed only after rolling. |
+| R-TRD-05 | Hands are secret: an offer may ask for any resource, up to the target's public hand size. Only a target holding the requested cards can accept. |
 
 ## Development cards
 
@@ -108,7 +109,7 @@ This enables variants such as "quick match to 8 VP" and makes tests explicit abo
 | R-DEV-04 | Road building: place 2 free roads following normal placement rules. |
 | R-DEV-05 | Year of plenty: take any 2 resources from the bank. |
 | R-DEV-06 | Monopoly: name a resource, and every other player gives you all of their cards of that type. |
-| R-DEV-07 | Victory point cards stay hidden until the game is won. |
+| R-DEV-07 | Victory point cards are worth 1 VP each and stay hidden until the game is won. |
 
 ## Special cards and victory
 

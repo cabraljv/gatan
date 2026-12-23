@@ -193,7 +193,7 @@ namespace Camitan.Game.Rules
         public int GetVictoryPoints(PlayerId player)
         {
             var state = _playersById[player];
-            return state.Settlements.Count + 2 * state.Cities.Count + state.HiddenVictoryPointCards * RulesConfig.SpecialCardVictoryPoints +
+            return state.Settlements.Count + 2 * state.Cities.Count + state.HiddenVictoryPointCards +
                 (LongestRoadHolder == player ? RulesConfig.SpecialCardVictoryPoints : 0) +
                 (LargestArmyHolder == player ? RulesConfig.SpecialCardVictoryPoints : 0);
         }
@@ -213,6 +213,8 @@ namespace Camitan.Game.Rules
             _pendingDiscards.Clear();
             foreach (var player in players) _pendingDiscards.Enqueue(player);
             Phase = _pendingDiscards.Count > 0 ? GamePhase.Discarding : GamePhase.AwaitingBanditMove;
+            // A knight played before rolling leaves AwaitingRoll here; after a seven the turn always continues.
+            BanditReturnPhase = GamePhase.Main;
         }
         internal void SetRequiredDiscardAmount(int amount) => RequiredDiscardAmount = amount;
         internal void CompleteDiscard()

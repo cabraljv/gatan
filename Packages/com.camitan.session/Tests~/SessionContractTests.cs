@@ -163,7 +163,9 @@ namespace Camitan.Session.Tests
 
             Assert.That(save.IsSuccess, Is.True, save.Error);
             Assert.That((string?)JObject.Parse(save.Value)["setup"]?["boardGenerator"], Is.EqualTo("balanced-random"));
-            Assert.That(LocalGameSession.LoadFromJson(save.Value).IsSuccess, Is.True);
+            var loaded = LocalGameSession.LoadFromJson(save.Value);
+            Assert.That(loaded.IsSuccess, Is.True);
+            Assert.That(loaded.Value.BoardGenerator, Is.TypeOf<BalancedRandomBoardGenerator>());
         }
 
         [Test]

@@ -543,6 +543,30 @@ namespace Camitan.Game.Tests
         }
 
         [Test]
+        public void R_ROB_04_SevenWithDiscardsContinuesTheTurnEvenAfterAKnightPlayedBeforeRolling()
+        {
+            var engine = CreateEngine(5UL, new RulesConfig(99),
+                new StarterBoardGenerator().Generate(BoardLayout.CreateStandard(), 5UL));
+            CompleteSetup(engine);
+            var active = engine.State.ActivePlayerId;
+            engine.State.AddDevelopmentCard(active, DevelopmentCardType.Knight, -1);
+            Assert.That(engine.Apply(new PlayKnightCommand(active)).IsSuccess, Is.True);
+            // Stealing would consume the random stream and change the fixture's seven.
+            Assert.That(engine.Apply(engine.GetLegalCommands(active).OfType<MoveBanditCommand>().First(move => !move.Victim.HasValue)).IsSuccess, Is.True);
+            GrantResources(engine, active, (ResourceType.Wood, 8));
+
+            var roll = engine.Apply(new RollDiceCommand(active));
+            Assert.That(((DiceRolledEvent)roll.Value.First()).Total, Is.EqualTo(7));
+            Assert.That(engine.State.Phase, Is.EqualTo(GamePhase.Discarding));
+            while (engine.State.Phase == GamePhase.Discarding)
+                Assert.That(engine.Apply(engine.GetLegalCommands(engine.State.CurrentDiscardPlayer).First()).IsSuccess, Is.True);
+            Assert.That(engine.Apply(engine.GetLegalCommands(active).OfType<MoveBanditCommand>().First()).IsSuccess, Is.True);
+
+            Assert.That(engine.State.Phase, Is.EqualTo(GamePhase.Main), "The dice are rolled once per turn.");
+            Assert.That(engine.GetLegalCommands(active).OfType<RollDiceCommand>(), Is.Empty);
+        }
+
+        [Test]
         public void R_DEV_01_OnlyOneDevelopmentCardCanBePlayedPerTurn()
         {
             var engine = CreateEngineWithPlayableCard(DevelopmentCardType.Monopoly, out var player);
@@ -670,6 +694,8 @@ namespace Camitan.Game.Tests
             engine.State.AddDevelopmentCard(player, DevelopmentCardType.VictoryPoint, -1);
 
             Assert.That(engine.State.GetPlayer(player).HiddenVictoryPointCards, Is.EqualTo(2));
+            Assert.That(engine.State.GetVictoryPoints(player), Is.EqualTo(2 + 2),
+                "Two villages plus two cards: each card is worth 1 VP, whatever longest road and largest army are worth.");
             Assert.That(engine.GetLegalCommands(player).OfType<PlayKnightCommand>(), Is.Empty);
             Assert.That(engine.State.Players.Where(other => other.Id != player).All(other => other.DevelopmentCards.Count == 0), Is.True);
         }
@@ -836,6 +862,46 @@ namespace Camitan.Game.Tests
             Assert.That(engine.State.Phase, Is.EqualTo(GamePhase.Main));
             Assert.That(engine.State.GetPlayer(active).GetResourceCount(ResourceType.Brick), Is.GreaterThanOrEqualTo(1));
             Assert.That(engine.State.GetPlayer(target).GetResourceCount(ResourceType.Wood), Is.GreaterThanOrEqualTo(1));
+        }
+
+        [Test]
+        public void R_TRD_05_ProposalsDependOnlyOnTheTargetsPublicHandSize()
+        {
+            var engine = CreateEngine(20UL);
+            CompleteSetup(engine);
+            var active = engine.State.ActivePlayerId;
+            Assert.That(engine.Apply(new RollDiceCommand(active)).IsSuccess, Is.True);
+            var target = engine.State.SeatOrder.First(player => player != active);
+            GrantResources(engine, active, (ResourceType.Wood, 1));
+            var other = engine.Clone();
+            GrantResources(engine, target, (ResourceType.Brick, 3));
+            GrantResources(other, target, (ResourceType.Ore, 3));
+
+            Assert.That(engine.GetLegalCommands(active).OfType<ProposeDomesticTradeCommand>(),
+                Is.EquivalentTo(other.GetLegalCommands(active).OfType<ProposeDomesticTradeCommand>()),
+                "Legal offers must not reveal which cards a rival holds.");
+            var held = engine.State.GetPlayer(target).Resources.Values.Sum();
+            Assert.That(engine.GetLegalCommands(active).OfType<ProposeDomesticTradeCommand>()
+                .Where(command => command.Target == target).Max(command => command.RequestedAmount), Is.EqualTo(held));
+        }
+
+        [Test]
+        public void R_TRD_05_OnlyATargetHoldingTheRequestedCardsCanAccept()
+        {
+            var engine = CreateEngine(20UL);
+            CompleteSetup(engine);
+            var active = engine.State.ActivePlayerId;
+            Assert.That(engine.Apply(new RollDiceCommand(active)).IsSuccess, Is.True);
+            var target = engine.State.SeatOrder.First(player => player != active);
+            GrantResources(engine, active, (ResourceType.Wood, 1));
+            GrantResources(engine, target, (ResourceType.Brick, 2));
+            var held = engine.State.GetPlayer(target).GetResourceCount(ResourceType.Ore);
+            Assert.That(engine.Apply(new ProposeDomesticTradeCommand(active, target, ResourceType.Wood, 1, ResourceType.Ore, held + 1)).IsSuccess, Is.True);
+
+            Assert.That(engine.GetLegalCommands(target), Is.EqualTo(new GameCommand[] { new RespondDomesticTradeCommand(target, false) }));
+            Assert.That(engine.Apply(new RespondDomesticTradeCommand(target, true)).IsFailure, Is.True);
+            Assert.That(engine.Apply(new RespondDomesticTradeCommand(target, false)).IsSuccess, Is.True);
+            Assert.That(engine.State.Phase, Is.EqualTo(GamePhase.Main));
         }
 
         [Test]

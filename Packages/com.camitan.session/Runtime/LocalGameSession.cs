@@ -28,6 +28,9 @@ namespace Camitan.Session
             _engine = GameEngine.Create(setup);
         }
 
+        /// <summary>The generator that built this match's board, so a loaded match can be replayed with the same options.</summary>
+        public IBoardGenerator BoardGenerator => _setup.BoardGenerator;
+
         public IReadOnlyList<GameCommand> GetLegalCommands(PlayerId player) => _engine.GetLegalCommands(player);
 
         public Result<IReadOnlyList<GameEvent>> SubmitCommand(GameCommand command)
@@ -49,7 +52,7 @@ namespace Camitan.Session
                 entry.Roads,
                 entry.Resources.Values.Sum(),
                 entry.Cities,
-                _engine.State.GetVictoryPoints(entry.Id) - entry.HiddenVictoryPointCards * _engine.State.RulesConfig.SpecialCardVictoryPoints,
+                _engine.State.GetVictoryPoints(entry.Id) - entry.HiddenVictoryPointCards,
                 _engine.State.GetLongestRoadLength(entry.Id),
                 _engine.State.GetPlayedKnightCount(entry.Id),
                 entry.DevelopmentCards.Count)).ToArray();
