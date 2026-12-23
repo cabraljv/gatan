@@ -41,6 +41,36 @@ namespace Camitan.Presentation.Board
             new Color(0.91f, 0.72f, 0.17f), new Color(0.26f, 0.62f, 0.38f)
         };
 
+        private readonly System.Collections.Generic.Dictionary<BoardVertexId, GameObject> buildings =
+            new System.Collections.Generic.Dictionary<BoardVertexId, GameObject>();
+        private readonly System.Collections.Generic.Dictionary<BoardEdgeId, GameObject> roads =
+            new System.Collections.Generic.Dictionary<BoardEdgeId, GameObject>();
+
+        /// <summary>Raised after every player-view render, when all piece instances have been replaced.</summary>
+        public event Action? PiecesRendered;
+
+        /// <summary>The bandit instance of the latest render.</summary>
+        public GameObject? BanditPiece { get; private set; }
+
+        /// <summary>The village or town standing on <paramref name="vertex"/> in the latest render.</summary>
+        public GameObject? BuildingAt(BoardVertexId vertex) => buildings.TryGetValue(vertex, out var piece) ? piece : null;
+
+        public GameObject? RoadAt(BoardEdgeId edge) => roads.TryGetValue(edge, out var piece) ? piece : null;
+
+        /// <summary>World position of a bandit standing on <paramref name="hex"/>.</summary>
+        public Vector3 BanditSpot(Camitan.Foundation.Geometry.AxialCoord hex) => transform.TransformPoint(themed != null
+            ? themed.BanditSpot(hex)
+            : HexCenter(hex) + Vector3.up * (tileThickness + 0.38f));
+
+        public Color PlayerColor(PlayerId player) => theme != null
+            ? theme.GetPlayerColor(player.Value)
+            : PlayerColors[Mathf.Abs(player.Value) % PlayerColors.Length];
+
+        /// <summary>Extra village shown until its upgrade is presented; the next render removes it.</summary>
+        public GameObject? CreateVillageStandIn(BoardVertexId vertex, PlayerId player) => themed != null
+            ? themed.CreateSettlement(vertex, PlayerColor(player), false)
+            : CreateSettlement(vertex, PlayerColor(player), false);
+
         public float HexRadius
         {
             get => hexRadius;
@@ -94,21 +124,23 @@ namespace Camitan.Presentation.Board
             Render(view.Board);
             foreach (var player in view.Players)
             {
-                if (themed != null)
-                {
-                    var accent = theme!.GetPlayerColor(player.Id.Value);
-                    foreach (var vertex in player.Settlements) themed.CreateSettlement(vertex, accent, false);
-                    foreach (var vertex in player.Cities) themed.CreateSettlement(vertex, accent, true);
-                    foreach (var road in player.Roads) themed.CreateRoad(road, accent);
-                    continue;
-                }
-                var color = PlayerColors[Mathf.Abs(player.Id.Value) % PlayerColors.Length];
-                foreach (var vertex in player.Settlements) CreateSettlement(vertex, color, false);
-                foreach (var vertex in player.Cities) CreateSettlement(vertex, color, true);
-                foreach (var road in player.Roads) CreateRoad(road, color);
+                var color = PlayerColor(player.Id);
+                foreach (var vertex in player.Settlements) Track(buildings, vertex, BuildPiece(vertex, color, false));
+                foreach (var vertex in player.Cities) Track(buildings, vertex, BuildPiece(vertex, color, true));
+                foreach (var road in player.Roads)
+                    Track(roads, road, themed != null ? themed.CreateRoad(road, color) : CreateRoad(road, color));
             }
-            if (themed != null) themed.CreateBandit(view.BanditPosition);
-            else CreateBandit(view.BanditPosition);
+            BanditPiece = themed != null ? themed.CreateBandit(view.BanditPosition) : CreateBandit(view.BanditPosition);
+            PiecesRendered?.Invoke();
+        }
+
+        private GameObject? BuildPiece(BoardVertexId vertex, Color color, bool city) =>
+            themed != null ? themed.CreateSettlement(vertex, color, city) : CreateSettlement(vertex, color, city);
+
+        private static void Track<TKey>(System.Collections.Generic.Dictionary<TKey, GameObject> pieces, TKey key, GameObject? piece)
+            where TKey : notnull
+        {
+            if (piece != null) pieces[key] = piece;
         }
 
         private void EnsureComponents()
@@ -123,7 +155,7 @@ namespace Camitan.Presentation.Board
             ReleaseGeneratedAssets();
         }
 
-        private void CreateSettlement(BoardVertexId vertex, Color color, bool city)
+        private GameObject CreateSettlement(BoardVertexId vertex, Color color, bool city)
         {
             var piece = GameObject.CreatePrimitive(city ? PrimitiveType.Cube : PrimitiveType.Cylinder);
             piece.name = city ? "Graybox City" : "Graybox Settlement";
@@ -132,9 +164,10 @@ namespace Camitan.Presentation.Board
                 + Vector3.up * (tileThickness + (city ? 0.42f : 0.27f));
             piece.transform.localScale = city ? new Vector3(0.42f, 0.55f, 0.42f) : new Vector3(0.42f, 0.28f, 0.42f);
             SetPieceMaterial(piece, color);
+            return piece;
         }
 
-        private void CreateRoad(BoardEdgeId edge, Color color)
+        private GameObject CreateRoad(BoardEdgeId edge, Color color)
         {
             var centerA = HexCenter(edge.A);
             var centerB = HexCenter(edge.B);
@@ -147,16 +180,18 @@ namespace Camitan.Presentation.Board
             piece.transform.rotation = Quaternion.LookRotation(along, Vector3.up);
             piece.transform.localScale = new Vector3(0.18f, 0.15f, hexRadius * 0.92f);
             SetPieceMaterial(piece, color);
+            return piece;
         }
 
-        private void CreateBandit(Camitan.Foundation.Geometry.AxialCoord position)
+        private GameObject CreateBandit(Camitan.Foundation.Geometry.AxialCoord position)
         {
             var bandit = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             bandit.name = "Graybox Bandit";
             bandit.transform.SetParent(transform, false);
-            bandit.transform.position = HexCenter(position) + Vector3.up * (tileThickness + 0.38f);
+            bandit.transform.position = BanditSpot(position);
             bandit.transform.localScale = new Vector3(0.38f, 0.55f, 0.38f);
             SetPieceMaterial(bandit, new Color(0.15f, 0.16f, 0.18f));
+            return bandit;
         }
 
         /// <summary>Visual feedback uses source hexes supplied by the engine; no production rules are evaluated here.</summary>
@@ -303,6 +338,9 @@ namespace Camitan.Presentation.Board
             foreach (var mesh in infrastructureMeshes) DestroyAsset(mesh);
             foreach (var material in infrastructureMaterials) DestroyAsset(material);
             generatedInfrastructure.Clear();
+            buildings.Clear();
+            roads.Clear();
+            BanditPiece = null;
             infrastructureMeshes.Clear();
             infrastructureMaterials.Clear();
         }

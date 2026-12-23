@@ -2,6 +2,7 @@
 using System.Linq;
 using Camitan.Content;
 using Camitan.Content.Editor;
+using Camitan.Presentation.Audio;
 using Camitan.Presentation.Board;
 using Camitan.Presentation.UI;
 using Camitan.Presentation.UI.Editor;
@@ -38,6 +39,8 @@ namespace Camitan.App.Editor
                 panelSettings.name = "Camitan Match HUD Panel";
                 panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
                 panelSettings.referenceResolution = new Vector2Int(1920, 1080);
+                // The panel never gets smaller than the reference, so edge-anchored HUD regions cannot collide.
+                panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
                 AssetDatabase.CreateAsset(panelSettings, PanelSettingsPath);
             }
             AssetDatabase.SaveAssets();
@@ -73,6 +76,19 @@ namespace Camitan.App.Editor
             boardSerialized.ApplyModifiedPropertiesWithoutUndo();
             var highlighter = board.AddComponent<BoardLegalTargetHighlighter>();
             var animationQueue = board.AddComponent<BoardEventAnimationQueue>();
+            var dice = board.AddComponent<DiceThrowView>();
+            var diceSerialized = new SerializedObject(dice);
+            diceSerialized.FindProperty("theme").objectReferenceValue = theme;
+            diceSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var sequences = board.AddComponent<ActionSequenceView>();
+            var soundObject = new GameObject("Game Audio");
+            var sounds = soundObject.AddComponent<GameAudioPlayer>();
+            var soundTheme = AssetDatabase.LoadAssetAtPath<SoundTheme>(SoundThemeBuilder.ThemePath);
+            if (soundTheme == null) soundTheme = SoundThemeBuilder.Rebuild();
+            var soundSerialized = new SerializedObject(sounds);
+            soundSerialized.FindProperty("theme").objectReferenceValue = soundTheme;
+            soundSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var cameraRig = new GameObject("Board Camera Rig");
             cameraRig.transform.position = Vector3.zero;
@@ -87,7 +103,13 @@ namespace Camitan.App.Editor
             camera.fieldOfView = 42f;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 200f;
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            camera.allowMSAA = true;
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cameraData.antialiasingQuality = AntialiasingQuality.High;
+            cameraData.dithering = true;
+            cameraData.stopNaN = true;
             cameraObject.AddComponent<AudioListener>();
 
             var lightObject = new GameObject("Diorama Key Light");
@@ -135,6 +157,8 @@ namespace Camitan.App.Editor
             appSerialized.FindProperty("boardView").objectReferenceValue = boardView;
             appSerialized.FindProperty("highlighter").objectReferenceValue = highlighter;
             appSerialized.FindProperty("animationQueue").objectReferenceValue = animationQueue;
+            appSerialized.FindProperty("actionSequences").objectReferenceValue = sequences;
+            appSerialized.FindProperty("sounds").objectReferenceValue = sounds;
             appSerialized.FindProperty("hud").objectReferenceValue = hud;
             appSerialized.FindProperty("uiDocument").objectReferenceValue = document;
             appSerialized.FindProperty("boardCamera").objectReferenceValue = camera;
@@ -174,17 +198,18 @@ namespace Camitan.App.Editor
             AssetDatabase.CreateAsset(profile, VolumeProfilePath);
 
             var tonemapping = profile.Add<Tonemapping>(true);
-            tonemapping.mode.Override(TonemappingMode.Neutral);
+            tonemapping.mode.Override(TonemappingMode.ACES);
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.15f);
-            color.contrast.Override(12f);
-            color.saturation.Override(14f);
+            color.postExposure.Override(0.1f);
+            color.contrast.Override(10f);
+            color.saturation.Override(8f);
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(0.35f);
-            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.22f);
+            bloom.threshold.Override(1.1f);
             bloom.scatter.Override(0.6f);
+            bloom.highQualityFiltering.Override(true);
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.22f);
+            vignette.intensity.Override(0.16f);
             vignette.smoothness.Override(0.45f);
             foreach (var component in profile.components) AssetDatabase.AddObjectToAsset(component, profile);
             EditorUtility.SetDirty(profile);

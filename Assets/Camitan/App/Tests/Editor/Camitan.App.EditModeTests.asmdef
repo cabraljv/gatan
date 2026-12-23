@@ -9,6 +9,7 @@
     "Camitan.Presentation.Board",
     "Camitan.Content",
     "Camitan.Presentation.UI",
+    "Unity.Localization",
     "Camitan.App"
   ],
   "includePlatforms": [ "Editor" ],

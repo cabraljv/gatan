@@ -19,6 +19,7 @@ One file per module: `<module>.md` (e.g. `game.md` for `com.camitan.game`). Each
 | `com.camitan.bots` | [bots.md](bots.md) | Heuristic done (M6); ISMCTS planned (M9) |
 | `com.camitan.content` | [content.md](content.md) | Diorama models, theme, and HUD image assets (M8, in progress) |
 | `com.camitan.presentation.board` | [presentation-board.md](presentation-board.md) | Themed rendering (M8, in progress) |
-| `com.camitan.presentation.ui` | [presentation.ui.md](presentation.ui.md) | Graybox HUD (M7) |
+| `com.camitan.presentation.ui` | [presentation.ui.md](presentation.ui.md) | "Patada" HUD and menus |
+| `com.camitan.presentation.audio` | [presentation-audio.md](presentation-audio.md) | Effects and sea ambience |
 
 See [../architecture/layers-and-modules.md](../architecture/layers-and-modules.md) for the catalog and dependency rules.

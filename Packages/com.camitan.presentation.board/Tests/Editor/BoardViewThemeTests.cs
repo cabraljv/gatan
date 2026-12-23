@@ -72,6 +72,8 @@ namespace Camitan.Presentation.Board.Tests
                 var outward = harbor.transform.right;
                 Assert.That(Vector3.Dot(outward, new Vector3(harbor.transform.localPosition.x, 0f, harbor.transform.localPosition.z)),
                     Is.GreaterThan(0f), "Harbor piers must point from the coast out to sea.");
+                Assert.That(Vector3.Dot(harbor.transform.up, Vector3.up), Is.EqualTo(1f).Within(0.001f),
+                    "Piers facing local -X must turn around, not flip upside down.");
             }
         }
 

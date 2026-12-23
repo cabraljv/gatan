@@ -59,6 +59,6 @@ Game mechanics are referenced, but the brand, art, text, and specific naming of 
 |---|---|
 | Publishing and monetization model | Undecided. `com.unity.purchasing` came with the template; remove it until needed. |
 | 3D AI provider for characters (Meshy vs Tripo) | Decide during the art-pipeline milestone by comparing rig quality and pricing; record as an ADR. |
-| Audio direction | Not yet discussed: music, SFX, and ambient for the diorama. |
+| Audio direction | Effects and sea ambience are synthesized (ADR 0019). Music is not discussed yet. |
 | Minimum mobile hardware target | Needed before the first Android quality pass. |
 | Renaming the repository folder `camiatan` → `camitan` | Cosmetic; can be done any time. |

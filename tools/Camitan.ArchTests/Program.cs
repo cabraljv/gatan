@@ -101,10 +101,11 @@ static bool IsForbidden(string from, string to)
 {
     if (to == "App" && from != "App.Tests") return true;
     if (from == "game" && to is "bots" or "session") return true;
-    if (from == "bots" && to is "session" or "presentation.board" or "presentation.ui") return true;
-    if (from == "session" && to is "presentation.board" or "presentation.ui" or "content" or "App") return true;
-    if (from == "presentation.board" && to is "bots" or "presentation.ui") return true;
-    if (from == "presentation.ui" && to is "bots" or "presentation.board") return true;
+    if (from == "bots" && to is "session" or "presentation.board" or "presentation.ui" or "presentation.audio") return true;
+    if (from == "session" && to is "presentation.board" or "presentation.ui" or "presentation.audio" or "content" or "App") return true;
+    if (from == "presentation.board" && to is "bots" or "presentation.ui" or "presentation.audio") return true;
+    if (from == "presentation.ui" && to is "bots" or "presentation.board" or "presentation.audio") return true;
+    if (from == "presentation.audio" && to is "bots" or "presentation.board" or "presentation.ui") return true;
     return false;
 }
 

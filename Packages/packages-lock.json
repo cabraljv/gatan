@@ -29,6 +29,15 @@
         "com.camitan.foundation": "0.1.0"
       }
     },
+    "com.camitan.presentation.audio": {
+      "version": "file:com.camitan.presentation.audio",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.camitan.game": "0.1.0",
+        "com.camitan.content": "0.1.0"
+      }
+    },
     "com.camitan.presentation.board": {
       "version": "file:com.camitan.presentation.board",
       "depth": 0,

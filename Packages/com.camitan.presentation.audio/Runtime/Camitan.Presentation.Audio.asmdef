@@ -1,0 +1,14 @@
+{
+  "name": "Camitan.Presentation.Audio",
+  "rootNamespace": "Camitan.Presentation.Audio",
+  "references": [ "Camitan.Foundation", "Camitan.Game", "Camitan.Content" ],
+  "includePlatforms": [  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [  ],
+  "autoReferenced": true,
+  "defineConstraints": [  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

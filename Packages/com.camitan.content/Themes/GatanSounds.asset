@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5185892c0ba4cee4c81ebbd4badeb1a4, type: 3}
+  m_Name: GatanSounds
+  m_EditorClassIdentifier: Camitan.Content::Camitan.Content.SoundTheme
+  entries:
+  - name: bandit
+    clips:
+    - {fileID: 8300000, guid: fd711bd5db8646543af057fe43f2182c, type: 3}
+  - name: card
+    clips:
+    - {fileID: 8300000, guid: d0ea4df7544b6ef46b6c924e33af93ca, type: 3}
+  - name: click
+    clips:
+    - {fileID: 8300000, guid: 51f441c288e2fb74a86307a1da2c960f, type: 3}
+  - name: dice
+    clips:
+    - {fileID: 8300000, guid: ae3f6399ebfa0f44c83686d38b7c3b8b, type: 3}
+  - name: gain
+    clips:
+    - {fileID: 8300000, guid: 48af2a0be4a28884d8c26d5a615ff050, type: 3}
+  - name: lose
+    clips:
+    - {fileID: 8300000, guid: 1743a1addb96d1342beb492316b1deea, type: 3}
+  - name: open
+    clips:
+    - {fileID: 8300000, guid: 98901d7e95d4c7a4cbbacd576a005772, type: 3}
+  - name: plank
+    clips:
+    - {fileID: 8300000, guid: 6cfc57b47f079d945adab9bcdacace31, type: 3}
+    - {fileID: 8300000, guid: 88b8167bdea0da94b96ec1d12d816dcb, type: 3}
+    - {fileID: 8300000, guid: b5ae8da376f9324439fac31f7b87e2ef, type: 3}
+  - name: road_done
+    clips:
+    - {fileID: 8300000, guid: 6ce6b4106da8143488db4cf7a15645cf, type: 3}
+  - name: steal
+    clips:
+    - {fileID: 8300000, guid: a51b5d8232668cc46a267d2adb12fea5, type: 3}
+  - name: strike
+    clips:
+    - {fileID: 8300000, guid: 5c8dcfb01fe53cf43b62411dc4268489, type: 3}
+    - {fileID: 8300000, guid: eddbb18d69d442e4c852deef77a406a4, type: 3}
+    - {fileID: 8300000, guid: 72f8ed502bce3dc4b9e3a92bb4510bd5, type: 3}
+  - name: town_done
+    clips:
+    - {fileID: 8300000, guid: 1fb6d0bb4063b4f46bc0b9ea1aac946b, type: 3}
+  - name: trade
+    clips:
+    - {fileID: 8300000, guid: aca925f7ef714ec409ea3db830446263, type: 3}
+  - name: turn
+    clips:
+    - {fileID: 8300000, guid: 1fcd2cc2638141c498464af98190c9de, type: 3}
+  - name: village_done
+    clips:
+    - {fileID: 8300000, guid: 15ad71bb17fd677488b8c4a3eb0a8b5b, type: 3}
+  - name: waves
+    clips:
+    - {fileID: 8300000, guid: 7883b490ba413d345bab44d0d51ca999, type: 3}
+  - name: whoosh
+    clips:
+    - {fileID: 8300000, guid: df4dda5fe84ccb348a691eb771557387, type: 3}
+  - name: win
+    clips:
+    - {fileID: 8300000, guid: 084adbcf6e6c7f244b70d2c0c4a6a147, type: 3}

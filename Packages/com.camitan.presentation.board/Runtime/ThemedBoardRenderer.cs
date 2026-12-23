@@ -56,35 +56,37 @@ namespace Camitan.Presentation.Board
             CreateSea();
         }
 
-        internal void CreateSettlement(BoardVertexId vertex, Color color, bool city)
+        internal GameObject? CreateSettlement(BoardVertexId vertex, Color color, bool city)
         {
             var model = city ? theme.City : theme.Settlement;
-            if (model == null) return;
+            if (model == null) return null;
             var position = (HexCenter(vertex.A) + HexCenter(vertex.B) + HexCenter(vertex.C)) / 3f + Vector3.up * SurfaceHeight;
             // Doors face -Z, toward the default camera; a small per-vertex twist keeps rows from looking stamped.
             var twist = (Hash(vertex.A) + Hash(vertex.B) + Hash(vertex.C)) % 3 * 12f - 12f;
-            Spawn(model, city ? "City" : "Settlement", position, Quaternion.Euler(0f, 180f + twist, 0f), color);
+            return Spawn(model, city ? "City" : "Settlement", position, Quaternion.Euler(0f, 180f + twist, 0f), color);
         }
 
-        internal void CreateRoad(BoardEdgeId edge, Color color)
+        internal GameObject? CreateRoad(BoardEdgeId edge, Color color)
         {
-            if (theme.Road == null) return;
+            if (theme.Road == null) return null;
             var centerA = HexCenter(edge.A);
             var centerB = HexCenter(edge.B);
             var normal = centerB - centerA;
             var along = new Vector3(-normal.z, 0f, normal.x).normalized;
-            Spawn(theme.Road, "Road", (centerA + centerB) * 0.5f + Vector3.up * SurfaceHeight,
-                Quaternion.FromToRotation(Vector3.right, along), color);
+            return Spawn(theme.Road, "Road", (centerA + centerB) * 0.5f + Vector3.up * SurfaceHeight,
+                YawFromRight(along), color);
         }
 
-        internal void CreateBandit(AxialCoord position)
+        internal GameObject? CreateBandit(AxialCoord position)
         {
-            if (theme.Bandit == null) return;
-            // The bandit stands on the number token when the hex has one, covering it like the physical piece.
-            var lift = tokenHexes.Contains(position) ? TokenHeight : 0f;
-            Spawn(theme.Bandit, "Bandit", HexCenter(position) + Vector3.up * (SurfaceHeight + lift),
+            if (theme.Bandit == null) return null;
+            return Spawn(theme.Bandit, "Bandit", BanditSpot(position),
                 Quaternion.Euler(0f, 180f, 0f), null);
         }
+
+        /// <summary>The bandit stands on the number token when the hex has one, covering it like the physical piece.</summary>
+        internal Vector3 BanditSpot(AxialCoord position) =>
+            HexCenter(position) + Vector3.up * (SurfaceHeight + (tokenHexes.Contains(position) ? TokenHeight : 0f));
 
         internal void Clear()
         {
@@ -105,7 +107,7 @@ namespace Camitan.Presentation.Board
             var outward = (sea - land).normalized;
             var coast = (land + sea) * 0.5f;
             var color = harbor.Resource.HasValue ? theme.GetResourceColor(harbor.Resource.Value.ToString()) : theme.GenericHarborColor;
-            Spawn(theme.Harbor, "Harbor", coast, Quaternion.FromToRotation(Vector3.right, outward), color);
+            Spawn(theme.Harbor, "Harbor", coast, YawFromRight(outward), color);
         }
 
         private void CreateSea()
@@ -159,6 +161,10 @@ namespace Camitan.Presentation.Board
 
         private Vector3 HexCenter(AxialCoord position) =>
             new Vector3(Mathf.Sqrt(3f) * hexRadius * (position.Q + position.R * 0.5f), 0f, 1.5f * hexRadius * position.R);
+
+        /// <summary>Turns local +X toward a horizontal direction around the vertical axis only, so opposite directions never flip a model.</summary>
+        private static Quaternion YawFromRight(Vector3 direction) =>
+            Quaternion.Euler(0f, -Mathf.Atan2(direction.z, direction.x) * Mathf.Rad2Deg, 0f);
 
         /// <summary>Stable, platform-independent hash used to pick tile variants and rotations.</summary>
         private static int Hash(AxialCoord position)

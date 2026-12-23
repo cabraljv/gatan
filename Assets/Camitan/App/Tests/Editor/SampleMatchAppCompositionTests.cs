@@ -18,8 +18,31 @@ namespace Camitan.App.Tests
 {
     public sealed class SampleMatchAppCompositionTests
     {
+        // SessionState outlives a domain reload when entering Play Mode; test fields may not.
+        private const string BackupPrefix = "Camitan.App.Tests.Backup.";
+        private const string RunInBackgroundBackup = BackupPrefix + "RunInBackground";
+        private static readonly string[] MatchKeys = { SampleMatchApp.SaveKey, SampleMatchApp.RivalsKey };
+
+        [SetUp]
+        public void BackUpLocalMatch()
+        {
+            foreach (var key in MatchKeys)
+            {
+                SessionState.SetBool(BackupPrefix + key + ".Exists", PlayerPrefs.HasKey(key));
+                SessionState.SetString(BackupPrefix + key, PlayerPrefs.GetString(key));
+            }
+            SessionState.SetBool(RunInBackgroundBackup, Application.runInBackground);
+        }
+
+        [SetUp]
+        public void SelectTestLocale()
+        {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale =
+                AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Locale>("Assets/Camitan/Localization/en.asset");
+        }
+
         [Test]
-        public void BotActionsWaitTenSecondsAndNeverDrainTheWholeTurn()
+        public void BotActionsThinkBrieflyRespectPauseAndWaitForAnimations()
         {
             var root = new GameObject("Pacing Test");
             var boardRoot = new GameObject("Pacing Board");
@@ -47,26 +70,193 @@ namespace Camitan.App.Tests
                 Set("menus", menus); Set("animationQueue", queue); Set("boardView", boardRoot.AddComponent<BoardView>());
                 var before = session.GetPlayerView(players[0]);
                 var settlements = before.Players.Sum(player => player.Settlements.Count);
-                Tick(9f);
+                Tick(0.1f);
                 Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements));
                 hud.ShowPauseMenu(true);
                 Tick(50f);
                 Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements));
                 hud.ShowPauseMenu(false);
-                Tick(1f);
+                Tick(4f);
                 var after = session.GetPlayerView(players[0]);
                 Assert.That(after.Players.Sum(player => player.Settlements.Count), Is.EqualTo(settlements + 1));
                 Assert.That(after.CurrentPlayerId, Is.EqualTo(before.CurrentPlayerId), "Only one command runs, leaving the bot's road pending.");
                 var roads = after.Players.Sum(player => player.Roads.Count);
-                Tick(50f);
+                Tick(5f);
                 Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads), "Queued animation blocks the next command.");
                 queue.SkipAll();
-                Tick(9f);
+                Tick(0.1f);
                 Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads));
-                Tick(1f);
+                Tick(4f);
                 Assert.That(session.GetPlayerView(players[0]).Players.Sum(player => player.Roads.Count), Is.EqualTo(roads + 1));
             }
             finally { Object.DestroyImmediate(root); Object.DestroyImmediate(boardRoot); }
+        }
+
+        [Test]
+        public void TurnDeadlineResolvesMandatorySetupAndProgressCountsDown()
+        {
+            var root = new GameObject("Deadline Test");
+            var boardRoot = new GameObject("Deadline Board");
+            try
+            {
+                var app = root.AddComponent<SampleMatchApp>();
+                var document = root.AddComponent<UIDocument>();
+                document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudController.DefaultVisualTreePath);
+                var hud = root.AddComponent<GameHudController>();
+                var queue = root.AddComponent<BoardEventAnimationQueue>();
+                var menus = root.AddComponent<MenuController>();
+                var players = Enumerable.Range(0, 4).Select(value => new PlayerId(value)).ToArray();
+                var session = new LocalGameSession(new MatchSetup(17UL, RulesConfig.Default,
+                    BoardLayout.CreateStandard(), new StarterBoardGenerator(), players, players));
+                hud.Initialize(session, players[0], document);
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                void Set(string field, object value) => typeof(SampleMatchApp).GetField(field, flags)!.SetValue(app, value);
+                void Tick(float seconds) => typeof(SampleMatchApp).GetMethod("AdvanceMatchTime", flags)!.Invoke(app, new object[] { seconds });
+                Set("session", session); Set("hud", hud); Set("menus", menus);
+                Set("animationQueue", queue); Set("boardView", boardRoot.AddComponent<BoardView>());
+                Tick(59f);
+                Assert.That(session.GetPlayerView(players[0]).Players[0].Settlements.Count, Is.Zero);
+                var clock = document.rootVisualElement.Q<CatTimerElement>("turnClock");
+                Assert.That(clock.Value, Is.EqualTo(1f));
+                Tick(1f);
+                Assert.That(session.GetPlayerView(players[0]).Players[0].Settlements.Count, Is.EqualTo(1));
+                Assert.That(clock.Value, Is.Zero);
+                queue.SkipAll();
+                Tick(0.1f);
+                Assert.That(session.GetPlayerView(players[0]).Players[0].Roads.Count, Is.EqualTo(1));
+                queue.SkipAll();
+                Tick(0.1f);
+                Assert.That(clock.Value, Is.GreaterThan(59f), "The next seat gets a fresh budget.");
+                while (session.GetPlayerView(players[0]).Phase == GamePhase.Setup)
+                {
+                    var current = session.GetPlayerView(players[0]).CurrentPlayerId;
+                    Assert.That(session.SubmitCommand(session.GetLegalCommands(current).First()).IsSuccess, Is.True);
+                }
+                Tick(0.1f);
+                Tick(60f);
+                for (var step = 0; step < 10 && session.GetPlayerView(players[0]).CurrentPlayerId == players[0]; step++)
+                {
+                    queue.SkipAll();
+                    Tick(0.1f);
+                }
+                Assert.That(session.GetPlayerView(players[0]).CurrentPlayerId, Is.EqualTo(players[1]),
+                    "An expired regular turn rolls/resolves required choices and ends without optional purchases.");
+            }
+            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(boardRoot); }
+        }
+
+        [Test]
+        public void NewMatchesStartWithTheHumanSeat()
+        {
+            for (var seed = 1UL; seed <= 12UL; seed++)
+                Assert.That(SampleMatchApp.CreateSession(new MatchOptions { Seed = seed }).GetPlayerView(new PlayerId(0)).CurrentPlayerId,
+                    Is.EqualTo(new PlayerId(0)), "The new game screen promises the first turn (seed " + seed + ").");
+        }
+
+        [Test]
+        public void ContinuedMatchesKeepTheirBoardAndTargetForARematch()
+        {
+            var created = SampleMatchApp.CreateSession(new MatchOptions
+            {
+                Seed = 3UL, Board = BoardKind.BalancedRandom, VictoryPointTarget = 8
+            });
+            var loaded = LocalGameSession.LoadFromJson(created.SaveToJson().Value).Value;
+
+            var options = SampleMatchApp.OptionsOf(loaded, new[] { RivalStyle.Warlord, RivalStyle.Builder, RivalStyle.Merchant });
+
+            Assert.That(options.Board, Is.EqualTo(BoardKind.BalancedRandom));
+            Assert.That(options.VictoryPointTarget, Is.EqualTo(8));
+            Assert.That(options.Rivals, Is.EqualTo(new[] { RivalStyle.Warlord, RivalStyle.Builder, RivalStyle.Merchant }));
+        }
+
+        [Test]
+        public void RollResultsStayHiddenUntilTheDiceComeToRest()
+        {
+            var root = new GameObject("Roll Test");
+            try
+            {
+                var hud = CreateHud(root);
+                var session = SampleMatchApp.CreateSession(new MatchOptions { Seed = 5UL });
+                var human = new PlayerId(0);
+                FinishSetup(session);
+                var document = root.GetComponent<UIDocument>();
+                hud.Initialize(session, human, document);
+                var log = document.rootVisualElement.Q<ScrollView>("logList");
+                var before = log.contentContainer.childCount;
+                var events = session.SubmitCommand(new RollDiceCommand(human)).Value;
+
+                hud.HoldRollResults();
+                hud.AppendEvents(events);
+                hud.Refresh();
+                Assert.That(log.contentContainer.childCount, Is.EqualTo(before), "The log must not announce a roll that is still tumbling.");
+                Assert.That(hud.CurrentModel!.Phase, Is.EqualTo(GamePhase.AwaitingRoll), "Hands and decisions wait for the dice.");
+                Assert.That(document.rootVisualElement.Q<Button>("rollButton").enabledSelf, Is.False);
+
+                hud.CompletePresentedEvent(events.OfType<DiceRolledEvent>().Single());
+                Assert.That(log.contentContainer.childCount, Is.GreaterThan(before));
+                Assert.That(hud.CurrentModel!.Phase, Is.Not.EqualTo(GamePhase.AwaitingRoll));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void HudShowsTheConfiguredAnimationSpeed()
+        {
+            var root = new GameObject("Speed Test");
+            try
+            {
+                var hud = CreateHud(root);
+                var raised = 0;
+                hud.AnimationSpeedRequested += _ => raised++;
+                hud.SetAnimationSpeed(2);
+                hud.Initialize(SampleMatchApp.CreateSession(new MatchOptions { Seed = 5UL }), new PlayerId(0), root.GetComponent<UIDocument>());
+                var tree = root.GetComponent<UIDocument>().rootVisualElement;
+                Assert.That(tree.Q<Button>("animationSpeedTwoButton").ClassListContains("hud-control--selected"), Is.True);
+                Assert.That(tree.Q<Button>("animationSpeedOneButton").ClassListContains("hud-control--selected"), Is.False);
+                Assert.That(raised, Is.Zero, "Showing the configured speed is not a player request.");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void OffersTheHumanCannotAcceptAreDeclinedWithoutInterrupting()
+        {
+            var root = new GameObject("Offer Test");
+            var boardRoot = new GameObject("Offer Board");
+            try
+            {
+                var app = root.AddComponent<SampleMatchApp>();
+                var hud = CreateHud(root);
+                var human = new PlayerId(0);
+                var session = SampleMatchApp.CreateSession(new MatchOptions { Seed = 5UL });
+                FinishSetup(session);
+                var offer = PlayUntilUnpayableOffer(session, human);
+                hud.Initialize(session, human, root.GetComponent<UIDocument>());
+                Assert.That(hud.ActiveModal, Is.EqualTo(HudModalKind.None), "There is nothing to decide about " + offer + ".");
+
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                void Set(string field, object value) => typeof(SampleMatchApp).GetField(field, flags)!.SetValue(app, value);
+                Set("session", session); Set("hud", hud); Set("menus", root.AddComponent<MenuController>());
+                Set("botScheduler", new BotTurnScheduler(session, new[] { new BotSeat(new PlayerId(1), new Camitan.Bots.HeuristicBotStrategy(), 1UL) }));
+                Set("animationQueue", root.AddComponent<BoardEventAnimationQueue>()); Set("boardView", boardRoot.AddComponent<BoardView>());
+                typeof(SampleMatchApp).GetMethod("AdvanceMatchTime", flags)!.Invoke(app, new object[] { 0.1f });
+
+                Assert.That(session.GetPlayerView(human).Phase, Is.EqualTo(GamePhase.Main));
+            }
+            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(boardRoot); }
+        }
+
+        [Test]
+        public void GeneratedScenePreservesCameraAntiAliasing()
+        {
+            Assert.That(EditorApplication.ExecuteMenuItem("Camitan/App/Generate Playable Sample Scene"), Is.True);
+            var boardCamera = Object.FindAnyObjectByType<Camera>()!;
+            Assert.That(boardCamera.allowMSAA, Is.True);
+            var cameraData = new SerializedObject(boardCamera.GetComponent("UniversalAdditionalCameraData"));
+            Assert.That(cameraData.FindProperty("m_Antialiasing").intValue, Is.EqualTo(2), "The generated camera uses SMAA.");
+            Assert.That(cameraData.FindProperty("m_AntialiasingQuality").intValue, Is.EqualTo(2), "SMAA uses high quality.");
+            Assert.That(cameraData.FindProperty("m_RenderPostProcessing").boolValue, Is.True);
+            Assert.That(cameraData.FindProperty("m_Dithering").boolValue, Is.True);
         }
 
         [UnityTest]
@@ -95,6 +285,8 @@ namespace Camitan.App.Tests
                 "The HUD and the menus each own a UI document.");
 
             yield return new EnterPlayMode();
+            // Without this an unfocused editor pauses the player loop and the HUD never gets a layout pass.
+            Application.runInBackground = true;
             yield return null;
 
             var app = Object.FindAnyObjectByType<SampleMatchApp>();
@@ -133,6 +325,12 @@ namespace Camitan.App.Tests
             Assert.That(Object.FindAnyObjectByType<BoardLegalTargetHighlighter>()!.LegalVertexCount,
                 Is.EqualTo(hud.CurrentModel.LegalSettlementTargets.Count));
             Assert.That(board!.Theme, Is.Not.Null, "The sample scene renders the generated Diorama theme.");
+            var dice = board.GetComponent<DiceThrowView>();
+            Assert.That(dice, Is.Not.Null, "Dice rolls play in a tray beside the board.");
+            Assert.That(dice!.Theme, Is.SameAs(board.Theme));
+            Assert.That(board.transform.Find("Dice Tray"), Is.Not.Null);
+            Assert.That(Object.FindAnyObjectByType<BoardEventAnimationQueue>()!.DiceEventDurationSeconds, Is.GreaterThan(2f),
+                "The dice event lasts as long as the baked throw.");
             Assert.That(board.transform.Cast<Transform>().Count(child => child.name.StartsWith("Tile ")),
                 Is.EqualTo(initialView.Board.Hexes.Count));
             Assert.That(board.transform.Cast<Transform>().Count(child => child.name == "Sea"), Is.EqualTo(1));
@@ -163,14 +361,94 @@ namespace Camitan.App.Tests
             Assert.That(document.rootVisualElement.Q<VisualElement>("modalLayer")!.ClassListContains("cm-hidden"), Is.False);
             yield return null;
             Assert.That(board.GetComponentsInChildren<Transform>().Count(child => child.name == "Bandit"), Is.EqualTo(1));
+        }
 
-            yield return new ExitPlayMode();
+        [UnityTest]
+        public IEnumerator RunningMatchKeepsClicksPopupsAndLogOnTheirOwnLayers()
+        {
+            Assert.That(EditorApplication.ExecuteMenuItem("Camitan/App/Generate Playable Sample Scene"), Is.True);
+            EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode();
+            Application.runInBackground = true;
+            yield return null;
+            var app = Object.FindAnyObjectByType<SampleMatchApp>()!;
+            app.StartNewMatch(new MatchOptions { Seed = 20261015UL });
+            var hud = Object.FindAnyObjectByType<GameHudController>()!;
+            var root = hud.GetComponent<UIDocument>().rootVisualElement;
+            hud.AppendEvents(Enumerable.Range(0, 30)
+                .Select(index => (GameEvent)new TurnEndedEvent(new PlayerId(index % 4), new PlayerId((index + 1) % 4))).ToArray());
+            // The dice panel squeezes the log to its smallest size.
+            var roll = new DiceRolledEvent(new PlayerId(1), new[] { 3, 4 });
+            hud.PresentEvent(roll);
+            hud.CompletePresentedEvent(roll);
+            var hex = app.Session!.GetPlayerView(new PlayerId(0)).Board.Hexes[0].Position;
+            hud.PresentEvent(new ResourceProducedEvent(new PlayerId(1), ResourceType.Wood, 1, new[] { new TileResourceGrant(hex, 1) }));
+            // Player frames, not editor ticks: layout and the log's delayed scroll both need them.
+            for (var target = Time.frameCount + 20; Time.frameCount < target;) yield return null;
+
+            var isOverUi = typeof(SampleMatchApp).GetMethod("IsOverUi",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            bool OverUi(Vector2 screen) => (bool)isOverUi.Invoke(app, new object[] { screen });
+            var button = root.Q<Button>("buildRoadButton").worldBound.center * (Screen.width / root.worldBound.width);
+            var popup = root.Q<Label>(className: "hud-tile-gain");
+            var modalLayer = root.Q<VisualElement>("modalLayer");
+            // Picking honours clipping, so a row drawn over the title would be picked instead of the toggle.
+            var toggle = root.Q<Button>("logToggle");
+            var overTitle = root.panel.Pick(toggle.worldBound.center);
+            var problems = new System.Collections.Generic.List<string>();
+            void Check(bool condition, string problem) { if (!condition) problems.Add(problem); }
+            // Input System positions start at the bottom-left corner, panel positions at the top-left one.
+            Check(OverUi(new Vector2(button.x, Screen.height - button.y)), "HUD buttons must shield the board behind them.");
+            Check(!OverUi(new Vector2(button.x, button.y)), "The open sea above the board is not UI.");
+            Check(popup != null && popup.parent == modalLayer.parent && popup.parent.IndexOf(popup) < popup.parent.IndexOf(modalLayer),
+                "Gain labels must stay below modals.");
+            Check(overTitle == toggle, $"Log rows must not cover the log title (found {overTitle?.name} {overTitle?.GetType().Name}).");
+            Assert.That(problems, Is.Empty);
         }
 
         [UnityTearDown]
-        public IEnumerator LeavePlayModeAfterFailure()
+        public IEnumerator LeavePlayModeAndRestoreLocalMatch()
         {
+            Application.runInBackground = SessionState.GetBool(RunInBackgroundBackup, false);
             if (EditorApplication.isPlaying) yield return new ExitPlayMode();
+
+            // Leaving Play Mode saves the running match, so the developer's own match goes back last.
+            foreach (var key in MatchKeys)
+            {
+                if (SessionState.GetBool(BackupPrefix + key + ".Exists", false))
+                    PlayerPrefs.SetString(key, SessionState.GetString(BackupPrefix + key, string.Empty));
+                else
+                    PlayerPrefs.DeleteKey(key);
+            }
+            PlayerPrefs.Save();
+        }
+
+        private static GameHudController CreateHud(GameObject root)
+        {
+            var document = root.AddComponent<UIDocument>();
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudController.DefaultVisualTreePath);
+            return root.AddComponent<GameHudController>();
+        }
+
+        private static void FinishSetup(LocalGameSession session)
+        {
+            while (session.GetPlayerView(new PlayerId(0)).Phase == GamePhase.Setup)
+                Assert.That(session.SubmitCommand(session.GetLegalCommands(session.GetPlayerView(new PlayerId(0)).CurrentPlayerId).First()).IsSuccess, Is.True);
+        }
+
+        /// <summary>Plays legal turns until a rival asks the human for a card the human does not hold.</summary>
+        private static ProposeDomesticTradeCommand PlayUntilUnpayableOffer(LocalGameSession session, PlayerId human)
+        {
+            for (var step = 0; step < 400; step++)
+            {
+                var view = session.GetPlayerView(human);
+                var legal = session.GetLegalCommands(view.CurrentPlayerId);
+                var offer = view.CurrentPlayerId == human ? null : legal.OfType<ProposeDomesticTradeCommand>()
+                    .FirstOrDefault(command => command.Target == human && view.OwnResources[command.RequestedResource] < command.RequestedAmount);
+                Assert.That(session.SubmitCommand(offer ?? legal.OfType<EndTurnCommand>().FirstOrDefault() ?? legal.First()).IsSuccess, Is.True);
+                if (offer != null) return offer;
+            }
+            throw new System.InvalidOperationException("The fixture never produced an offer the human cannot pay.");
         }
 
         private static LocalGameSession CreateWonSession()

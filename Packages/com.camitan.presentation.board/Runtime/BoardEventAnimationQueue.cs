@@ -15,10 +15,15 @@ namespace Camitan.Presentation.Board
         private readonly Queue<GameEvent> pendingEvents = new Queue<GameEvent>();
         private GameEvent? currentEvent;
         private float remainingSeconds;
+        private float currentDurationSeconds;
+        private float diceEventDurationSeconds = 1.2f;
         private float playbackSpeed = 1f;
 
         public event Action<GameEvent>? AnimationStarted;
         public event Action<GameEvent>? AnimationCompleted;
+
+        /// <summary>Optional length in seconds for events with their own sequence; shorter results keep the default duration.</summary>
+        public Func<GameEvent, float>? SequenceDuration { get; set; }
 
         public int PendingCount => pendingEvents.Count;
         public GameEvent? CurrentEvent => currentEvent;
@@ -31,6 +36,16 @@ namespace Camitan.Presentation.Board
             get => eventDurationSeconds;
             set => eventDurationSeconds = Mathf.Max(0.01f, value);
         }
+
+        /// <summary>Minimum length of a dice roll; the dice view stretches it to its longest throw.</summary>
+        public float DiceEventDurationSeconds
+        {
+            get => diceEventDurationSeconds;
+            set => diceEventDurationSeconds = Mathf.Max(0.01f, value);
+        }
+
+        /// <summary>Speed-scaled seconds the current event has played; presentation samples its animation here.</summary>
+        public float CurrentEventElapsedSeconds => currentEvent == null ? 0f : currentDurationSeconds - remainingSeconds;
 
         private void Update() => Advance(Time.unscaledDeltaTime);
 
@@ -91,7 +106,10 @@ namespace Camitan.Presentation.Board
         {
             if (pendingEvents.Count == 0) return false;
             currentEvent = pendingEvents.Dequeue();
-            remainingSeconds = currentEvent is DiceRolledEvent ? Mathf.Max(1.2f, eventDurationSeconds) : eventDurationSeconds;
+            remainingSeconds = currentEvent is DiceRolledEvent
+                ? Mathf.Max(diceEventDurationSeconds, eventDurationSeconds)
+                : Mathf.Max(eventDurationSeconds, SequenceDuration?.Invoke(currentEvent) ?? 0f);
+            currentDurationSeconds = remainingSeconds;
             AnimationStarted?.Invoke(currentEvent);
             return true;
         }

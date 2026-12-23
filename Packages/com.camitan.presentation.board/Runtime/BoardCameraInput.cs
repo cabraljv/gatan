@@ -48,7 +48,7 @@ namespace Camitan.Presentation.Board
 
         private void Update()
         {
-            if (rig == null || actions == null) return;
+            if (rig == null || actions == null || rig.IsInShot) return;
             if (panHold!.IsPressed() && !HasTouchPair()) rig.Pan(panDelta!.ReadValue<Vector2>());
             if (orbitHold!.IsPressed()) rig.Orbit(orbitDelta!.ReadValue<Vector2>());
 

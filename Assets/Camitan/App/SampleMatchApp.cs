@@ -6,6 +6,7 @@ using Camitan.Bots;
 using Camitan.Foundation.Geometry;
 using Camitan.Game.Board;
 using Camitan.Game.Rules;
+using Camitan.Presentation.Audio;
 using Camitan.Presentation.Board;
 using Camitan.Presentation.UI;
 using Camitan.Session;
@@ -28,11 +29,20 @@ namespace Camitan.App
         private const float VertexHitRadius = 0.5f;
         private const float EdgeHitRadius = 0.42f;
         private const float MenuOrbitDegreesPerSecond = 4f;
+        private const float MenuDistanceScale = 1.35f;
+        /// <summary>Distance from the right screen edge to the middle of the main menu's cat window, in panel units (Menus.uss).</summary>
+        private const float MenuWindowCenter = 596f;
+        // The HUD keeps its hand and paw at the bottom, so the island sits a little higher and smaller than centered.
+        private const float MatchDistanceScale = 1.16f;
+        private static readonly Vector3 MatchFocus = new Vector3(0f, 0f, -1.05f);
         private const ulong DemoBoardSeed = 20261015UL;
 
         [SerializeField] private BoardView? boardView;
         [SerializeField] private BoardLegalTargetHighlighter? highlighter;
         [SerializeField] private BoardEventAnimationQueue? animationQueue;
+        [SerializeField] private DiceThrowView? diceView;
+        [SerializeField] private ActionSequenceView? actionSequences;
+        [SerializeField] private GameAudioPlayer? sounds;
         [SerializeField] private GameHudController? hud;
         [SerializeField] private UIDocument? uiDocument;
         [SerializeField] private MenuController? menus;
@@ -57,7 +67,10 @@ namespace Camitan.App
         private MatchOptions? currentOptions;
         private IReadOnlyList<GameCommand> highlightedCommands = Array.Empty<GameCommand>();
         private bool hudEventsBound;
-        private float botWaitSeconds = 10f;
+        private float botWaitSeconds = 1.5f;
+        private int pacingSequence;
+        private int timedSetupRound;
+        private bool timedSetup;
         private float turnElapsedSeconds;
         private PlayerId? timedPlayer;
 
@@ -70,7 +83,8 @@ namespace Camitan.App
             ConfigureInput();
             settings = GameSettings.Load(settingsStore);
             settings.Apply();
-            animationQueue!.SetSpeed(settings.AnimationSpeed);
+            ShowAnimationSpeed(settings.AnimationSpeed);
+            ApplyImmersion(settings);
 
             FillScreen(uiDocument!.rootVisualElement);
             FillScreen(menuDocument!.rootVisualElement);
@@ -80,6 +94,8 @@ namespace Camitan.App
             menus.QuitRequested += Quit;
             menus.SettingsApplied += ApplySettings;
             BindHudEvents();
+            BindClickSounds(uiDocument.rootVisualElement);
+            BindClickSounds(menuDocument.rootVisualElement);
 
             if (startMatchImmediately) StartNewMatch(new MatchOptions());
             else ShowMainMenu();
@@ -90,6 +106,9 @@ namespace Camitan.App
             boardView ??= FindAnyObjectByType<BoardView>();
             highlighter ??= FindAnyObjectByType<BoardLegalTargetHighlighter>();
             animationQueue ??= FindAnyObjectByType<BoardEventAnimationQueue>();
+            diceView ??= FindAnyObjectByType<DiceThrowView>();
+            actionSequences ??= FindAnyObjectByType<ActionSequenceView>();
+            sounds ??= FindAnyObjectByType<GameAudioPlayer>();
             hud ??= FindAnyObjectByType<GameHudController>();
             if (uiDocument == null && hud != null) uiDocument = hud.GetComponent<UIDocument>();
             menus ??= FindAnyObjectByType<MenuController>();
@@ -119,7 +138,8 @@ namespace Camitan.App
             board = null;
             boardView!.Render(demo);
             highlighter!.SetTargets(demo, Array.Empty<AxialCoord>(), Array.Empty<BoardVertexId>(), Array.Empty<BoardEdgeId>());
-            cameraRig?.ResetView(Vector3.zero);
+            cameraRig?.ResetView(Vector3.zero, MenuDistanceScale);
+            if (diceView != null) diceView.SetVisible(false);
             SetHudVisible(false);
             if (cameraInput != null) cameraInput.enabled = false;
             menus!.ShowMainMenu(HasSavedMatch());
@@ -128,15 +148,29 @@ namespace Camitan.App
         /// <summary>Starts a new match from menu options (also used by automated tests).</summary>
         public void StartNewMatch(MatchOptions options)
         {
-            var rules = new RulesConfig(victoryPointTarget: options.VictoryPointTarget);
-            IBoardGenerator generator = options.Board == BoardKind.BalancedRandom
-                ? new BalancedRandomBoardGenerator()
-                : new StarterBoardGenerator();
-            var created = new LocalGameSession(new MatchSetup(options.Seed, rules, BoardLayout.CreateStandard(), generator, Players));
+            var created = CreateSession(options);
             PlayerPrefs.SetString(RivalsKey, string.Join(",", options.Rivals));
             BeginMatch(created, options);
             PersistSave();
         }
+
+        /// <summary>Builds the match described by the new game screen; the human seat always takes the first turn.</summary>
+        public static LocalGameSession CreateSession(MatchOptions options)
+        {
+            var rules = new RulesConfig(victoryPointTarget: options.VictoryPointTarget);
+            IBoardGenerator generator = options.Board == BoardKind.BalancedRandom
+                ? new BalancedRandomBoardGenerator()
+                : new StarterBoardGenerator();
+            return new LocalGameSession(new MatchSetup(options.Seed, rules, BoardLayout.CreateStandard(), generator, Players, Players));
+        }
+
+        /// <summary>Recovers the options of a loaded match, so a rematch keeps its board kind and victory point target.</summary>
+        public static MatchOptions OptionsOf(LocalGameSession loaded, IReadOnlyList<RivalStyle> rivals) => new MatchOptions
+        {
+            Board = loaded.BoardGenerator is BalancedRandomBoardGenerator ? BoardKind.BalancedRandom : BoardKind.Starter,
+            VictoryPointTarget = loaded.GetPlayerView(HumanPlayer).Rules.VictoryPointTarget,
+            Rivals = rivals
+        };
 
         private void ContinueSavedMatch()
         {
@@ -148,8 +182,7 @@ namespace Camitan.App
                 menus!.ShowMainMenu(false);
                 return;
             }
-            var options = new MatchOptions { Rivals = LoadRivalStyles() };
-            BeginMatch(loaded.Value, options);
+            BeginMatch(loaded.Value, OptionsOf(loaded.Value, LoadRivalStyles()));
         }
 
         private void BeginMatch(IGameSession created, MatchOptions options)
@@ -171,7 +204,8 @@ namespace Camitan.App
             var view = session.GetPlayerView(HumanPlayer);
             board = view.Board;
             boardView!.Render(view);
-            cameraRig?.ResetView(Vector3.zero);
+            cameraRig?.ResetView(MatchFocus, MatchDistanceScale);
+            if (diceView != null) diceView.SetVisible(true);
             if (cameraInput != null) cameraInput.enabled = true;
             menus!.HideAll();
             SetHudVisible(true);
@@ -182,12 +216,15 @@ namespace Camitan.App
                 return new Vector2(screen.x, Screen.height - screen.y);
             });
             hud.Refresh();
-            botWaitSeconds = 10f;
+            botWaitSeconds = NextBotDelay();
         }
 
         private void EndMatchState()
         {
             animationQueue?.Clear();
+            diceView?.Clear();
+            if (actionSequences != null) actionSequences.Clear();
+            hud!.SetCinematic(false);
             if (animationQueue != null)
             {
                 animationQueue.IsPaused = false;
@@ -198,7 +235,7 @@ namespace Camitan.App
             highlightedCommands = Array.Empty<GameCommand>();
             timedPlayer = null;
             turnElapsedSeconds = 0f;
-            botWaitSeconds = 10f;
+            botWaitSeconds = NextBotDelay();
         }
 
         private void ReturnToMainMenu()
@@ -227,7 +264,46 @@ namespace Camitan.App
         private void ApplySettings(GameSettings applied)
         {
             settings = applied;
-            animationQueue!.SetSpeed(applied.AnimationSpeed);
+            ShowAnimationSpeed(applied.AnimationSpeed);
+            ApplyImmersion(applied);
+        }
+
+        private void ApplyImmersion(GameSettings applied)
+        {
+            if (actionSequences != null) actionSequences.CameraEnabled = applied.ActionCamera;
+            if (sounds != null) sounds.SoundEnabled = applied.Sound;
+        }
+
+        private void BindClickSounds(VisualElement root) => root.RegisterCallback<ClickEvent>(click =>
+        {
+            for (var element = click.target as VisualElement; element != null; element = element.parent)
+                if (element is Button)
+                {
+                    PlaySound(SoundCue.Click);
+                    return;
+                }
+        }, TrickleDown.TrickleDown);
+
+        private void PlaySound(SoundCue cue)
+        {
+            if (sounds != null) sounds.Play(cue);
+        }
+
+        private static SoundCue SoundOf(ActionCue cue) => cue switch
+        {
+            ActionCue.CameraMove => SoundCue.Whoosh,
+            ActionCue.Strike => SoundCue.Strike,
+            ActionCue.Plank => SoundCue.Plank,
+            ActionCue.VillageDone => SoundCue.VillageDone,
+            ActionCue.TownDone => SoundCue.TownDone,
+            ActionCue.RoadDone => SoundCue.RoadDone,
+            _ => SoundCue.Plank
+        };
+
+        private void ShowAnimationSpeed(int speed)
+        {
+            animationQueue!.SetSpeed(speed);
+            hud!.SetAnimationSpeed(speed);
         }
 
         // ---- HUD bridge -----------------------------------------------------------------------------------
@@ -237,6 +313,18 @@ namespace Camitan.App
             if (hudEventsBound) return;
             animationQueue!.AnimationStarted += hud!.PresentEvent;
             animationQueue.AnimationStarted += boardView!.PresentProduction;
+            // Dice are optional scenery: scenes without a DiceThrowView keep the HUD-only roll.
+            if (diceView != null) diceView.Bind(animationQueue);
+            if (actionSequences != null)
+            {
+                actionSequences.Bind(animationQueue, boardView, cameraRig);
+                actionSequences.CuePlayed += cue => PlaySound(SoundOf(cue));
+            }
+            animationQueue.AnimationStarted += gameEvent =>
+            {
+                if (sounds != null) sounds.PlayEvent(gameEvent, HumanPlayer);
+            };
+            hud.ResourceLanded += _ => PlaySound(SoundCue.Gain);
             animationQueue.AnimationCompleted += hud.CompletePresentedEvent;
             hud.LegalCommandsUpdated += UpdateHighlights;
             hud.EventsSubmitted += OnHumanEventsSubmitted;
@@ -255,6 +343,8 @@ namespace Camitan.App
         {
             highlightedCommands = commands;
             if (board == null) return;
+            // Targets come back when the queue is empty (SetPresentationBusy refreshes the HUD); a close-up shows none.
+            if (actionSequences != null && (animationQueue!.IsAnimating || animationQueue.PendingCount > 0)) commands = Array.Empty<GameCommand>();
             var vertices = commands.Select(command =>
             {
                 if (command is PlaceSetupSettlementCommand setup) return (BoardVertexId?)setup.Vertex;
@@ -274,26 +364,32 @@ namespace Camitan.App
 
         private void OnHumanEventsSubmitted(IReadOnlyList<GameEvent> events)
         {
-            animationQueue!.EnqueueEvents(events);
-            hud!.SetPresentationBusy(true);
+            Present(events);
             var view = session!.GetPlayerView(HumanPlayer);
             boardView!.Render(view);
             if (view.Winner.HasValue) PlayerPrefs.DeleteKey(SaveKey);
-            botWaitSeconds = 10f;
+            botWaitSeconds = NextBotDelay();
+        }
+
+        /// <summary>Queues accepted events; the HUD keeps a roll's outcome hidden until its dice come to rest.</summary>
+        private void Present(IReadOnlyList<GameEvent> events)
+        {
+            if (events.Any(gameEvent => gameEvent is DiceRolledEvent)) hud!.HoldRollResults();
+            if (actionSequences != null) actionSequences.Prepare(events);
+            animationQueue!.EnqueueEvents(events);
+            hud!.SetPresentationBusy(true);
         }
 
         private void AdvanceBotsToHumanTurn()
         {
             if (session == null || botScheduler == null) return;
             var result = botScheduler.ExecuteNextCommand();
-            botWaitSeconds = 10f;
+            botWaitSeconds = NextBotDelay();
             if (result.IsFailure) Debug.LogError(result.Error);
             if (result.IsSuccess && result.Value.Executed)
             {
-                animationQueue!.EnqueueEvents(result.Value.Events);
-                hud!.SetPresentationBusy(true);
+                Present(result.Value.Events);
                 hud!.AppendEvents(result.Value.Events);
-                botWaitSeconds = 10f;
             }
             var view = session.GetPlayerView(HumanPlayer);
             boardView!.Render(view);
@@ -319,9 +415,11 @@ namespace Camitan.App
             if (!InMatch)
             {
                 cameraRig?.Orbit(new Vector2(MenuOrbitDegreesPerSecond * Time.unscaledDeltaTime / 0.18f, 0f));
+                FrameBoardInMenuWindow();
                 return;
             }
             var busy = AdvanceMatchTime(Time.unscaledDeltaTime);
+            hud!.SetCinematic(actionSequences != null && actionSequences.IsPlaying && actionSequences.CameraEnabled);
             if (backAction != null && backAction.WasPressedThisFrame() && !menus!.IsVisible)
             {
                 if (highlightedCommands.Count > 0 && !IsForcedTargetPhase()) hud!.CancelBuildMode();
@@ -336,13 +434,26 @@ namespace Camitan.App
             else if (TryFindNearestEdge(point, out var edge)) hud!.TrySubmitEdgeTarget(edge);
         }
 
+        /// <summary>Keeps the orbiting demo board centered in the main menu's cat-shaped window, right of the screen center.</summary>
+        private void FrameBoardInMenuWindow()
+        {
+            if (cameraRig == null || boardCamera == null) return;
+            var panel = menuDocument!.rootVisualElement.layout;
+            if (float.IsNaN(panel.width) || panel.height <= 0f) return;
+            var worldPerUnit = 2f * cameraRig.Distance * Mathf.Tan(boardCamera.fieldOfView * 0.5f * Mathf.Deg2Rad) / panel.height;
+            var right = Quaternion.Euler(0f, cameraRig.Yaw, 0f) * Vector3.right;
+            cameraRig.Focus(-right * ((panel.width * 0.5f - MenuWindowCenter) * worldPerUnit));
+        }
+
         // Kept separate from input so pacing can be verified with explicit elapsed time.
         private bool AdvanceMatchTime(float deltaSeconds)
         {
             var view = session!.GetPlayerView(HumanPlayer);
-            if (timedPlayer != view.CurrentPlayerId)
+            if (timedPlayer != view.CurrentPlayerId || timedSetupRound != view.SetupRound || timedSetup != (view.Phase == GamePhase.Setup))
             {
                 timedPlayer = view.CurrentPlayerId;
+                timedSetupRound = view.SetupRound;
+                timedSetup = view.Phase == GamePhase.Setup;
                 turnElapsedSeconds = 0f;
             }
             var paused = menus!.IsVisible || hud!.IsPauseMenuVisible || animationQueue!.IsPaused;
@@ -351,9 +462,23 @@ namespace Camitan.App
             hud!.SetPresentationBusy(busy);
             if (!paused && view.Phase != GamePhase.GameOver)
             {
-                turnElapsedSeconds += deltaSeconds;
-                // Query legality to support bot trade responses/discards during a human turn.
-                if (!busy && session.GetLegalCommands(HumanPlayer).Count == 0)
+                // Watching an action costs nobody thinking time.
+                if (actionSequences == null || !actionSequences.IsPlaying)
+                    turnElapsedSeconds = Mathf.Min(60f, turnElapsedSeconds + deltaSeconds);
+                if (!busy && turnElapsedSeconds >= 60f)
+                {
+                    Resolve(ChooseExpiredDecision());
+                    hud.SetTurnTiming(turnElapsedSeconds, botWaitSeconds);
+                    return animationQueue.IsAnimating || animationQueue.PendingCount > 0;
+                }
+                if (!busy && view.Phase == GamePhase.AwaitingTradeResponse && view.CurrentPlayerId == HumanPlayer)
+                {
+                    var responses = session.GetLegalCommands(HumanPlayer);
+                    // The human lacks the requested cards, so declining is the only answer.
+                    if (responses.Count == 1) Resolve(responses[0]);
+                }
+                // CurrentPlayerId also names the seat answering a trade or discarding during another player's turn.
+                else if (!busy && view.CurrentPlayerId != HumanPlayer)
                 {
                     botWaitSeconds = Mathf.Max(0f, botWaitSeconds - deltaSeconds);
                     if (botWaitSeconds <= 0f) AdvanceBotsToHumanTurn();
@@ -361,6 +486,37 @@ namespace Camitan.App
             }
             hud.SetTurnTiming(turnElapsedSeconds, botWaitSeconds);
             return animationQueue.IsAnimating || animationQueue.PendingCount > 0;
+        }
+
+        private float NextBotDelay()
+        {
+            if (session == null) return 1.5f;
+            var view = session.GetPlayerView(HumanPlayer);
+            var actor = view.ActivePlayerId;
+            var legal = session.GetLegalCommands(actor);
+            var simple = legal.Count <= 2 || legal.All(command => command is RollDiceCommand || command is EndTurnCommand);
+            // Presentation-only variation; rule randomness remains inside the deterministic session.
+            var variation = (++pacingSequence * 37 % 101) / 100f;
+            return simple ? 0.45f + variation * 0.65f : 1.1f + variation * 1.7f;
+        }
+
+        private GameCommand? ChooseExpiredDecision()
+        {
+            var legal = session!.GetLegalCommands(session.GetPlayerView(HumanPlayer).CurrentPlayerId);
+            return legal.OfType<EndTurnCommand>().FirstOrDefault() ?? legal.FirstOrDefault();
+        }
+
+        /// <summary>Submits a decision nobody clicked: an expired turn or an offer with a single possible answer.</summary>
+        private void Resolve(GameCommand? command)
+        {
+            if (command == null) return;
+            var applied = session!.SubmitCommand(command);
+            if (applied.IsFailure) { Debug.LogError(applied.Error); return; }
+            Present(applied.Value);
+            hud!.AppendEvents(applied.Value);
+            boardView!.Render(session.GetPlayerView(HumanPlayer));
+            hud.Refresh();
+            PersistSave();
         }
 
         private bool IsForcedTargetPhase() =>
@@ -447,7 +603,8 @@ namespace Camitan.App
         {
             var root = document?.rootVisualElement;
             if (root?.panel == null || root.resolvedStyle.display == DisplayStyle.None) return false;
-            var panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, screenPosition);
+            // Input System positions start at the bottom-left corner; panels start at the top-left one.
+            var panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
             var picked = root.panel.Pick(panelPosition);
             for (var current = picked; current != null && current != root; current = current.parent)
             {

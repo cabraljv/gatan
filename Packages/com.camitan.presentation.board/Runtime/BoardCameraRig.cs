@@ -27,6 +27,48 @@ namespace Camitan.Presentation.Board
         private float defaultYaw;
         private float defaultDistance;
         private bool defaultsCaptured;
+        private bool shotActive;
+        private Pose shot;
+        private Pose blendFrom;
+        private float blend = 1f;
+        private float blendSeconds = 1f;
+
+        /// <summary>True while a scripted shot is on screen or the camera still travels back to the player's view.</summary>
+        public bool IsInShot => shotActive || blend < 1f;
+
+        private Pose PlayerView => new Pose(focusPoint, distance, pitch, yaw);
+
+        /// <summary>
+        /// Travels to a scripted close-up without touching the player's own pan, orbit, and zoom;
+        /// <see cref="EndShot"/> travels back to them.
+        /// </summary>
+        public void PlayShot(Vector3 focus, float shotDistance, float shotPitch, float yawOffset, float seconds)
+        {
+            CaptureDefaults();
+            BeginBlend(seconds);
+            shot = new Pose(focus, shotDistance, shotPitch, yaw + yawOffset);
+            shotActive = true;
+        }
+
+        public void EndShot(float seconds)
+        {
+            if (!shotActive) return;
+            BeginBlend(seconds);
+            shotActive = false;
+        }
+
+        private void BeginBlend(float seconds)
+        {
+            blendFrom = Displayed();
+            blend = 0f;
+            blendSeconds = Mathf.Max(0.01f, seconds);
+        }
+
+        private Pose Displayed()
+        {
+            var target = shotActive ? shot : PlayerView;
+            return blend >= 1f ? target : Pose.Lerp(blendFrom, target, blend * blend * (3f - 2f * blend));
+        }
 
         private void Awake()
         {
@@ -35,13 +77,16 @@ namespace Camitan.Presentation.Board
             CaptureDefaults();
         }
 
-        /// <summary>Returns pitch, yaw, distance, and focus to the configured starting view.</summary>
-        public void ResetView(Vector3 focus)
+        /// <summary>
+        /// Returns to the configured starting pitch and yaw at <paramref name="focus"/>; <paramref name="distanceScale"/>
+        /// backs the camera away to leave room for screen UI.
+        /// </summary>
+        public void ResetView(Vector3 focus, float distanceScale = 1f)
         {
             CaptureDefaults();
             pitch = defaultPitch;
             yaw = defaultYaw;
-            distance = defaultDistance;
+            distance = defaultDistance * distanceScale;
             focusPoint = focus;
             ClampSettings();
             UpdateCameraTransform();
@@ -56,7 +101,11 @@ namespace Camitan.Presentation.Board
             defaultsCaptured = true;
         }
 
-        private void LateUpdate() => UpdateCameraTransform();
+        private void LateUpdate()
+        {
+            blend = Mathf.Min(1f, blend + Time.unscaledDeltaTime / blendSeconds);
+            UpdateCameraTransform();
+        }
 
         public void Focus(Vector3 point)
         {
@@ -103,9 +152,29 @@ namespace Camitan.Presentation.Board
         private void UpdateCameraTransform()
         {
             if (cameraTransform == null) return;
-            var rotation = Quaternion.Euler(pitch, yaw, 0f);
-            cameraTransform.position = focusPoint + rotation * new Vector3(0f, 0f, -distance);
+            var view = Displayed();
+            var rotation = Quaternion.Euler(view.Pitch, view.Yaw, 0f);
+            cameraTransform.position = view.Focus + rotation * new Vector3(0f, 0f, -view.Distance);
             cameraTransform.rotation = rotation;
+        }
+
+        private readonly struct Pose
+        {
+            public Pose(Vector3 focus, float distance, float pitch, float yaw)
+            {
+                Focus = focus;
+                Distance = distance;
+                Pitch = pitch;
+                Yaw = yaw;
+            }
+
+            public Vector3 Focus { get; }
+            public float Distance { get; }
+            public float Pitch { get; }
+            public float Yaw { get; }
+
+            public static Pose Lerp(Pose from, Pose to, float time) => new Pose(Vector3.Lerp(from.Focus, to.Focus, time),
+                Mathf.Lerp(from.Distance, to.Distance, time), Mathf.Lerp(from.Pitch, to.Pitch, time), Mathf.LerpAngle(from.Yaw, to.Yaw, time));
         }
     }
 }
