@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e1533">
+  <title>Gatan</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1533; color: #fff; font: 600 16px/1.4 system-ui, sans-serif; }
+    #game { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; background: #1e1533; text-align: center; }
+    #loading[hidden] { display: none; }
+    #loading img { width: min(420px, 70vw); height: auto; }
+    #loading progress { width: min(320px, 70vw); height: 14px; appearance: none; border: 0; }
+    #loading progress::-webkit-progress-bar { background: #5e527a; border-radius: 7px; }
+    #loading progress::-webkit-progress-value { background: #ffcb2e; border-radius: 7px; }
+    #loading progress::-moz-progress-bar { background: #ffcb2e; border-radius: 7px; }
+    #message { max-width: 40ch; margin: 0; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="loading">
+    <img src="logo.png" width="1760" height="600" alt="Gatan">
+    <progress id="progress" max="1" value="0" aria-label="Carregando"></progress>
+    <p id="message" role="status">Carregando...</p>
+  </div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const loading = document.getElementById("loading");
+    const progress = document.getElementById("progress");
+    const message = document.getElementById("message");
+
+    function fail(error) {
+      console.error(error);
+      progress.hidden = true;
+      loading.hidden = false;
+      message.textContent = "Não foi possível abrir o jogo. Recarregue a página ou tente em outro navegador.";
+    }
+
+    if (typeof createUnityInstance === "undefined") {
+      fail("The Unity loader is missing.");
+    } else {
+      createUnityInstance(document.getElementById("game"), {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+      }, value => { progress.value = value; }).then(() => { loading.hidden = true; }, fail);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+# Publishes the web version at https://gatan.cabraljv.dev (ADR 0020).
+#
+#   gh release create v0.1.0 --target main --generate-notes
+#   gh workflow run deploy.yml -f ref=v0.1.0      # publish another tag or branch, for example to roll back
+#
+# "build" exports WebGL on a GitHub runner. "deploy" runs on the self-hosted runner "gatan" (home/runner in
+# cabraljv/homelab), which has root on the server: never use that label in a pull request workflow.
+#
+# Secrets: UNITY_LICENSE (contents of Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD.
+name: deploy (homelab)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag, branch, or commit to publish"
+        default: main
+
+concurrency:
+  group: deploy-homelab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'cabraljv/gatan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check the Unity license secrets
+        env:
+          READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: |
+          if [[ $READY != true ]]; then
+            echo "::error::Set the secrets UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD (see .docs/guides/web-deploy.md)"
+            exit 1
+          fi
+
+      - name: Free disk space for the Unity image
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+
+      # Pinned by commit because it receives the Unity password. v4.8.2
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildName: gatan
+          versioning: None
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/WebGL/gatan
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, gatan]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: build/WebGL/gatan
+
+      - name: Deploy
+        env:
+          DEPLOY_REF: ${{ github.event.release.tag_name || inputs.ref }}
+          SRC: ${{ github.workspace }}
+        run: '"$DEPLOY_DIR/home/deploy-app.sh" gatan "$DEPLOY_REF"'

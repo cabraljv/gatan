@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -94,7 +95,12 @@ namespace Camitan.Presentation.UI
         /// <summary>QualitySettings level index, or <see cref="UnsetQualityLevel"/>.</summary>
         public int QualityLevel { get; set; } = UnsetQualityLevel;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Browsers only enter fullscreen on a click, so the player's first click would trigger it.
+        public bool Fullscreen { get; set; } = false;
+#else
         public bool Fullscreen { get; set; } = true;
+#endif
 
         /// <summary>Whose actions on the board the camera travels to.</summary>
         public ActionCameraMode ActionCamera { get; set; } = ActionCameraMode.Everyone;
@@ -139,6 +145,19 @@ namespace Camitan.Presentation.UI
             store.SetInt(ActionCameraKey, (int)ActionCamera);
             store.SetInt(SoundKey, Sound ? 1 : 0);
             store.Flush();
+        }
+
+        /// <summary>
+        /// Waits until locales are loaded. Only the web player needs it: there Localization cannot load on demand,
+        /// so call this before <see cref="Apply"/>. Completes at once elsewhere.
+        /// </summary>
+        public static IEnumerator WaitForLocales()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            yield return LocalizationSettings.InitializationOperation;
+#else
+            yield break;
+#endif
         }
 
         /// <summary>Applies locale (Unity Localization), quality level, and fullscreen to the running player.</summary>

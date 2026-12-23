@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Camitan.Bots;
@@ -77,8 +78,12 @@ namespace Camitan.App
         public IGameSession? Session => session;
         public bool InMatch => session != null;
 
-        private void Start()
+        private IEnumerator Start()
         {
+            // Stepped by hand so that Start still finishes within the first frame where there is nothing to wait for.
+            var locales = GameSettings.WaitForLocales();
+            while (locales.MoveNext()) yield return locales.Current;
+
             ResolveReferences();
             ConfigureInput();
             settings = GameSettings.Load(settingsStore);
@@ -93,6 +98,11 @@ namespace Camitan.App
             menus.ContinueRequested += ContinueSavedMatch;
             menus.QuitRequested += Quit;
             menus.SettingsApplied += ApplySettings;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // A page cannot close its own tab, and Application.Quit would leave a frozen canvas.
+            menuDocument!.rootVisualElement.Q<Button>("quitButton").style.display = DisplayStyle.None;
+            uiDocument!.rootVisualElement.Q<Button>("quitButton").style.display = DisplayStyle.None;
+#endif
             BindHudEvents();
             BindClickSounds(uiDocument.rootVisualElement);
             BindClickSounds(menuDocument.rootVisualElement);

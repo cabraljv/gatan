@@ -2,7 +2,7 @@
 
 Camitan is a turn-based, hex-board strategy game about producing resources, trading, building, and expanding. The board is a living 2.5D diorama: workers walk out to chop, mine, and herd when the dice are rolled, and buildings rise from the ground as you build. Lighting and camera take inspiration from Civilization VI.
 
-v1 targets single-player (1 human vs 3 adaptive bots) on Windows. The architecture is platform-agnostic and prepared for mobile and online multiplayer.
+v1 targets single-player (1 human vs 3 adaptive bots) on Windows and [in the browser](https://gatan.cabraljv.dev) ([how it is published](.docs/guides/web-deploy.md)). The architecture is platform-agnostic and prepared for mobile and online multiplayer.
 
 ## Requirements
 
