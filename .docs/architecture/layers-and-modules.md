@@ -18,7 +18,7 @@ graph TD
   App --> Online
   PBoard["presentation.board<br/>board view, camera, input, animation queue"] --> Session
   PBoard --> Content["content<br/>visual themes, prefabs, generated art"]
-  PAudio["presentation.audio<br/>sound cues, voices, ambience"] --> Game
+  PAudio["presentation.audio<br/>sound cues, voices, music"] --> Game
   PAudio --> Content
   PUI["presentation.ui<br/>UI Toolkit screens, localization"] --> Session
   PUI --> Content
@@ -43,7 +43,7 @@ graph TD
 | `com.camitan.content` | Unity | Visual Theme assets, prefabs, materials, imported generated art | — (data only) |
 | `com.camitan.presentation.board` | Unity | Procedural board meshes, camera rig, input action maps, legal-move highlighting, event → sequence presenters, animation queue | session, game (read-only contracts), content |
 | `com.camitan.presentation.ui` | Unity | UI Toolkit screens (main menu, new game, options, HUD, trade and card flows, pause, game over), theme, localization tables | session, game (read-only contracts), content (icon textures) |
-| `com.camitan.presentation.audio` | Unity | Sound cue per game event, voice pool, sea ambience | game (read-only contracts), content (sound theme) |
+| `com.camitan.presentation.audio` | Unity | Sound cue per game event, voice pool, music | game (read-only contracts), content (sound theme) |
 | `App` (`Assets/Camitan/App`) | Unity | Bootstrap, dependency wiring, scenes, project settings glue | everything above |
 
 **Pure** means the `.asmdef` sets `noEngineReferences: true`, and the code compiles under `netstandard2.1` / C# 9 outside Unity.

@@ -317,7 +317,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Camitan.Presentation.Audio::Camitan.Presentation.Audio.GameAudioPlayer
   theme: {fileID: 11400000, guid: fcae33602ddc93a4bb26b0ae8b7d19db, type: 2}
   effectsVolume: 0.8
-  ambienceVolume: 0.22
+  musicVolume: 0.3
 --- !u!4 &585125011
 Transform:
   m_ObjectHideFlags: 0

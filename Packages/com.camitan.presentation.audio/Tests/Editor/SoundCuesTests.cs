@@ -20,7 +20,7 @@ namespace Camitan.Presentation.Audio.Tests
 
             foreach (var cue in Enum.GetValues(typeof(SoundCue)).Cast<SoundCue>().Where(cue => cue != SoundCue.None))
                 Assert.That(theme.Clips(SoundCues.ClipName(cue)), Is.Not.Empty, cue.ToString());
-            Assert.That(theme.Clips("waves"), Is.Not.Empty);
+            Assert.That(theme.Clips("music"), Has.Length.EqualTo(1));
         }
 
         [Test]

@@ -12,7 +12,7 @@ Data-only Unity package: the Visual Theme, shaders, materials, and art generated
   presentation modules translate enums to names.
 - UI textures are generated: `python art/ui/patada/build.py` (logo, cat heads, paw, glyphs) and `./art/ui/export-icons.ps1`
   (icons). `Editor/UiTexturePostprocessor` owns their import contract (sprites with mipmaps).
-- Sounds are synthesized by `python art/audio/build_sounds.py` into `Audio/`; then run `Camitan/Content/Rebuild Sound Theme`.
+- Sounds are synthesized by `python art/audio/build_sounds.py` (music: `build_music.py`) into `Audio/`; then run `Camitan/Content/Rebuild Sound Theme`.
 - `Camitan/ToonLit` reads sRGB vertex colors; vertex alpha 0 marks accent faces tinted by `_AccentColor`
   (player color for pieces, resource color for harbors).
 - Commit every asset together with its `.meta` file.

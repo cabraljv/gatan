@@ -81,20 +81,6 @@ def dice():
     return track
 
 
-def waves():
-    seconds, overlap = 14, 2
-    track = Track(seconds + overlap, 11)
-    swell = lambda period, offset: (lambda t: 0.35 + 0.65 * (0.5 + 0.5 * sin(2 * pi * (t * (seconds + overlap) / period + offset))) ** 2)
-    track.noise(0, seconds + overlap, 1.0, 0, 0.05, 0.002, 0.5, swell(7.0, 0.0)).noise(0, seconds + overlap, 0.5, 0, 0.16, 0.02, 0.5, swell(4.6667, 0.3))
-    # Cross-fade the tail into the head so the loop has no seam.
-    fade, body = overlap * RATE, seconds * RATE
-    for i in range(fade):
-        mix = i / fade
-        track.data[i] = track.data[i] * mix + track.data[body + i] * (1 - mix)
-    del track.data[body:]
-    return track
-
-
 SOUNDS = {
     "click": (0.45, lambda: Track(0.09).tone(0, 720, 0.07, 1, 6, slide=0.6).noise(0, 0.008, 0.4, 5, 0.5)),
     "open": (0.45, lambda: Track(0.2).tone(0, 300, 0.13, 1, 3, slide=2.4).tone(0.05, 620, 0.12, 0.4, 5, slide=1.5)),
@@ -113,7 +99,6 @@ SOUNDS = {
     "turn": (0.6, lambda: melody(Track(1.3), (G5, C6), 0.15, 1.0, BELL, 0.6, 5)),
     "win": (0.8, lambda: melody(melody(Track(3.0), (C5, C5, C5, G5, E5, G5, C6), 0.15, 0.9, MARIMBA), (C4, C4, C4, G4, E4, G4, C5), 0.15, 1.2, BELL, 0.35, 4).tone(1.05, E6, 1.6, 0.35, 4, BELL).echo(0.18, 0.25)),
     "lose": (0.6, lambda: melody(Track(1.8), (E5, D5, C5, G4), 0.2, 0.9, MARIMBA, 0.6, 5).echo(0.2, 0.2)),
-    "waves": (0.5, waves),
 }
 
 

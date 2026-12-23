@@ -59,6 +59,6 @@ Game mechanics are referenced, but the brand, art, text, and specific naming of 
 |---|---|
 | Publishing and monetization model | Undecided. `com.unity.purchasing` came with the template; remove it until needed. |
 | 3D AI provider for characters (Meshy vs Tripo) | Decide during the art-pipeline milestone by comparing rig quality and pricing; record as an ADR. |
-| Audio direction | Effects and sea ambience are synthesized (ADR 0019). Music is not discussed yet. |
+| Audio direction | Effects and a calm music loop are synthesized (ADR 0019). |
 | Minimum mobile hardware target | Needed before the first Android quality pass. |
 | Renaming the code identifiers from Camitan to Gatan | Postponed until it is worth its cost (ADR 0018). |

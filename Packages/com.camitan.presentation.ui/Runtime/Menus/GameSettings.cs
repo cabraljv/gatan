@@ -99,7 +99,7 @@ namespace Camitan.Presentation.UI
         /// <summary>Whose actions on the board the camera travels to.</summary>
         public ActionCameraMode ActionCamera { get; set; } = ActionCameraMode.Everyone;
 
-        /// <summary>Sound effects and sea ambience.</summary>
+        /// <summary>Sound effects and music.</summary>
         public bool Sound { get; set; } = true;
 
         public static bool IsSupportedLocale(string? code) => code == EnglishLocale || code == PortugueseLocale;

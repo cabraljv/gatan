@@ -19,7 +19,7 @@
 | `Textures/UI/Resource_*.png` | Transparent Wood, Brick, Wool, Grain, and Ore HUD sprites |
 | `Textures/UI/Action_*.png` | Transparent gameplay and trade action sprites, including setup/build, development-card effects, bandit flow, and trade responses |
 | `Textures/UI/{Gatan_Logo,Cat_*,Paw_*,Menu_Window,Glyph_*,Bubble_Tail}.png` | "Patada" UI art drawn by `art/ui/patada/build.py` |
-| `Audio/*.wav` | Sound effects and sea ambience synthesized by `art/audio/build_sounds.py`; `name_1.wav` files are variants of `name` |
+| `Audio/*.wav` | Sound effects synthesized by `art/audio/build_sounds.py` and music by `art/audio/build_music.py`; `name_1.wav` files are variants of `name` |
 | `Runtime/SoundTheme.cs`, `Themes/GatanSounds.asset` | Sound names mapped to clips (`Camitan/Content/Rebuild Sound Theme`) |
 | `Editor/UiTexturePostprocessor.cs` | Import contract for `Textures/UI/`: sprites with mipmaps and trilinear filtering |
 | `Editor/CamitanModelPostprocessor.cs` | FBX import contract for everything under `Models/` and `Animations/` (the latter keeps legacy, uncompressed clips) |

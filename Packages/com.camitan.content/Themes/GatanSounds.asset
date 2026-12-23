@@ -31,6 +31,9 @@ MonoBehaviour:
   - name: lose
     clips:
     - {fileID: 8300000, guid: 1743a1addb96d1342beb492316b1deea, type: 3}
+  - name: music
+    clips:
+    - {fileID: 8300000, guid: 12d51e14fa2d4ee9af085de8fb837615, type: 3}
   - name: open
     clips:
     - {fileID: 8300000, guid: 98901d7e95d4c7a4cbbacd576a005772, type: 3}
@@ -62,9 +65,6 @@ MonoBehaviour:
   - name: village_done
     clips:
     - {fileID: 8300000, guid: 15ad71bb17fd677488b8c4a3eb0a8b5b, type: 3}
-  - name: waves
-    clips:
-    - {fileID: 8300000, guid: 7883b490ba413d345bab44d0d51ca999, type: 3}
   - name: whoosh
     clips:
     - {fileID: 8300000, guid: df4dda5fe84ccb348a691eb771557387, type: 3}

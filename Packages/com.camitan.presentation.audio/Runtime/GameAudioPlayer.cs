@@ -6,22 +6,22 @@ using UnityEngine;
 
 namespace Camitan.Presentation.Audio
 {
-    /// <summary>Plays cues from a <see cref="SoundTheme"/> through a small voice pool and loops the sea ambience.</summary>
+    /// <summary>Plays cues from a <see cref="SoundTheme"/> through a small voice pool and loops the background music.</summary>
     [DisallowMultipleComponent]
     public sealed class GameAudioPlayer : MonoBehaviour
     {
         private const int Voices = 10;
-        private const string AmbienceName = "waves";
+        private const string MusicName = "music";
         /// <summary>The same cue is not restarted within this time, so skipping events never stacks into noise.</summary>
         private const float RepeatSeconds = 0.05f;
 
         [SerializeField] private SoundTheme? theme;
         [SerializeField, Range(0f, 1f)] private float effectsVolume = 0.8f;
-        [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float musicVolume = 0.3f;
 
         private readonly List<AudioSource> voices = new List<AudioSource>();
         private readonly Dictionary<SoundCue, float> lastPlayed = new Dictionary<SoundCue, float>();
-        private AudioSource? ambience;
+        private AudioSource? music;
         private int nextVoice;
         private int variant;
         private bool soundEnabled = true;
@@ -40,11 +40,11 @@ namespace Camitan.Presentation.Audio
             {
                 soundEnabled = value;
                 if (!value) foreach (var voice in voices) voice.Stop();
-                UpdateAmbience();
+                UpdateMusic();
             }
         }
 
-        private void Start() => UpdateAmbience();
+        private void Start() => UpdateMusic();
 
         public void PlayEvent(GameEvent gameEvent, PlayerId listener) => Play(SoundCues.For(gameEvent, listener));
 
@@ -79,19 +79,19 @@ namespace Camitan.Presentation.Audio
             return voices[nextVoice];
         }
 
-        private void UpdateAmbience()
+        private void UpdateMusic()
         {
-            var clips = theme == null ? System.Array.Empty<AudioClip>() : theme.Clips(AmbienceName);
+            var clips = theme == null ? System.Array.Empty<AudioClip>() : theme.Clips(MusicName);
             if (!soundEnabled || clips.Length == 0)
             {
-                if (ambience != null) ambience.Stop();
+                if (music != null) music.Stop();
                 return;
             }
-            if (ambience == null) ambience = CreateSource();
-            ambience.clip = clips[0];
-            ambience.loop = true;
-            ambience.volume = ambienceVolume;
-            if (!ambience.isPlaying) ambience.Play();
+            if (music == null) music = CreateSource();
+            music.clip = clips[0];
+            music.loop = true;
+            music.volume = musicVolume;
+            if (!music.isPlaying) music.Play();
         }
 
         private AudioSource CreateSource()
