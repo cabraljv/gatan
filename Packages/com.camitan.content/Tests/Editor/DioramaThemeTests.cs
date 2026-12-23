@@ -44,8 +44,8 @@ namespace Camitan.Content.Tests
         {
             var theme = LoadTheme();
             var bounds = MeshOf(theme.GetTerrainVariants("Desert")[0])!.bounds;
-            Assert.That(bounds.extents.z, Is.EqualTo(0.975f).Within(0.01f), "Pointy-top: corners lie on the Z axis.");
-            Assert.That(bounds.extents.x, Is.EqualTo(0.975f * Mathf.Sqrt(3f) / 2f).Within(0.01f));
+            Assert.That(bounds.extents.z, Is.EqualTo(0.9975f).Within(0.002f), "Pointy-top: corners lie on the Z axis.");
+            Assert.That(bounds.extents.x, Is.EqualTo(0.9975f * Mathf.Sqrt(3f) / 2f).Within(0.002f));
             Assert.That(theme.TileTopHeight, Is.EqualTo(0.12f).Within(0.0001f));
         }
 
@@ -66,6 +66,57 @@ namespace Camitan.Content.Tests
         {
             var bounds = MeshOf(LoadTheme().Harbor!)!.bounds;
             Assert.That(bounds.center.x, Is.GreaterThan(0.1f));
+        }
+
+        [Test]
+        public void DiceThrowsAndTrayAreAssigned()
+        {
+            var theme = LoadTheme();
+            Assert.That(theme.DiceTray, Is.Not.Null);
+            Assert.That(theme.DiceThrows, Has.Length.GreaterThanOrEqualTo(4));
+            foreach (var throwModel in theme.DiceThrows)
+            {
+                var animation = throwModel.GetComponent<Animation>();
+                Assert.That(animation, Is.Not.Null, throwModel.name);
+                Assert.That(animation.clip.legacy, Is.True, "Throws are sampled by presentation, not an Animator.");
+                foreach (var die in new[] { "Die_A", "Die_B" })
+                    Assert.That(throwModel.transform.Find($"{die}/{die}_Mesh")?.GetComponent<MeshFilter>(), Is.Not.Null);
+            }
+        }
+
+        [Test]
+        public void DiceThrowsComeToRestFlatOnTheTrayWithFaceOneUp()
+        {
+            foreach (var throwModel in LoadTheme().DiceThrows)
+            {
+                var instance = Object.Instantiate(throwModel);
+                try
+                {
+                    var clip = instance.GetComponent<Animation>().clip;
+                    clip.SampleAnimation(instance, clip.length);
+                    foreach (var die in new[] { "Die_A", "Die_B" })
+                    {
+                        var mesh = instance.transform.Find($"{die}/{die}_Mesh");
+                        Assert.That(mesh.position.y, Is.EqualTo(0.1f).Within(0.001f), "Dice rest on the felt at y = 0.");
+                        var red = RedPipCenter(mesh);
+                        Assert.That(red.y - mesh.position.y, Is.GreaterThan(0.09f), $"{throwModel.name} {die} lands on 1.");
+                    }
+                }
+                finally
+                {
+                    Object.DestroyImmediate(instance);
+                }
+            }
+        }
+
+        private static Vector3 RedPipCenter(Transform mesh)
+        {
+            var data = mesh.GetComponent<MeshFilter>().sharedMesh;
+            var vertices = data.vertices;
+            var colors = data.colors;
+            var red = Enumerable.Range(0, vertices.Length).Where(i => colors[i].r > 0.5f && colors[i].g < 0.3f).ToArray();
+            Assert.That(red, Is.Not.Empty, "Face 1 has a red pip.");
+            return red.Aggregate(Vector3.zero, (sum, i) => sum + mesh.TransformPoint(vertices[i])) / red.Length;
         }
 
         private static Mesh MeshOf(GameObject model) => model.GetComponentInChildren<MeshFilter>()?.sharedMesh;

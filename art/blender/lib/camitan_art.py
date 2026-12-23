@@ -11,14 +11,18 @@ Conventions (Blender space, Z up, 1 unit = 1 Unity unit):
 import math
 import os
 import random
+import tempfile
+import time
+
+from contextlib import contextmanager
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 TILE_TOP = 0.12
 TILE_BOTTOM = -0.3
-TILE_RADIUS = 0.975
+TILE_RADIUS = 0.9975
 
 
 def srgb_to_linear(channel):
@@ -28,6 +32,17 @@ def srgb_to_linear(channel):
 def hex_color(value):
     value = value.lstrip("#")
     return tuple(int(value[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def fbm(x, y, scale=1.0, seed=0.0):
+    """Smooth deterministic noise in about [-1, 1] for painting and sculpting ground."""
+    p = Vector((x * scale + seed * 17.3, y * scale - seed * 9.1, seed * 3.7))
+    return noise.noise(p) + 0.5 * noise.noise(p * 2.1 + Vector((5.2, 1.3, 0.0)))
+
+
+def smoothstep(lo, hi, value):
+    t = max(0.0, min(1.0, (value - lo) / (hi - lo)))
+    return t * t * (3.0 - 2.0 * t)
 
 
 def shade(color, factor):
@@ -86,7 +101,40 @@ PALETTE = {
     "flower_yellow": hex_color("f2d14b"),
     "flower_white": hex_color("f5f2ea"),
     "hay": hex_color("e2bd5c"),
+    "brass": hex_color("c9a24a"),
     "accent": hex_color("d0d0d0"),
+    "moss": hex_color("6f9440"),
+    "pine_tip": hex_color("6aa84f"),
+    "leaf_dark": hex_color("2c6b33"),
+    "leaf_gold": hex_color("c9b23c"),
+    "birch": hex_color("e6e0d0"),
+    "birch_leaf": hex_color("a3bf4a"),
+    "path": hex_color("c2a26c"),
+    "soil": hex_color("8a6238"),
+    "sprout": hex_color("8db946"),
+    "stubble": hex_color("d9bd72"),
+    "clay_light": hex_color("dc8a58"),
+    "clay_cream": hex_color("e6bd8c"),
+    "brick": hex_color("b9512f"),
+    "rock_light": hex_color("b4b6b8"),
+    "rock_warm": hex_color("9a8f84"),
+    "sandstone": hex_color("d99a5b"),
+    "sandstone_dark": hex_color("b06f3f"),
+    "sandstone_light": hex_color("efc48a"),
+    "bone": hex_color("efe8d6"),
+    "water": hex_color("3f9fb8"),
+    "water_light": hex_color("8fd3dc"),
+    "stone_light": hex_color("d2c9b6"),
+    "slate": hex_color("5a5f6e"),
+    "iron": hex_color("4a4d55"),
+    "gold": hex_color("e8b83a"),
+    "rope": hex_color("c7a86b"),
+    "scarf": hex_color("a3262f"),
+    "scarf_dark": hex_color("74182a"),
+    "fur": hex_color("6d6a74"),
+    "fur_dark": hex_color("4a4852"),
+    "ear_pink": hex_color("d98a86"),
+    "thatch": hex_color("c9a255"),
 }
 
 ACCENT_PREVIEW = hex_color("c8463c")
@@ -96,6 +144,14 @@ def color(name):
     return PALETTE[name]
 
 
+def _rank(sequence, key):
+    """Sorts a BMesh sequence by any comparable key (BMesh itself only accepts numbers)."""
+    sequence.index_update()
+    order = {item.index: rank for rank, item in enumerate(sorted(sequence, key=key))}
+    sequence.sort(key=lambda item: order[item.index])
+    sequence.index_update()
+
+
 class MeshBuilder:
     """Accumulates colored primitives into one bmesh."""
 
@@ -103,6 +159,28 @@ class MeshBuilder:
         self.bm = bmesh.new()
         self.layer = self.bm.loops.layers.float_color.new("Col")
         self.rng = random.Random(seed)
+        self.frame = Matrix.Identity(4)
+        self.height = None
+
+    # -- local frames ---------------------------------------------------------
+    @contextmanager
+    def at(self, location, rotation_z=0.0, tilt=(0.0, 0.0), scale=1.0):
+        """Every primitive inside the block is placed relative to this frame."""
+        previous = self.frame
+        self.frame = previous @ self._local(location, rotation_z, (scale,) * 3, tilt)
+        try:
+            yield self
+        finally:
+            self.frame = previous
+
+    def ground(self, p):
+        """Point on the sculpted tile surface under p (tile space)."""
+        lift = self.height(p[0], p[1]) if self.height else 0.0
+        return Vector((p[0], p[1], TILE_TOP + lift))
+
+    def tone(self, col, amount=0.06):
+        """Palette color with a small random value shift, so repeated parts never look stamped."""
+        return shade(col, 1.0 + self.rng.uniform(-amount, amount))
 
     # -- painting ---------------------------------------------------------
     def _paint(self, faces, col, top=None, accent=False, accent_top=None):
@@ -118,12 +196,11 @@ class MeshBuilder:
         for loop in face.loops:
             loop[self.layer] = linear
 
-    @staticmethod
-    def _faces(result):
-        return {face for vert in result["verts"] for face in vert.link_faces}
+    def _matrix(self, location, rotation_z=0.0, scale=(1.0, 1.0, 1.0), tilt=(0.0, 0.0)):
+        return self.frame @ self._local(location, rotation_z, scale, tilt)
 
     @staticmethod
-    def _matrix(location, rotation_z=0.0, scale=(1.0, 1.0, 1.0), tilt=(0.0, 0.0)):
+    def _local(location, rotation_z=0.0, scale=(1.0, 1.0, 1.0), tilt=(0.0, 0.0)):
         return (Matrix.Translation(Vector(location))
                 @ Matrix.Rotation(rotation_z, 4, "Z")
                 @ Matrix.Rotation(tilt[0], 4, "X")
@@ -131,11 +208,20 @@ class MeshBuilder:
                 @ Matrix.Diagonal(Vector((scale[0], scale[1], scale[2], 1.0))))
 
     # -- primitives ---------------------------------------------------------
-    def box(self, location, size, col, rotation_z=0.0, top=None, accent=False, accent_top=None, tilt=(0.0, 0.0)):
-        """Axis-aligned box whose base is centered on location."""
+    def box(self, location, size, col, rotation_z=0.0, top=None, accent=False, accent_top=None, tilt=(0.0, 0.0),
+            bevel=2):
+        """Axis-aligned box whose base is centered on location; bevel=0 keeps tiny parts at 12 triangles."""
         matrix = self._matrix(location, rotation_z, size, tilt) @ Matrix.Translation((0.0, 0.0, 0.5))
         result = bmesh.ops.create_cube(self.bm, size=1.0, matrix=matrix)
-        self._paint(self._faces(result), col, top, accent, accent_top)
+        faces = self._faces(result)
+        # Seed the original loops before bevel so replacement inset faces inherit color, too.
+        self._paint(faces, col, top, accent, accent_top)
+        if not bevel:
+            return
+        edges = dict.fromkeys(edge for face in faces for edge in face.edges)
+        bevel = bmesh.ops.bevel(self.bm, geom=list(edges), offset=min(0.006, min(size) * 0.18),
+                                segments=bevel, affect="EDGES", clamp_overlap=True)
+        self._paint([f for f in faces if f.is_valid] + list(bevel["faces"]), col, top, accent, accent_top)
 
     def cylinder(self, location, radius, height, col, segments=8, radius_top=None, top=None,
                  rotation_z=0.0, scale_xy=(1.0, 1.0), accent=False, accent_top=None, tilt=(0.0, 0.0)):
@@ -183,68 +269,245 @@ class MeshBuilder:
             for face in created[2:4]:
                 self._fill(face, gable_col)
 
-    def hex_tile(self, top_col, side_col, top_variation=0.06, rim_col=None, bumps=0.0):
-        """Pointy-top hex slab with a subdivided, color-varied top surface."""
-        rings = 3
-        corners = [(math.cos(math.radians(30 + 60 * k)), math.sin(math.radians(30 + 60 * k))) for k in range(6)]
+    # -- freeform geometry ----------------------------------------------------
+    def face(self, points, col, accent=False):
+        """One polygon, counter-clockwise when seen from outside."""
+        face = self.bm.faces.new([self.bm.verts.new(self.frame @ Vector(p)) for p in points])
+        self._fill(face, col, 0.0 if accent else 1.0)
+        return face
+
+    def leaf(self, points, col):
+        """Thin polygon visible from both sides: fronds, reeds, cloth."""
+        self.face(points, col)
+        points = [Vector(p) for p in points]
+        normal = (points[1] - points[0]).cross(points[2] - points[0]).normalized() * 0.0012
+        self.face([p - normal for p in reversed(points)], shade(col, 0.82))
+
+    def loft(self, rings, cols, accent=False, cap_start=None, cap_end=None, closed=True):
+        """Skins consecutive rings of points. A list in cols paints band by band; entries may be functions of the segment index."""
+        verts = [[self.bm.verts.new(self.frame @ Vector(p)) for p in ring] for ring in rings]
+        count = len(rings[0])
+        for level in range(len(rings) - 1):
+            col = cols[level] if isinstance(cols, list) else cols
+            for k in range(count if closed else count - 1):
+                j = (k + 1) % count
+                quad = (verts[level][k], verts[level][j], verts[level + 1][j], verts[level + 1][k])
+                face = self.bm.faces.new(quad)
+                self._fill(face, col(k) if callable(col) else col, 0.0 if accent else 1.0)
+        if cap_start is not None:
+            self._fill(self.bm.faces.new(list(reversed(verts[0]))), cap_start, 0.0 if accent else 1.0)
+        if cap_end is not None:
+            self._fill(self.bm.faces.new(verts[-1]), cap_end, 0.0 if accent else 1.0)
+
+    def lathe(self, location, profile, cols, segments=12, wobble=None, accent=False, cap_start=None, cap_end=None,
+              rotation_z=0.0):
+        """Revolves (radius, z) pairs; wobble(angle, level) scales the radius for folds and irregular outlines."""
+        rings = []
+        for level, (radius, z) in enumerate(profile):
+            ring = []
+            for k in range(segments):
+                angle = rotation_z + math.tau * k / segments
+                r = max(radius, 0.0004) * (wobble(angle, level) if wobble else 1.0)
+                ring.append(Vector(location) + Vector((math.cos(angle) * r, math.sin(angle) * r, z)))
+            rings.append(ring)
+        self.loft(rings, cols, accent=accent, cap_start=cap_start, cap_end=cap_end)
+
+    def rod(self, start, end, radius, col, segments=5, radius_end=None, cap=None, accent=False):
+        """Cylinder between two points: logs, ropes, poles, limbs."""
+        self.tube([start, end], radius, col, segments, radius_end, cap, accent)
+
+    def tube(self, points, radius, col, segments=5, radius_end=None, cap=None, accent=False):
+        points = [Vector(p) for p in points]
+        radius_end = radius if radius_end is None else radius_end
+        rings = []
+        for i, p in enumerate(points):
+            axis = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            side = axis.cross(Vector((0.0, 0.0, 1.0)) if abs(axis.z) < 0.9 else Vector((0.0, 1.0, 0.0))).normalized()
+            up = side.cross(axis)
+            r = radius + (radius_end - radius) * i / (len(points) - 1)
+            rings.append([p + (side * math.cos(math.tau * k / segments) - up * math.sin(math.tau * k / segments)) * r
+                          for k in range(segments)])
+        self.loft(rings, col, accent=accent, cap_start=cap or col, cap_end=cap or col)
+
+    def beam(self, start, end, width, depth, col, accent=False, up=(0.0, 0.0, 1.0)):
+        """Square timber between two points; width is horizontal, depth along `up`."""
+        start, end = Vector(start), Vector(end)
+        axis = (end - start).normalized()
+        side = axis.cross(Vector(up)).normalized() * width * 0.5
+        lift = side.cross(axis).normalized() * depth * 0.5
+        rings = [[p - side + lift, p + side + lift, p + side - lift, p - side - lift] for p in (start, end)]
+        self.loft(rings, col, accent=accent, cap_start=col, cap_end=col)
+
+    def panel(self, outline, depth, col, y=0.0, accent=False, side=None):
+        """Plate from an (x, z) outline, counter-clockwise from the front, facing local +Y."""
+        front = [(-x, y + depth, z) for x, z in outline]
+        back = [(-x, y, z) for x, z in outline]
+        self.face(front, col, accent)
+        for i in range(len(outline)):
+            j = (i + 1) % len(outline)
+            self.face((front[j], front[i], back[i], back[j]), side or col, accent)
+
+    def prism(self, outline, z0, z1, col, top=None, accent=False):
+        """Vertical extrusion of a counter-clockwise (x, y) outline."""
+        low = [(x, y, z0) for x, y in outline]
+        high = [(x, y, z1) for x, y in outline]
+        self.face(high, top or col, accent)
+        for i in range(len(outline)):
+            j = (i + 1) % len(outline)
+            self.face((low[i], low[j], high[j], high[i]), col, accent)
+
+    def shingles(self, bottom_a, bottom_b, top_b, top_a, rows, columns, col, thickness=0.006, accent=True,
+                 variation=0.075):
+        """Covers a sloped quad (or triangle when top_a == top_b) with staggered, overlapping shingles."""
+        a, c, d, e = (Vector(p) for p in (bottom_a, bottom_b, top_b, top_a))
+        normal = (c - a).cross(e - a).normalized()
+
+        def at(u, v):
+            return (a.lerp(c, u)).lerp(e.lerp(d, u), v)
+
+        self.face([a, c, d] if (d - e).length < 1e-5 else [a, c, d, e], shade(col, 0.6), accent)  # no see-through gaps
+        for row in range(rows):
+            v0, v1 = row / rows, (row + 1) / rows
+            width = (at(1.0, v0) - at(0.0, v0)).length / max((c - a).length, 1e-6)
+            count = max(1, round(columns * width))
+            stagger = 0.5 if row % 2 else 0.0
+            edges = [0.0] + [(k + stagger) / count for k in range(count + 1) if 0.0 < (k + stagger) / count < 1.0] + [1.0]
+            for u0, u1 in zip(edges, edges[1:]):
+                tone = self.tone(col, variation)
+                raised = normal * thickness * self.rng.uniform(0.85, 1.2)
+                p0, p1 = at(u0, v0) + raised, at(u1, v0) + raised
+                q0, q1 = at(u0, v1) + normal * thickness * 0.15, at(u1, v1) + normal * thickness * 0.15
+                if (q1 - q0).length < 1e-4:
+                    self.face((p0, p1, q1), tone, accent)
+                else:
+                    self.face((p0, p1, q1, q0), tone, accent)
+                self.face((at(u0, v0), at(u1, v0), p1, p0), shade(tone, 0.72), accent)
+
+    def star_cone(self, location, radius, height, col, points=7, droop=0.0, rotation_z=0.0, tip=None, notch=0.68):
+        """Scalloped cone whose spokes droop: one layer of conifer boughs, lighter on the outer tips."""
+        origin = Vector(location)
+        apex = origin + Vector((0.0, 0.0, height))
+        ring = []
+        for k in range(points * 2):
+            angle = rotation_z + math.pi * k / points
+            out = k % 2 == 0
+            r = radius * (self.rng.uniform(0.9, 1.1) if out else notch)
+            ring.append(origin + Vector((math.cos(angle) * r, math.sin(angle) * r, -droop if out else 0.0)))
+        under = shade(col, 0.55)
+        for k in range(points * 2):
+            j = (k + 1) % (points * 2)
+            mid_a, mid_b = apex.lerp(ring[k], 0.6), apex.lerp(ring[j], 0.6)
+            face_tone = self.tone(col, 0.07)
+            self.face((apex, mid_a, mid_b), face_tone)
+            self.face((mid_a, ring[k], ring[j], mid_b), self.tone(tip or col, 0.07))
+            self.face((origin, ring[j], ring[k]), under)
+
+    def blob(self, location, radius, low, high, scale=(1.0, 1.0, 1.0), subdivisions=1, jitter=0.12, rotation_z=0.0):
+        """Faceted foliage or wool lump graded from `low` underneath to `high` on top."""
+        matrix = self._matrix(location, rotation_z, scale)
+        result = bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=radius, matrix=matrix)
+        for vert in result["verts"]:
+            vert.co += Vector([self.rng.uniform(-jitter, jitter) * radius for _ in range(3)]) * self.frame.median_scale
+        for face in self._faces(result):
+            face.normal_update()
+            self._fill(face, self.tone(mix(low, high, min(1.0, max(0.0, face.normal.z * 0.62 + 0.45))), 0.035))
+
+    def boulder(self, location, size, col, scale=(1.0, 0.85, 0.65), points=13, top=None, rotation_z=0.0):
+        """Angular rock: the convex hull of points on a squashed sphere, lit from above by its palette."""
+        matrix = self._matrix(location, rotation_z, scale)
+        verts = []
+        for i in range(points):
+            z = 1.0 - 2.0 * (i + 0.5) / points
+            angle = i * 2.39996 + self.rng.uniform(-0.5, 0.5)
+            r = math.sqrt(1.0 - z * z)
+            p = Vector((math.cos(angle) * r, math.sin(angle) * r, z)) * size * self.rng.uniform(0.82, 1.08)
+            verts.append(self.bm.verts.new(matrix @ p))
+        hull = bmesh.ops.convex_hull(self.bm, input=verts, use_existing_faces=False)
+        loose = [v for v in hull["geom_interior"] if isinstance(v, bmesh.types.BMVert)]
+        for face in self._faces({"verts": [v for v in verts if v not in loose]}):
+            face.normal_update()
+            up = face.normal.z
+            base = top if (top is not None and up > 0.62) else col
+            self._fill(face, self.tone(shade(base, 0.86 + 0.2 * max(up, 0.0)), 0.05))
+        bmesh.ops.delete(self.bm, geom=loose, context="VERTS")
+
+    @staticmethod
+    def _faces(result):
+        """Faces touching the given verts in a stable order, so seeded colors stay reproducible."""
+        seen = {}
+        for vert in result["verts"]:
+            for face in vert.link_faces:
+                seen.setdefault(face, None)
+        return list(seen)
+
+    # -- tile slab --------------------------------------------------------------
+    def hex_slab(self, paint, height, side_cols, lip_col, rings=12):
+        """Pointy-top slab: a finely triangulated, painted and sculpted top over layered soil sides.
+
+        paint(x, y, rng) returns a face color; height(x, y) returns the lift above TILE_TOP and must be 0 at
+        the rim. side_cols lists the strata from the turf down.
+        """
+        self.height = height
+        corners = [Vector((math.cos(math.radians(30 + 60 * k)), math.sin(math.radians(30 + 60 * k)))) for k in range(6)]
         grid = {}
 
         def vertex(ring, k, i):
-            key = (ring, k, i) if ring else (0, 0, 0)
-            if ring and i == ring:
+            if ring == 0:
+                key = (0, 0, 0)
+            elif i == ring:
                 key = (ring, (k + 1) % 6, 0)
-            if key in grid:
-                return grid[key]
-            r = TILE_RADIUS * ring / rings
-            a = corners[key[1]]
-            b = corners[(key[1] + 1) % 6]
-            t = key[2] / ring if ring else 0.0
-            x = (a[0] + (b[0] - a[0]) * t) * r
-            y = (a[1] + (b[1] - a[1]) * t) * r
-            z = TILE_TOP
-            if 0 < ring < rings and bumps > 0.0:
-                z += self.rng.uniform(0.0, bumps)
-            grid[key] = self.bm.verts.new((x, y, z))
+            else:
+                key = (ring, k, i)
+            if key not in grid:
+                r = TILE_RADIUS * key[0] / rings
+                t = key[2] / key[0] if key[0] else 0.0
+                p = corners[key[1]].lerp(corners[(key[1] + 1) % 6], t) * r
+                if 0 < key[0] < rings:  # break up the regular lattice
+                    p += Vector((self.rng.uniform(-1, 1), self.rng.uniform(-1, 1))) * 0.16 / rings
+                lift = height(p.x, p.y) if key[0] < rings else 0.0
+                grid[key] = self.bm.verts.new((p.x, p.y, TILE_TOP + lift))
             return grid[key]
 
-        top_faces = []
         for ring in range(1, rings + 1):
             for k in range(6):
                 for i in range(ring):
-                    outer_a = vertex(ring, k, i)
-                    outer_b = vertex(ring, k, i + 1)
-                    inner_a = vertex(ring - 1, k, i) if ring > 1 else vertex(0, 0, 0)
-                    top_faces.append(self.bm.faces.new((inner_a, outer_a, outer_b)))
+                    outer_a, outer_b = vertex(ring, k, i), vertex(ring, k, i + 1)
+                    inner_a = vertex(ring - 1, k, i)
+                    triangles = [(inner_a, outer_a, outer_b)]
                     if i < ring - 1:
-                        inner_b = vertex(ring - 1, k, i + 1)
-                        top_faces.append(self.bm.faces.new((inner_a, outer_b, inner_b)))
-        rim = [vertex(rings, k, i) for k in range(6) for i in range(rings)]
-        lip = [self.bm.verts.new((v.co.x, v.co.y, TILE_TOP - 0.035)) for v in rim]
-        bottom = [self.bm.verts.new((v.co.x * 0.94, v.co.y * 0.94, TILE_BOTTOM)) for v in rim]
-        lip_faces = []
-        side_faces = []
-        count = len(rim)
-        for i in range(count):
-            j = (i + 1) % count
-            lip_faces.append(self.bm.faces.new((rim[j], rim[i], lip[i], lip[j])))
-            side_faces.append(self.bm.faces.new((lip[j], lip[i], bottom[i], bottom[j])))
-        bottom_face = self.bm.faces.new(list(reversed(bottom)))
-        for face in side_faces + [bottom_face]:
-            self._fill(face, side_col)
-        for face in top_faces:
-            self._fill(face, shade(top_col, 1.0 + self.rng.uniform(-top_variation, top_variation)))
-        for face in lip_faces:
-            self._fill(face, rim_col if rim_col is not None else top_col)
+                        triangles.append((inner_a, outer_b, vertex(ring - 1, k, i + 1)))
+                    for triangle in triangles:
+                        face = self.bm.faces.new(triangle)
+                        center = face.calc_center_median()
+                        self._fill(face, paint(center.x, center.y, self.rng))
 
-    def ground_patch(self, location, radius, col, segments=7, height=0.006, scale_xy=(1.0, 1.0), rotation_z=0.0):
-        self.cylinder(location, radius, height, col, segments=segments, scale_xy=scale_xy, rotation_z=rotation_z)
+        rim = [vertex(rings, k, i) for k in range(6) for i in range(rings)]
+        count = len(rim)
+        # Turf hangs unevenly over the strata; everything below is recessed so the outline stays exact.
+        def ring_at(inset, depth, wave=0.0):
+            return [self.bm.verts.new((v.co.x * inset, v.co.y * inset, depth + self.rng.uniform(-wave, wave)))
+                    for v in rim]
+
+        turf = ring_at(1.0, TILE_TOP - 0.034, 0.012)
+        bands = [(turf, lip_col), ([self.bm.verts.new((v.co.x * 0.985, v.co.y * 0.985, v.co.z)) for v in turf],
+                                   shade(side_cols[0], 0.6))]
+        for index, col in enumerate(side_cols[:-1]):
+            bands.append((ring_at(0.98 - 0.006 * index, 0.045 - 0.045 * index, 0.01), col))
+        bands.append((ring_at(0.94, TILE_BOTTOM), side_cols[-1]))
+        previous = rim
+        for current, col in bands:
+            for i in range(len(rim)):
+                j = (i + 1) % len(rim)
+                self._fill(self.bm.faces.new((previous[j], previous[i], current[i], current[j])), self.tone(col, 0.08))
+            previous = current
+        self._fill(self.bm.faces.new(list(reversed(previous))), side_cols[-1])
 
     def merge_mesh(self, mesh, matrix, col, accent=False):
         temp = bmesh.new()
         temp.from_mesh(mesh)
         bmesh.ops.transform(temp, matrix=matrix, verts=temp.verts)
         temp.verts.index_update()
-        mapping = [self.bm.verts.new(v.co) for v in temp.verts]
+        mapping = [self.bm.verts.new(self.frame @ v.co) for v in temp.verts]
         created = []
         for face in temp.faces:
             try:
@@ -259,6 +522,9 @@ class MeshBuilder:
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0001)
         if scale != 1.0:
             bmesh.ops.scale(self.bm, vec=(scale, scale, scale), verts=self.bm.verts)
+        # Bevels allocate elements in memory order; a canonical order keeps regenerated FBX files identical.
+        _rank(self.bm.verts, lambda v: tuple(round(c, 5) for c in v.co))
+        _rank(self.bm.faces, lambda f: tuple(sorted(v.index for v in f.verts)))
         mesh = bpy.data.meshes.new(name)
         self.bm.to_mesh(mesh)
         self.bm.free()
@@ -294,11 +560,14 @@ def clear_scene():
 
 def export_fbx(obj, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # A dot-prefixed sibling stays on the same volume and is ignored by Unity's importer.
+    handle, pending = tempfile.mkstemp(prefix=".camitan-", suffix=".fbx", dir=os.path.dirname(path))
+    os.close(handle)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.export_scene.fbx(
-        filepath=path,
+        filepath=pending,
         use_selection=True,
         object_types={"MESH"},
         apply_scale_options="FBX_SCALE_ALL",
@@ -312,6 +581,25 @@ def export_fbx(obj, path):
         bake_anim=False,
         use_metadata=False,
     )
+    replace_file(pending, path)
+
+
+def replace_file(pending, path):
+    """Publish a complete asset, allowing Windows preview/import handles to close."""
+    for attempt in range(30):
+        try:
+            os.replace(pending, path)
+            return
+        except PermissionError:
+            if attempt == 29:
+                raise
+            time.sleep(0.1)
+
+
+def match_unity_normals(obj, angle_degrees=35.0):
+    """Shade like the Unity import contract (normals calculated at 35 degrees), for truthful review renders."""
+    obj.data.shade_smooth()
+    obj.data.set_sharp_from_angle(angle=math.radians(angle_degrees))
 
 
 def preview_material():
@@ -337,6 +625,7 @@ def preview_material():
     links.new(invert.outputs[0], accent.inputs["Factor"])
     links.new(attr.outputs["Color"], accent.inputs["A"])
     links.new(accent.outputs["Result"], bsdf.inputs["Base Color"])
+    material.use_backface_culling = True  # Camitan/ToonLit culls back faces, so reviews must show flipped ones as holes
     return material
 
 
@@ -386,5 +675,8 @@ def frame_camera(camera, objects, yaw_degrees=-35.0, pitch_degrees=38.0, margin=
 
 def render(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    bpy.context.scene.render.filepath = path
+    # Write a fresh file first; image previewers may still hold the previous PNG open.
+    pending = path + ".pending.png"
+    bpy.context.scene.render.filepath = pending
     bpy.ops.render.render(write_still=True)
+    replace_file(pending, path)

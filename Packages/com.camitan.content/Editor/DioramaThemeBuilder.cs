@@ -17,6 +17,7 @@ namespace Camitan.Content.Editor
         private const string WaterMaterialPath = MaterialsFolder + "/DioramaWater.mat";
         private const string TerrainFolder = CamitanModelPostprocessor.ModelsRoot + "Terrain/";
         private const string PiecesFolder = CamitanModelPostprocessor.ModelsRoot + "Pieces/";
+        private const string DiceFolder = CamitanModelPostprocessor.AnimationsRoot + "Dice/";
 
         private static readonly string[] Terrains = { "Forest", "Pasture", "Fields", "Hills", "Mountains", "Desert" };
         private static readonly int[] Numbers = { 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 };
@@ -62,6 +63,14 @@ namespace Camitan.Content.Editor
             }
             theme.Configure(terrains.ToArray(), tokens.ToArray(), Piece("Settlement"), Piece("City"), Piece("Road"),
                 Piece("Bandit"), Piece("Harbor"), modelMaterial, waterMaterial, resources);
+            var throws = new List<GameObject>();
+            for (var index = 0; ; index++)
+            {
+                var diceThrow = AssetDatabase.LoadAssetAtPath<GameObject>($"{DiceFolder}DiceThrow_{index}.fbx");
+                if (diceThrow == null) break;
+                throws.Add(diceThrow);
+            }
+            theme.ConfigureDice(Piece("DiceTray"), throws.ToArray());
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();
             Debug.Log($"Camitan: rebuilt {ThemePath}.");

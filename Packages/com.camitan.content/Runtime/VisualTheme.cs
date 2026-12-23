@@ -47,6 +47,12 @@ namespace Camitan.Content
         [SerializeField] private GameObject? bandit;
         [SerializeField] private GameObject? harbor;
 
+        [Header("Dice")]
+        [SerializeField, Tooltip("Felt tray the throws land in; its pivot is on the felt.")]
+        private GameObject? diceTray;
+        [SerializeField, Tooltip("Baked two-dice throws (legacy clip, Die_A/Die_B roots); every clip lands on face 1.")]
+        private GameObject[] diceThrows = Array.Empty<GameObject>();
+
         [Header("Materials")]
         [SerializeField, Tooltip("Vertex-colored toon material; its _AccentColor tints accent faces.")]
         private Material? modelMaterial;
@@ -69,6 +75,8 @@ namespace Camitan.Content
         public GameObject? Road => road;
         public GameObject? Bandit => bandit;
         public GameObject? Harbor => harbor;
+        public GameObject? DiceTray => diceTray;
+        public GameObject[] DiceThrows => diceThrows;
         public Material? ModelMaterial => modelMaterial;
         public Material? WaterMaterial => waterMaterial;
         public float WaterHeight => waterHeight;
@@ -114,6 +122,13 @@ namespace Camitan.Content
             modelMaterial = model;
             waterMaterial = water;
             resourceColors = resources ?? throw new ArgumentNullException(nameof(resources));
+        }
+
+        /// <summary>Editor/test hook used by the theme builder to populate the dice tray and throws.</summary>
+        public void ConfigureDice(GameObject? tray, GameObject[] throws)
+        {
+            diceTray = tray;
+            diceThrows = throws ?? throw new ArgumentNullException(nameof(throws));
         }
     }
 }

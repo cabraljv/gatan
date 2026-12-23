@@ -1,7 +1,11 @@
 """Generate every Camitan model, export FBX into com.camitan.content, and render review PNGs.
 
 Run (from the repository root):
-  blender --background --factory-startup --python art/blender/build_all.py -- [--only NAME] [--no-render] [--no-export]
+  blender --background --factory-startup --python art/blender/build_all.py -- [--only NAME[,NAME...]] [--no-render] [--no-export]
+      [--no-preview] [--compose]
+
+Models are independent, so several `--only` runs may work side by side; finish with `--compose`, which only
+rebuilds the contact sheet (from the per-model frames) and the board preview.
 
 Outputs:
   Packages/com.camitan.content/Models/Terrain/Tile_<Terrain>_<n>.fbx
@@ -31,7 +35,9 @@ RENDER_DIR = os.path.join(ROOT, "art", "renders")
 
 def parse_args():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    only = args[args.index("--only") + 1] if "--only" in args else None
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    if "--compose" in args:
+        return [], True, False, True
     return only, "--no-render" not in args, "--no-export" not in args, "--no-preview" not in args
 
 
@@ -45,6 +51,10 @@ def catalog():
         yield f"NumberToken_{number}", "Pieces", (lambda n=number: pieces.build_number_token(n))
 
 
+FRONTED = ("Settlement", "City", "Bandit")
+TURNTABLES = ("Settlement", "City", "Bandit", "Harbor")
+
+
 def produce(name, folder, builder, do_render, do_export):
     art.clear_scene()
     obj = builder()
@@ -53,10 +63,23 @@ def produce(name, folder, builder, do_render, do_export):
     if do_export:
         art.export_fbx(obj, os.path.join(MODELS_DIR, folder, name + ".fbx"))
     if do_render:
+        art.match_unity_normals(obj)
         obj.data.materials.append(art.preview_material())
         camera = art.setup_render(384)
-        art.frame_camera(camera, [obj])
+        # Pieces with a front are reviewed from the side the board turns toward the player.
+        yaw = 145.0 if name in FRONTED else 0.0 if name.startswith("NumberToken") else -35.0
+        art.frame_camera(camera, [obj], yaw_degrees=yaw, margin=0.95)
         art.render(os.path.join(RENDER_DIR, "models", name + ".png"))
+        if name in TURNTABLES:
+            frames = []
+            for index in range(4):
+                frame = f"{name}_Review_{index}"
+                art.frame_camera(camera, [obj], yaw_degrees=145 + 90 * index, margin=0.95)
+                art.render(os.path.join(RENDER_DIR, "models", frame + ".png"))
+                frames.append(frame)
+            contact_sheet(frames, os.path.join(RENDER_DIR, name.lower() + "-turntable.png"), columns=4)
+            for frame in frames:
+                os.remove(os.path.join(RENDER_DIR, "models", frame + ".png"))
     print(f"[camitan-art] {folder}/{name}: {len(obj.data.polygons)} faces")
 
 
@@ -84,12 +107,14 @@ def board_preview():
     for name, (x, y) in pieces_layout:
         obj = pieces.BUILDERS[name]()
         obj.location = (x, y, art.TILE_TOP)
+        obj.rotation_euler = (0.0, 0.0, math.pi)  # fronts face the camera, as on the real board
         objects.append(obj)
     road = pieces.build_road()
     road.location = (math.sqrt(3) / 4, 0.75, art.TILE_TOP)
     road.rotation_euler = (0.0, 0.0, math.radians(-30))
     objects.append(road)
     for obj in objects:
+        art.match_unity_normals(obj)
         obj.data.materials.append(material)
     bpy.ops.mesh.primitive_plane_add(size=40, location=(0.0, 0.0, 0.0))
     water = bpy.context.object
@@ -98,7 +123,7 @@ def board_preview():
     water_material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.05, 0.25, 0.4, 1.0)
     water.data.materials.append(water_material)
     camera = art.setup_render(1024)
-    art.frame_camera(camera, objects, yaw_degrees=0.0, pitch_degrees=50.0, margin=1.0)
+    art.frame_camera(camera, objects, yaw_degrees=0.0, pitch_degrees=50.0, margin=0.8)
     art.render(os.path.join(RENDER_DIR, "board-preview.png"))
 
 
@@ -121,23 +146,25 @@ def contact_sheet(names, path, columns=6):
         sheet[row * height:(row + 1) * height, col * width:(col + 1) * width] = frame
     out = bpy.data.images.new("ContactSheet", columns * width, rows * height, alpha=True)
     out.pixels[:] = sheet.ravel()
-    out.filepath_raw = path
+    pending = path + ".pending.png"
+    out.filepath_raw = pending
     out.file_format = "PNG"
     out.save()
+    art.replace_file(pending, path)
 
 
 def main():
     only, do_render, do_export, do_preview = parse_args()
-    produced = []
+    names = []
     for name, folder, builder in catalog():
-        if only and only not in name:
-            continue
-        produce(name, folder, builder, do_render, do_export)
-        produced.append(name)
-    if do_render and produced:
-        contact_sheet(produced, os.path.join(RENDER_DIR, "models-contact-sheet.png"))
-    if do_render and do_preview and not only:
-        board_preview()
+        names.append(name)
+        if only is None or any(part in name for part in only):
+            produce(name, folder, builder, do_render, do_export)
+    # Partial runs only refresh their own frames; the full set is composed at the end.
+    if do_render and not only:
+        contact_sheet(names, os.path.join(RENDER_DIR, "models-contact-sheet.png"))
+        if do_preview:
+            board_preview()
 
 
 main()

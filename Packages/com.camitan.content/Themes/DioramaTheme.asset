@@ -70,6 +70,12 @@ MonoBehaviour:
   road: {fileID: 919132149155446097, guid: 8e6d3b048a05df340aceb0869c74173d, type: 3}
   bandit: {fileID: 919132149155446097, guid: d1b826eebac32f14b89fbf2a1499e3c9, type: 3}
   harbor: {fileID: 919132149155446097, guid: 9e978967ef840374bbb19c83a3c6b057, type: 3}
+  diceTray: {fileID: 919132149155446097, guid: d039a7196fefd2c4488247b054bda240, type: 3}
+  diceThrows:
+  - {fileID: 919132149155446097, guid: da8a0ae191fdf614dad2d58bf00f2a1f, type: 3}
+  - {fileID: 919132149155446097, guid: 8a8064b3e46786046be4217c228b4b1a, type: 3}
+  - {fileID: 919132149155446097, guid: 93bff903e4b64ec4c97d4e69edc7de5d, type: 3}
+  - {fileID: 919132149155446097, guid: 453b17ab8a5541f45983d7c9208435a8, type: 3}
   modelMaterial: {fileID: 2100000, guid: 75b57ea2c917ad74389787c20654bd02, type: 2}
   waterMaterial: {fileID: 2100000, guid: e78178cdb85caf14b83eaa5b1be00e44, type: 2}
   waterHeight: -0.02
