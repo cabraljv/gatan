@@ -1,11 +1,11 @@
 # Camitan — Game Design Overview
 
 - Status: Draft v1
-- Last updated: 2026-10-15
+- Last updated: 2026-12-23
 
 ## Vision
 
-Camitan is a turn-based, hex-board strategy game in the tradition of classic resource-trading board games (Catan is the primary design reference). The board is a living 2.5D diorama: when dice are rolled, little characters walk out and chop wood, mine ore, and herd sheep; when something is built, it rises out of the ground. The lighting and camera language take inspiration from Civilization VI, while the art itself is a stylized diorama that can be produced by code (see [03-art-and-animation.md](03-art-and-animation.md)).
+Gatan (code name Camitan, see [ADR 0018](../adr/0018-gatan-sticker-ui.md)) is a turn-based, hex-board strategy game about cats, in the tradition of classic resource-trading board games (Catan is the primary design reference). The board is a living 2.5D diorama: when dice are rolled, little characters walk out and chop wood, mine ore, and herd sheep; when something is built, it rises out of the ground. The lighting and camera language take inspiration from Civilization VI, while the art itself is a stylized diorama that can be produced by code (see [03-art-and-animation.md](03-art-and-animation.md)).
 
 ## Pillars
 
@@ -61,4 +61,4 @@ Game mechanics are referenced, but the brand, art, text, and specific naming of 
 | 3D AI provider for characters (Meshy vs Tripo) | Decide during the art-pipeline milestone by comparing rig quality and pricing; record as an ADR. |
 | Audio direction | Effects and sea ambience are synthesized (ADR 0019). Music is not discussed yet. |
 | Minimum mobile hardware target | Needed before the first Android quality pass. |
-| Renaming the repository folder `camiatan` → `camitan` | Cosmetic; can be done any time. |
+| Renaming the code identifiers from Camitan to Gatan | Postponed until it is worth its cost (ADR 0018). |

@@ -9,4 +9,4 @@
 
 ## Architecture in one paragraph
 
-Camitan is a set of modules shipped as embedded UPM packages. The game rules, bots, and session logic are **pure C#** (no `UnityEngine`), deterministic, and tested with `dotnet test` in seconds. Unity is a presentation shell: it sends **commands** to an `IGameSession`, receives **domain events** plus a `PlayerView`, and plays events through an animation queue. The same pure modules will run inside a future authoritative server.
+Gatan (code name Camitan) is a set of modules shipped as embedded UPM packages. The game rules, bots, and session logic are **pure C#** (no `UnityEngine`), deterministic, and tested with `dotnet test` in seconds. Unity is a presentation shell: it sends **commands** to an `IGameSession`, receives **domain events** plus a `PlayerView`, and plays events through an animation queue. The same pure modules run inside the authoritative server for online matches ([ADR 0021](../adr/0021-online-play.md)).

@@ -1,6 +1,6 @@
 # Roadmap
 
-- Status: M0–M7 complete — first playable graybox; M8 in progress (3D models done); M9 planned
+- Status: M0–M7 and web + online complete; M8 in progress (models, dice, construction, and sound done); M9 planned
 
 Development is test-driven. **Tooling comes first**: before any game rule exists, every test layer must run end to end with a trivial test, so every later change is verifiable by the agent.
 
@@ -60,13 +60,20 @@ Done:
 - Blender generators (`art/blender/build_all.py`) for 18 terrain tiles (forests, pastures with sheep, wheat fields with windmill/barn, clay hills with kilns, mountains with mines, desert), settlement, city, road, bandit, harbor, and number tokens, with review renders in `art/renders/`.
 - Themed `BoardView` rendering (tiles, tokens, harbors, sea, player-tinted pieces) and a sample scene with warm soft-shadowed key light, fog, and a post-processing volume.
 
-Remaining: tilt-shift depth of field and edge haze, building/road choreography, characters pipeline, production animations, and highlight markers styled for the diorama.
+- Physical dice, construction close-ups with an action camera, and synthesized sound ([ADR 0019](../adr/0019-action-sequences-and-procedural-sound.md)).
+- The "Patada" HUD and menus ([ADR 0018](../adr/0018-gatan-sticker-ui.md)).
+
+Remaining: tilt-shift depth of field and edge haze, characters pipeline, workers in the production animations, and highlight markers styled for the diorama.
+
+## Web and online — Complete
+
+Pulled forward from the backlog: the whole game in the browser ([ADR 0020](../adr/0020-web-player.md)) and real-time matches with a nickname, a queue, bots for empty or abandoned seats, and reconnection ([ADR 0021](../adr/0021-online-play.md)). Trades can be offered to everyone at once (R-TRD-06).
 
 ## M9 — Smart bots
 
 The opponent model (card tracker), ISMCTS, difficulty budgets, personalities, and strength regression tournaments.
 
-Exit (**v1**): a polished single-player match vs adaptive bots, Windows build, with an Android smoke build passing.
+Exit (**v1**): a polished match vs adaptive bots in the browser and on Windows, with an Android smoke build passing.
 
 ## Post-v1 backlog
 
@@ -75,4 +82,4 @@ Exit (**v1**): a polished single-player match vs adaptive bots, Windows build, w
 - Mobile release (Android / iOS)
 - Online multiplayer: asynchronous play, persistence, and accounts (real-time matches are done, ADR 0021)
 - New board layouts, 5–6 players, expansions as plug-in packages
-- Audio direction
+- Music
