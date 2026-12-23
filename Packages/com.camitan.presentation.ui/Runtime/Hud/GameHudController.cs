@@ -356,7 +356,7 @@ namespace Camitan.Presentation.UI
 
         // ---- localization helpers ----
 
-        /// <summary>Synchronous lookup used for composed text; falls back to the EN default when the table is not ready.</summary>
+        /// <summary>Synchronous lookup used for composed text; falls back to the PT-BR default when the table is not ready.</summary>
         private string Localize(string key)
         {
             try
@@ -368,7 +368,7 @@ namespace Camitan.Presentation.UI
             {
                 // Localization not initialized (e.g. edit mode); use defaults below.
             }
-            _fallbackStrings ??= UiStringCatalog.MergedEnglish();
+            _fallbackStrings ??= UiStringCatalog.MergedPortuguese();
             return _fallbackStrings.TryGetValue(key, out var fallback) ? fallback : key;
         }
 

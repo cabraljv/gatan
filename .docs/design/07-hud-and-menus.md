@@ -33,7 +33,7 @@ The main menu shows an idle demo board with a slowly orbiting camera through a c
 |---|---|
 | Main menu | Logo, Continue (only when a save exists), New game, Options, Quit |
 | New game | Board (Starter / Balanced random), seed (random by default, editable), victory point target (8–12, default 10), style per rival seat (Balanced, Builder, Merchant, Warlord), Start, Back |
-| Options | Language (English / Português), default animation speed (1× / 2×), action camera, sound, quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
+| Options | Language (Português by default / English), default animation speed (1× / 2×), action camera, sound, quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
 | HUD: players | One card per seat: color, name ("You" / "Rival n"), public VP, hand size, development card count, guards played, road length, badges (longest road, largest guard), active-turn highlight |
 | HUD: hand | Resource cards with icons and counts; a pile button opens the development cards held (new ones marked "next turn") with play buttons when legal |
 | HUD: actions | Roll dice, end turn, build bar (road, village, town, development card) with costs and disabled state, trade button |

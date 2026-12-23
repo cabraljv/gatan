@@ -53,6 +53,8 @@ namespace Camitan.Presentation.UI
     {
         public const string EnglishLocale = "en";
         public const string PortugueseLocale = "pt-BR";
+        /// <summary>Language of a fresh install, and of unknown saved codes.</summary>
+        public const string DefaultLocale = PortugueseLocale;
         /// <summary><see cref="QualityLevel"/> value meaning "keep the current QualitySettings level".</summary>
         public const int UnsetQualityLevel = -1;
 
@@ -64,14 +66,14 @@ namespace Camitan.Presentation.UI
         internal const string ActionCameraKey = "camitan.settings.actionCamera";
         internal const string SoundKey = "camitan.settings.sound";
 
-        private string _localeCode = EnglishLocale;
+        private string _localeCode = DefaultLocale;
         private int _animationSpeed = 1;
 
-        /// <summary>"en" or "pt-BR"; anything else falls back to "en".</summary>
+        /// <summary>"en" or "pt-BR"; anything else falls back to <see cref="DefaultLocale"/>.</summary>
         public string LocaleCode
         {
             get => _localeCode;
-            set => _localeCode = IsSupportedLocale(value) ? value : EnglishLocale;
+            set => _localeCode = IsSupportedLocale(value) ? value : DefaultLocale;
         }
 
         /// <summary>Default animation speed multiplier: 1 or 2.</summary>

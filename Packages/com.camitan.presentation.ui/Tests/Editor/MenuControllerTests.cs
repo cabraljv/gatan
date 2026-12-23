@@ -172,18 +172,18 @@ namespace Camitan.Presentation.UI.Tests
             _menu.SettingsApplied += settings => raised.Add(settings);
 
             _menu.Click("optionsButton");
-            _menu.Click("languagePortugueseButton");
+            _menu.Click("languageEnglishButton");
             _menu.Click("speedTwoButton");
             _menu.Click("fullscreenOffButton");
 
             Assert.That(raised, Has.Count.EqualTo(3));
             Assert.That(_applied, Has.Count.EqualTo(3));
             var last = raised[2];
-            Assert.That(last.LocaleCode, Is.EqualTo(GameSettings.PortugueseLocale));
+            Assert.That(last.LocaleCode, Is.EqualTo(GameSettings.EnglishLocale));
             Assert.That(last.AnimationSpeed, Is.EqualTo(2));
             Assert.That(last.Fullscreen, Is.False);
             var saved = GameSettings.Load(_store);
-            Assert.That(saved.LocaleCode, Is.EqualTo(GameSettings.PortugueseLocale));
+            Assert.That(saved.LocaleCode, Is.EqualTo(GameSettings.EnglishLocale));
             Assert.That(saved.AnimationSpeed, Is.EqualTo(2));
             Assert.That(saved.Fullscreen, Is.False);
             Assert.That(ButtonNamed("speedTwoButton").ClassListContains("cm-button--selected"), Is.True);
