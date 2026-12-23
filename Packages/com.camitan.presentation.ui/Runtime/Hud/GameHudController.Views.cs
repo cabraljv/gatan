@@ -114,7 +114,9 @@ namespace Camitan.Presentation.UI
 
         private void RenderPrompt(GameHudModel model, HudSeats seats)
         {
-            Bind(_root?.Q<Label>("promptLabel"), HudPrompt.For(model, _mode, seats, _victimHex.HasValue));
+            // Online, the own decision is on its way to the server: keep the last instruction instead of "waiting for you".
+            var sending = model.LegalCommands.Count == 0 && model.CurrentPlayer == model.Viewer && !model.IsGameOver;
+            if (!sending) Bind(_root?.Q<Label>("promptLabel"), HudPrompt.For(model, _mode, seats, _victimHex.HasValue));
             _root?.Q<Button>("cancelBuildButton")?.EnableInClassList(Hidden, _mode == HudBuildMode.None);
         }
 

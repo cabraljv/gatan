@@ -1,12 +1,24 @@
 // Polled WebSocket for the browser player. States match TransportState: 0 connecting, 1 open, 2 closed.
 var GatanSocketLibrary = {
-  $gatanSockets: { next: 1, open: {} },
+  $gatanSockets: { next: 1, open: {}, leaving: false },
 
   GatanSocketOpen__deps: ["$gatanSockets"],
   GatanSocketOpen: function (urlPointer) {
     var id = gatanSockets.next++;
     var entry = { state: 0, frames: [], socket: null };
     gatanSockets.open[id] = entry;
+    if (!gatanSockets.leaving) {
+      gatanSockets.leaving = true;
+      // A page left behind may be frozen with its connection open, and the match would keep waiting for its player.
+      // If the player comes back to the frozen page, the client finds the connection closed and reconnects.
+      window.addEventListener("pagehide", function () {
+        for (var key in gatanSockets.open) {
+          var left = gatanSockets.open[key];
+          left.state = 2;
+          if (left.socket) left.socket.close();
+        }
+      });
+    }
     try {
       entry.socket = new WebSocket(UTF8ToString(urlPointer));
       entry.socket.onopen = function () { entry.state = 1; };

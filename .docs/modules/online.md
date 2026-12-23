@@ -20,7 +20,7 @@
 
 - `OnlineClient` is polled every frame. It connects, introduces the player, queues, and retries lost connections with growing pauses. `Token` identifies the player to the server; the app stores it so a reloaded page returns to its match.
 - `RemoteGameSession` implements `IGameSession` for the local seat. `SubmitCommand` only sends; the outcome arrives as an update. Updates wait until `TryAdvance`, so the state never runs ahead of the animations, and there are no legal commands while an answer or an unseen update is outstanding.
-- `OnlineTransport.Open` picks the browser's WebSocket (`Plugins/GatanSocket.jslib`) or .NET's.
+- `OnlineTransport.Open` picks the browser's WebSocket (`Plugins/GatanSocket.jslib`) or .NET's. The browser one closes when the page is left: browsers may keep a left page frozen with its connection open, and the match would wait for a player who is gone.
 
 ## Verification
 

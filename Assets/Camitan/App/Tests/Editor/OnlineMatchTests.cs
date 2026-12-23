@@ -96,6 +96,16 @@ namespace Camitan.App.Tests
         }
 
         [Test]
+        public void SendingADecisionKeepsTheInstructionOnScreen()
+        {
+            var prompt = _hud.Q<Label>("promptLabel");
+            prompt.text = "instruction";
+            Assert.That(_client.Match!.SubmitCommand(_client.Match.GetLegalCommands(Me)[0]).IsSuccess, Is.True);
+            typeof(GameHudController).GetMethod("Refresh")!.Invoke(_root.GetComponent<GameHudController>(), null);
+            Assert.That(prompt.text, Is.EqualTo("instruction"));
+        }
+
+        [Test]
         public void ABackgroundTabCatchesUpWithoutReplayingEverything()
         {
             Play(8);

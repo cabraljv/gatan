@@ -30,17 +30,18 @@
 .hud-seat--active .hud-seat__head { scale: 1.1 1.1; }
 .hud-seat--dark-text .hud-seat__name, .hud-seat--dark-text .hud-seat__points, .hud-seat--dark-text .hud-seat__unit, .hud-seat--dark-text .hud-stat__value { color: var(--cm-ink); }
 .hud-seat--dark-text .hud-stat__glyph { -unity-background-image-tint-color: var(--cm-ink); }
-.hud-stat { flex-direction: row; align-items: center; margin-right: 5px; padding: 2px 6px 2px 3px; border-radius: 14px; }
-.hud-stat__glyph { width: 22px; height: 22px; margin-right: 3px; -unity-background-image-tint-color: var(--cm-white); }
-.hud-stat__value { font-size: 20px; color: var(--cm-white); }
+/* A stat is 42px wide with one digit; the plates have room for one stat with two. */
+.hud-stat { flex-direction: row; flex-shrink: 0; align-items: center; margin-right: 1px; padding: 2px 3px; border-radius: 14px; }
+.hud-stat__glyph { width: 20px; height: 20px; margin-right: 2px; -unity-background-image-tint-color: var(--cm-white); }
+.hud-stat__value { flex-shrink: 0; white-space: nowrap; font-size: 20px; color: var(--cm-white); }
 .hud-stat--award { background-color: var(--cm-ink); }
 .hud-seat .hud-stat--award .hud-stat__value { color: var(--cm-yellow); }
 .hud-seat .hud-stat--award .hud-stat__glyph { -unity-background-image-tint-color: var(--cm-yellow); }
 .hud-seat__say { position: absolute; left: 430px; top: 26px; max-width: 300px; padding: 10px 18px; font-size: 21px; white-space: normal; border-radius: 22px; }
 /* The human seat is larger and sits in the bottom-left corner. */
-.hud-seat--me { left: 36px; bottom: 36px; width: 420px; height: 236px; }
+.hud-seat--me { left: 36px; bottom: 36px; width: 446px; height: 236px; }
 .hud-seat--me .hud-seat__head { width: 250px; height: 236px; }
-.hud-seat--me .hud-seat__plate { left: 150px; top: 82px; width: 292px; height: 136px; padding: 0 20px 0 100px; }
+.hud-seat--me .hud-seat__plate { left: 150px; top: 82px; width: 296px; height: 136px; padding: 0 16px 0 94px; }
 .hud-seat--me .hud-seat__name { font-size: 28px; }
 .hud-seat--me .hud-seat__points { font-size: 54px; }
 .hud-seat--me .hud-stat--optional { display: none; }
@@ -130,7 +131,9 @@
 .hud-notices { position: absolute; left: 0; right: 0; top: 40px; align-items: center; }
 .hud-notices > .cm-toast { max-width: 640px; }
 .hud-connection { margin-bottom: 12px; background-color: var(--cm-pink); }
-.hud-seat--away .hud-seat__cat { opacity: 0.35; }
+/* Darkened, not faded: the seat plate lies behind the head and would show through. */
+.hud-seat--away .hud-seat__cat { -unity-background-image-tint-color: rgb(120, 112, 140); }
+.hud-seat--away .hud-seat__plate { opacity: 0.6; }
 .hud-message { margin-top: 12px; background-color: var(--cm-yellow); }
 .hud-tile-gain { position: absolute; width: 84px; margin-left: -42px; margin-top: -26px; padding: 4px 0; border-width: 4px; border-color: var(--cm-ink); border-radius: 24px; color: var(--cm-white); font-size: 26px; -unity-text-align: middle-center; }
 .hud-tile-gain.player-2 { color: var(--cm-ink); }
