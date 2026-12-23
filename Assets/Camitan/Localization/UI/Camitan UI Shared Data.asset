@@ -991,6 +991,30 @@ MonoBehaviour:
     m_Key: menu.options.sound
     m_Metadata:
       m_Items: []
+  - m_Id: 24935999673982976
+    m_Key: camera.everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674752
+    m_Key: camera.own
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674753
+    m_Key: camera.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674754
+    m_Key: hud.action.skipShot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674755
+    m_Key: hud.tooltip.camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674756
+    m_Key: hud.message.camera
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -49,6 +49,9 @@ namespace Camitan.Presentation.UI
             [K.DevelopmentCardNew] = "{0} new · next turn",
             [K.LogTitle] = "Game log",
 
+            [K.ActionSkipShot] = "Skip zoom",
+            [K.TooltipCamera] = "Whose moves the camera shows",
+            [K.MessageCamera] = "Camera shows: {0}",
             [K.ActionWait] = "Wait",
             [K.ActionChoose] = "Pick on the island",
             [K.ActionCards] = "Cards",
@@ -158,6 +161,9 @@ namespace Camitan.Presentation.UI
             [K.DevelopmentCardNew] = "{0} nova(s) · próximo turno",
             [K.LogTitle] = "Registro",
 
+            [K.ActionSkipShot] = "Pular zoom",
+            [K.TooltipCamera] = "Jogadas que a câmera mostra",
+            [K.MessageCamera] = "Zoom nas jogadas: {0}",
             [K.ActionWait] = "Aguarde",
             [K.ActionChoose] = "Escolha na ilha",
             [K.ActionCards] = "Cartas",

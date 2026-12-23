@@ -53,6 +53,10 @@ namespace Camitan.Presentation.UI
         public const string LanguageEnglishName = "language.english.name";
         public const string LanguagePortugueseName = "language.portuguese.name";
 
+        public const string CameraEveryone = "camera.everyone";
+        public const string CameraOwn = "camera.own";
+        public const string CameraOff = "camera.off";
+
         public const string Back = "common.back";
         public const string Confirm = "common.confirm";
         public const string Cancel = "common.cancel";
@@ -72,6 +76,13 @@ namespace Camitan.Presentation.UI
                 default: throw new ArgumentOutOfRangeException(nameof(resource), resource, null);
             }
         }
+
+        public static string ForCamera(ActionCameraMode mode) => mode switch
+        {
+            ActionCameraMode.Everyone => CameraEveryone,
+            ActionCameraMode.OwnActions => CameraOwn,
+            _ => CameraOff
+        };
 
         public static string ForCard(DevelopmentCardType card)
         {

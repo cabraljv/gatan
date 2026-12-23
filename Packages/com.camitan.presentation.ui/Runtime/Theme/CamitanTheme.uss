@@ -87,6 +87,9 @@ Label { margin: 0; padding: 0; }
 .icon--card-bountiful-year { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayBountifulYear.png"); }
 .icon--card-monopoly { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_PlayMonopoly.png"); }
 .icon--card-landmark { background-image: url("/Packages/com.camitan.content/Textures/UI/Action_BuyDevelopmentCard.png"); }
+.glyph--camera { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Camera.png"); }
+.glyph--camera-own { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_CameraOwn.png"); }
+.glyph--camera-off { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_CameraOff.png"); }
 .glyph--menu { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Menu.png"); }
 .glyph--skip { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Skip.png"); }
 .glyph--log { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Log.png"); }

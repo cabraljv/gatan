@@ -101,12 +101,43 @@ namespace Camitan.App.Tests
         {
             var move = new SetupSettlementPlacedEvent(Human, Submit<PlaceSetupSettlementCommand>().OfType<SetupSettlementPlacedEvent>().Single().Vertex, 0, 0);
             var full = sequences.DurationOf(move);
-            sequences.CameraEnabled = false;
+            sequences.CameraFilter = _ => false;
 
             Assert.That(sequences.DurationOf(move), Is.LessThan(full));
             Advance(0.5f);
             Assert.That(rig.IsInShot, Is.False);
             Assert.That(sequences.IsPlaying, Is.True, "The piece is still built up.");
+        }
+
+        [Test]
+        public void CameraFilterPicksWhoseActionsAreFilmed()
+        {
+            var vertex = Submit<PlaceSetupSettlementCommand>().OfType<SetupSettlementPlacedEvent>().Single().Vertex;
+            sequences.CameraFilter = player => player == Human;
+
+            Assert.That(sequences.DurationOf(new SetupSettlementPlacedEvent(new PlayerId(2), vertex, 0, 0)),
+                Is.LessThan(sequences.DurationOf(new SetupSettlementPlacedEvent(Human, vertex, 0, 0))));
+            Advance(0.5f);
+            Assert.That(sequences.IsFilming, Is.True, "The human's own village.");
+            Assert.That(sequences.IsFilmingUnwanted, Is.False);
+            sequences.CameraFilter = _ => false;
+            Assert.That(sequences.IsFilmingUnwanted, Is.True, "Turned off during the close-up.");
+        }
+
+        [Test]
+        public void SkippingAShotFinishesOnlyThatAction()
+        {
+            var village = Submit<PlaceSetupSettlementCommand>().OfType<SetupSettlementPlacedEvent>().Single();
+            var road = Submit<PlaceSetupRoadCommand>().OfType<SetupRoadPlacedEvent>().Single();
+            Advance(0.3f);
+
+            queue.SkipCurrent();
+
+            Assert.That(sequences.IsFilming, Is.False);
+            Assert.That(board.BuildingAt(village.Vertex).transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(board.RoadAt(road.Edge).activeSelf, Is.False, "The road still gets its own moment.");
+            Advance(0.3f);
+            Assert.That(sequences.IsFilming, Is.True);
         }
 
         private IReadOnlyList<GameEvent> Submit<TCommand>() where TCommand : GameCommand

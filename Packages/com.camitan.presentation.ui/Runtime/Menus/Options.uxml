@@ -21,7 +21,8 @@
       <ui:VisualElement class="menu-option">
         <ui:Label name="actionCameraHeading" class="cm-heading menu-option__label" />
         <ui:VisualElement class="menu-choice-row menu-option__choices">
-          <ui:Button name="actionCameraOnButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="actionCameraEveryoneButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="actionCameraOwnButton" class="cm-pill menu-choice"></ui:Button>
           <ui:Button name="actionCameraOffButton" class="cm-pill menu-choice"></ui:Button>
         </ui:VisualElement>
       </ui:VisualElement>

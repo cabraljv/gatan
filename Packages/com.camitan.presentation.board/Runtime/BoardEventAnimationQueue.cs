@@ -85,6 +85,9 @@ namespace Camitan.Presentation.Board
             }
         }
 
+        /// <summary>Completes only the event on screen; the rest of the queue plays on.</summary>
+        public void SkipCurrent() => CompleteCurrentEvent();
+
         /// <summary>Completes the current and all queued events immediately, preserving event order.</summary>
         public void SkipAll()
         {

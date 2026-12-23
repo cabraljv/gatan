@@ -37,6 +37,7 @@ namespace Camitan.Presentation.UI
         private bool _animationsPaused;
         private int _animationSpeed = 1;
         private bool _rollHeld;
+        private ActionCameraMode _actionCamera = ActionCameraMode.Everyone;
         private HudBuildMode _mode;
         private IReadOnlyList<SeatInfo>? _seatInfo;
         private HudSeats? _seats;
@@ -59,6 +60,10 @@ namespace Camitan.Presentation.UI
         public event Action? MainMenuRequested;
         public event Action? QuitRequested;
         public event Action? RematchRequested;
+        /// <summary>The player wants to leave the current close-up.</summary>
+        public event Action? ActionSkipRequested;
+        /// <summary>The camera button was pressed; carries the next mode. The app applies it and calls <see cref="SetActionCamera"/>.</summary>
+        public event Action<ActionCameraMode>? ActionCameraRequested;
         /// <summary>A produced card reached this seat on screen.</summary>
         public event Action<PlayerId>? ResourceLanded;
 
@@ -227,6 +232,27 @@ namespace Camitan.Presentation.UI
             _animationsPaused = !_animationsPaused;
             AnimationPauseRequested?.Invoke(_animationsPaused);
             RenderControls();
+        }
+
+        /// <summary>Shows the camera mode the app uses, without raising <see cref="ActionCameraRequested"/>.</summary>
+        public void SetActionCamera(ActionCameraMode mode)
+        {
+            _actionCamera = mode;
+            RenderControls();
+        }
+
+        /// <summary>Steps the camera through everyone, only me, and nobody.</summary>
+        public void RequestNextActionCamera()
+        {
+            var next = _actionCamera switch
+            {
+                ActionCameraMode.Everyone => ActionCameraMode.OwnActions,
+                ActionCameraMode.OwnActions => ActionCameraMode.Off,
+                _ => ActionCameraMode.Everyone
+            };
+            SetActionCamera(next);
+            ActionCameraRequested?.Invoke(next);
+            ShowMessage(new HudText(GameHudTextKeys.MessageCamera, new HudText(CommonTextKeys.ForCamera(next))));
         }
 
         /// <summary>Requests one of the queue's supported playback speeds.</summary>

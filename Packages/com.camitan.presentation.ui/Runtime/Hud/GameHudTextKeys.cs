@@ -55,6 +55,12 @@ namespace Camitan.Presentation.UI
         public const string DevelopmentCardNew = "hud.hand.newCard";
         public const string LogTitle = "hud.log.title";
 
+        /// <summary>Button over a close-up: finish this action and return to the board.</summary>
+        public const string ActionSkipShot = "hud.action.skipShot";
+        public const string TooltipCamera = "hud.tooltip.camera";
+        /// <summary>{0} = whose actions the camera shows.</summary>
+        public const string MessageCamera = "hud.message.camera";
+
         /// <summary>Shown on the paw pad while another seat plays.</summary>
         public const string ActionWait = "hud.action.wait";
         /// <summary>Shown on the paw pad while the board waits for the human to pick a target.</summary>

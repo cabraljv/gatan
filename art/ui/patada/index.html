@@ -78,7 +78,9 @@ function menuWindow() {
   return c;
 }
 
+const CAMERA = 'M4 10h15v13H4zM19 15l8-4v11l-8-4z';
 const GLYPHS = {
+  Camera: CAMERA, CameraOwn: CAMERA + 'M11.500 15.500v2M10.500 16.500h2', CameraOff: CAMERA + 'M5 28L27 5',
   Menu: 'M5 8h22M5 16h22M5 24h22', Skip: '!M6 7l9 9-9 9zM17 7l9 9-9 9z', Log: 'M7 5h18v22H7zM11 11h10M11 16h10M11 21h6',
   Close: 'M8 8l16 16M24 8L8 24', Swap: 'M5 11h20M20 5l6 6-6 6M27 22H7M12 16l-6 6 6 6', Cards: 'M5 11h14v17H5zM11 5h15v18',
   Road: 'M8 27L13 5M24 27L19 5M16 6v4M16 14v4M16 22v4', Guard: 'M16 4l10 4v8c0 6-4.500 10-10 12C10.500 26 6 22 6 16V8z',

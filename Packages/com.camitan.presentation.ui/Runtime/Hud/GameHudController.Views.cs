@@ -18,6 +18,7 @@ namespace Camitan.Presentation.UI
         private readonly Dictionary<ResourceType, (VisualElement Card, Label Count)> _handCards =
             new Dictionary<ResourceType, (VisualElement, Label)>();
         private readonly Dictionary<ResourceType, int> _shownResources = new Dictionary<ResourceType, int>();
+        private IVisualElementScheduledItem? _messageHide;
         private readonly HashSet<string> _availableBuilds = new HashSet<string>();
 
         private void BindVisualTree(VisualElement root)
@@ -32,6 +33,8 @@ namespace Camitan.Presentation.UI
             Click("animationSpeedOneButton", () => RequestAnimationSpeed(2));
             Click("animationSpeedTwoButton", () => RequestAnimationSpeed(1));
             Click("animationSkipButton", RequestAnimationSkip);
+            Click("cameraButton", RequestNextActionCamera);
+            Click("skipShotButton", () => ActionSkipRequested?.Invoke());
             Click("menuButton", () => ShowPauseMenu(true));
             Click("logToggle", () =>
             {
@@ -70,6 +73,7 @@ namespace Camitan.Presentation.UI
             Bind(_root?.Q<Button>("cancelBuildButton"), CommonTextKeys.Cancel);
             Bind(_root?.Q<Button>("animationSpeedOneButton"), MenuTextKeys.OptionsSpeedOne);
             Bind(_root?.Q<Button>("animationSpeedTwoButton"), MenuTextKeys.OptionsSpeedTwo);
+            Bind(_root?.Q<Label>("skipShotLabel"), GameHudTextKeys.ActionSkipShot);
             Bind(_root?.Q<Label>("logTitle"), GameHudTextKeys.LogTitle);
             Bind(_root?.Q<Label>("buildRoadLabel"), CommonTextKeys.PieceRoad);
             Bind(_root?.Q<Label>("buildVillageLabel"), CommonTextKeys.PieceVillage);
@@ -90,6 +94,7 @@ namespace Camitan.Presentation.UI
             Tooltip("buyCardButton", GameHudTextKeys.TooltipBuyCard);
             Tooltip("cardPileButton", GameHudTextKeys.DevelopmentCardsTitle);
             Tooltip("logToggle", GameHudTextKeys.LogTitle);
+            Tooltip("cameraButton", GameHudTextKeys.TooltipCamera);
             Tooltip("menuButton", GameHudTextKeys.ActionMenu);
             Tooltip("animationSpeedOneButton", GameHudTextKeys.TooltipSpeedOne);
             Tooltip("animationSpeedTwoButton", GameHudTextKeys.TooltipSpeedTwo);
@@ -108,14 +113,19 @@ namespace Camitan.Presentation.UI
             _root?.Q<Button>("cancelBuildButton")?.EnableInClassList(Hidden, _mode == HudBuildMode.None);
         }
 
-        private void ShowMessage(string key)
+        private void ShowMessage(string key) => ShowMessage(new HudText(key));
+
+        private void ShowMessage(HudText text)
         {
             var label = _root?.Q<Label>("messageLabel");
             if (label == null) return;
-            label.text = Localize(key);
+            label.text = Resolve(text);
             label.RemoveFromClassList(Hidden);
             HudMotion.Pop(label);
-            label.schedule.Execute(() => label.AddToClassList(Hidden)).StartingIn(2600);
+            // A newer message restarts the wait instead of being cut short by the previous one.
+            _messageHide?.Pause();
+            _messageHide = label.schedule.Execute(() => label.AddToClassList(Hidden));
+            _messageHide.ExecuteLater(2600);
         }
 
         // ---- seats ----
@@ -302,6 +312,14 @@ namespace Camitan.Presentation.UI
                 glyph.EnableInClassList("glyph--resume", _animationsPaused);
                 glyph.parent.EnableInClassList("hud-control--on", _animationsPaused);
                 glyph.parent.tooltip = Localize(_animationsPaused ? GameHudTextKeys.TooltipAnimationResume : GameHudTextKeys.TooltipAnimationPause);
+            }
+            var camera = _root?.Q<VisualElement>("cameraGlyph");
+            if (camera != null)
+            {
+                camera.EnableInClassList("glyph--camera", _actionCamera == ActionCameraMode.Everyone);
+                camera.EnableInClassList("glyph--camera-own", _actionCamera == ActionCameraMode.OwnActions);
+                camera.EnableInClassList("glyph--camera-off", _actionCamera == ActionCameraMode.Off);
+                camera.parent.EnableInClassList("hud-control--on", _actionCamera != ActionCameraMode.Everyone);
             }
             _root?.Q<Button>("animationSpeedOneButton")?.EnableInClassList(Selected, _animationSpeed == 1);
             _root?.Q<Button>("animationSpeedTwoButton")?.EnableInClassList(Selected, _animationSpeed == 2);

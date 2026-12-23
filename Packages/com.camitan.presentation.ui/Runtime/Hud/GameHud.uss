@@ -10,6 +10,10 @@
 .hud-root--cinematic .hud-hand, .hud-root--cinematic .hud-paw { translate: 0 320px; opacity: 0; }
 .hud-root--cinematic .hud-prompt { opacity: 0; }
 
+.hud-skip-shot { position: absolute; right: 40px; bottom: 40px; height: 100px; padding: 0 34px; flex-direction: row; align-items: center; font-size: 34px; visibility: hidden; opacity: 0; translate: 0 60px; transition-property: scale, translate, opacity; transition-duration: 0.12s, 0.3s, 0.3s; }
+.hud-root--cinematic .hud-skip-shot { visibility: visible; opacity: 1; translate: 0 0; }
+.hud-skip-shot__glyph { width: 40px; height: 40px; margin-right: 14px; }
+
 /* ---- seats ---- */
 .hud-seat { position: absolute; left: 40px; width: 420px; height: 142px; }
 .hud-seat__plate { position: absolute; left: 70px; top: 14px; width: 344px; height: 120px; padding: 0 22px 0 88px; border-radius: 34px; border-width: 5px; border-bottom-width: 11px; border-color: var(--cm-ink); flex-direction: row; align-items: center; justify-content: space-between; }
@@ -49,7 +53,7 @@
 .hud-bubble-tail { width: 50px; height: 40px; margin: -9px 0 0 84px; background-image: url("/Packages/com.camitan.content/Textures/UI/Bubble_Tail.png"); -unity-background-scale-mode: scale-to-fit; }
 
 /* ---- top right ---- */
-.hud-side { position: absolute; right: 40px; top: 40px; bottom: 480px; width: 440px; align-items: flex-end; }
+.hud-side { position: absolute; right: 40px; top: 40px; bottom: 480px; width: 540px; align-items: flex-end; }
 .hud-controls { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .hud-control { margin-left: 16px; }
 .hud-speed { display: none; font-size: 24px; color: var(--cm-ink); -unity-text-align: middle-center; }

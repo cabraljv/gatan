@@ -30,17 +30,30 @@ namespace Camitan.Presentation.Board
         private Stage? current;
         private SequenceProps? props;
         private float previousTime;
+        private bool filming;
+        private float lead;
         private Vector3 banditStart;
 
         public event Action<ActionCue>? CuePlayed;
 
-        /// <summary>When off, pieces are still built up, but the camera stays with the player and the sequence is shorter.</summary>
-        public bool CameraEnabled { get; set; } = true;
+        /// <summary>
+        /// Whose actions the camera travels to. For anyone else pieces are still built up, but the camera stays with the
+        /// player and the sequence is shorter.
+        /// </summary>
+        public Predicate<PlayerId> CameraFilter { get; set; } = _ => true;
+
+        /// <summary>True while the camera is at an action.</summary>
+        public bool IsFilming => current != null && filming;
 
         /// <summary>True while a sequence is being presented.</summary>
         public bool IsPlaying => current != null;
 
-        private float Lead => CameraEnabled && rig != null ? CameraLead : QuickLead;
+        /// <summary>True when the filter changed during a close-up and no longer wants it.</summary>
+        public bool IsFilmingUnwanted => IsFilming && !Films(current!.Player);
+
+        private bool Films(PlayerId player) => rig != null && CameraFilter(player);
+
+        private float LeadFor(PlayerId player) => Films(player) ? CameraLead : QuickLead;
 
         public void Bind(BoardEventAnimationQueue animationQueue, BoardView boardView, BoardCameraRig? cameraRig)
         {
@@ -88,14 +101,14 @@ namespace Camitan.Presentation.Board
         public float DurationOf(GameEvent gameEvent)
         {
             var stage = Stage.For(gameEvent);
-            return stage == null ? 0f : Lead + stage.EndTime;
+            return stage == null ? 0f : LeadFor(stage.Player) + stage.EndTime;
         }
 
         /// <summary>Poses the current sequence at the queue's progress; called every frame and by tests.</summary>
         public void Sample()
         {
             if (current == null || queue == null || !ReferenceEquals(queue.CurrentEvent, current.Event)) return;
-            SampleAt(queue.CurrentEventElapsedSeconds - Lead);
+            SampleAt(queue.CurrentEventElapsedSeconds - lead);
         }
 
         private void LateUpdate() => Sample();
@@ -136,12 +149,15 @@ namespace Camitan.Presentation.Board
             props = new SequenceProps(transform, board!.Theme != null ? board.Theme.ModelMaterial : null, spot,
                 current.BaseRotation, board.PlayerColor(current.Player), current);
             previousTime = float.NegativeInfinity;
-            if (CameraEnabled && rig != null)
+            // Fixed for the whole sequence, so changing the option halfway never makes it jump.
+            filming = Films(current.Player);
+            lead = LeadFor(current.Player);
+            if (filming)
             {
-                rig.PlayShot(spot + Vector3.up * 0.12f, current.ShotDistance, 40f, current.ShotYaw, CameraLead / queue!.PlaybackSpeed);
+                rig!.PlayShot(spot + Vector3.up * 0.12f, current.ShotDistance, 40f, current.ShotYaw, CameraLead / queue!.PlaybackSpeed);
                 CuePlayed?.Invoke(ActionCue.CameraMove);
             }
-            SampleAt(-Lead);
+            SampleAt(-lead);
         }
 
         private void OnAnimationCompleted(GameEvent gameEvent)

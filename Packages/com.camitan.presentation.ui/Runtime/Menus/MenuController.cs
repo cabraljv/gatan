@@ -120,6 +120,13 @@ namespace Camitan.Presentation.UI
             Show(MenuScreen.Options);
         }
 
+        /// <summary>Takes over settings changed outside the options screen (a HUD shortcut), so options never save stale values.</summary>
+        public void UpdateSettings(GameSettings settings)
+        {
+            _settings = (settings ?? throw new ArgumentNullException(nameof(settings))).Clone();
+            RefreshOptions();
+        }
+
         /// <summary>Hides every screen; the menu root never blocks pointer input while hidden.</summary>
         public void HideAll() => Show(MenuScreen.None);
 
@@ -366,8 +373,9 @@ namespace Camitan.Presentation.UI
                 () => ChangeSettings(settings => settings.QualityLevel = GameSettings.ResolveQualityLevel(QualityTier.Mobile, QualitySettings.names)));
             WireButton(screen, "fullscreenOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.Fullscreen = true));
             WireButton(screen, "fullscreenOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.Fullscreen = false));
-            WireButton(screen, "actionCameraOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.ActionCamera = true));
-            WireButton(screen, "actionCameraOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.ActionCamera = false));
+            WireButton(screen, "actionCameraEveryoneButton", CommonTextKeys.CameraEveryone, () => ChangeSettings(settings => settings.ActionCamera = ActionCameraMode.Everyone));
+            WireButton(screen, "actionCameraOwnButton", CommonTextKeys.CameraOwn, () => ChangeSettings(settings => settings.ActionCamera = ActionCameraMode.OwnActions));
+            WireButton(screen, "actionCameraOffButton", CommonTextKeys.CameraOff, () => ChangeSettings(settings => settings.ActionCamera = ActionCameraMode.Off));
             WireButton(screen, "soundOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.Sound = true));
             WireButton(screen, "soundOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.Sound = false));
             WireButton(screen, "optionsBackButton", CommonTextKeys.Back, Back);
@@ -397,8 +405,9 @@ namespace Camitan.Presentation.UI
             screen.Q<Button>("qualityMobileButton")?.EnableInClassList(SelectedClass, tier == QualityTier.Mobile);
             screen.Q<Button>("fullscreenOnButton")?.EnableInClassList(SelectedClass, _settings.Fullscreen);
             screen.Q<Button>("fullscreenOffButton")?.EnableInClassList(SelectedClass, !_settings.Fullscreen);
-            screen.Q<Button>("actionCameraOnButton")?.EnableInClassList(SelectedClass, _settings.ActionCamera);
-            screen.Q<Button>("actionCameraOffButton")?.EnableInClassList(SelectedClass, !_settings.ActionCamera);
+            screen.Q<Button>("actionCameraEveryoneButton")?.EnableInClassList(SelectedClass, _settings.ActionCamera == ActionCameraMode.Everyone);
+            screen.Q<Button>("actionCameraOwnButton")?.EnableInClassList(SelectedClass, _settings.ActionCamera == ActionCameraMode.OwnActions);
+            screen.Q<Button>("actionCameraOffButton")?.EnableInClassList(SelectedClass, _settings.ActionCamera == ActionCameraMode.Off);
             screen.Q<Button>("soundOnButton")?.EnableInClassList(SelectedClass, _settings.Sound);
             screen.Q<Button>("soundOffButton")?.EnableInClassList(SelectedClass, !_settings.Sound);
         }

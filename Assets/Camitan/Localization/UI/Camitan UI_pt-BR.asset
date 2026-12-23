@@ -994,6 +994,30 @@ MonoBehaviour:
     m_Localized: Sons
     m_Metadata:
       m_Items: []
+  - m_Id: 24935999673982976
+    m_Localized: Todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674752
+    m_Localized: "S\xF3 eu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674753
+    m_Localized: "Ningu\xE9m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674754
+    m_Localized: Pular zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674755
+    m_Localized: "Jogadas que a c\xE2mera mostra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24935999753674756
+    m_Localized: 'Zoom nas jogadas: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -48,6 +48,14 @@ namespace Camitan.Presentation.UI
         Mobile
     }
 
+    /// <summary>Whose board actions the camera travels to. Values are saved; 0 and 1 match the former on/off switch.</summary>
+    public enum ActionCameraMode
+    {
+        Off = 0,
+        Everyone = 1,
+        OwnActions = 2
+    }
+
     /// <summary>Player preferences from the options screen. Mutable; consumers receive copies.</summary>
     public sealed class GameSettings
     {
@@ -88,8 +96,8 @@ namespace Camitan.Presentation.UI
 
         public bool Fullscreen { get; set; } = true;
 
-        /// <summary>The camera travels to what every player does on the board.</summary>
-        public bool ActionCamera { get; set; } = true;
+        /// <summary>Whose actions on the board the camera travels to.</summary>
+        public ActionCameraMode ActionCamera { get; set; } = ActionCameraMode.Everyone;
 
         /// <summary>Sound effects and sea ambience.</summary>
         public bool Sound { get; set; } = true;
@@ -115,7 +123,8 @@ namespace Camitan.Presentation.UI
             if (store.TryGetInt(AnimationSpeedKey, out var speed)) settings.AnimationSpeed = speed;
             if (store.TryGetInt(QualityLevelKey, out var quality) && quality >= 0) settings.QualityLevel = quality;
             if (store.TryGetInt(FullscreenKey, out var fullscreen)) settings.Fullscreen = fullscreen != 0;
-            if (store.TryGetInt(ActionCameraKey, out var actionCamera)) settings.ActionCamera = actionCamera != 0;
+            if (store.TryGetInt(ActionCameraKey, out var actionCamera))
+                settings.ActionCamera = Enum.IsDefined(typeof(ActionCameraMode), actionCamera) ? (ActionCameraMode)actionCamera : ActionCameraMode.Everyone;
             if (store.TryGetInt(SoundKey, out var sound)) settings.Sound = sound != 0;
             return settings;
         }
@@ -127,7 +136,7 @@ namespace Camitan.Presentation.UI
             store.SetInt(AnimationSpeedKey, AnimationSpeed);
             store.SetInt(QualityLevelKey, QualityLevel);
             store.SetInt(FullscreenKey, Fullscreen ? 1 : 0);
-            store.SetInt(ActionCameraKey, ActionCamera ? 1 : 0);
+            store.SetInt(ActionCameraKey, (int)ActionCamera);
             store.SetInt(SoundKey, Sound ? 1 : 0);
             store.Flush();
         }

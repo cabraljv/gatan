@@ -270,8 +270,16 @@ namespace Camitan.App
 
         private void ApplyImmersion(GameSettings applied)
         {
-            if (actionSequences != null) actionSequences.CameraEnabled = applied.ActionCamera;
+            if (actionSequences != null) actionSequences.CameraFilter = player =>
+                applied.ActionCamera == ActionCameraMode.Everyone || applied.ActionCamera == ActionCameraMode.OwnActions && player == HumanPlayer;
+            hud!.SetActionCamera(applied.ActionCamera);
             if (sounds != null) sounds.SoundEnabled = applied.Sound;
+        }
+
+        /// <summary>Ends only the close-up on screen; whatever follows is still presented.</summary>
+        private void SkipShot()
+        {
+            if (actionSequences != null && actionSequences.IsFilming) animationQueue!.SkipCurrent();
         }
 
         private void BindClickSounds(VisualElement root) => root.RegisterCallback<ClickEvent>(click =>
@@ -323,6 +331,15 @@ namespace Camitan.App
             animationQueue.AnimationStarted += gameEvent =>
             {
                 if (sounds != null) sounds.PlayEvent(gameEvent, HumanPlayer);
+            };
+            hud.ActionSkipRequested += SkipShot;
+            hud.ActionCameraRequested += mode =>
+            {
+                settings.ActionCamera = mode;
+                settings.Save(settingsStore);
+                menus!.UpdateSettings(settings);
+                ApplyImmersion(settings);
+                if (actionSequences != null && actionSequences.IsFilmingUnwanted) SkipShot();
             };
             hud.ResourceLanded += _ => PlaySound(SoundCue.Gain);
             animationQueue.AnimationCompleted += hud.CompletePresentedEvent;
@@ -419,13 +436,19 @@ namespace Camitan.App
                 return;
             }
             var busy = AdvanceMatchTime(Time.unscaledDeltaTime);
-            hud!.SetCinematic(actionSequences != null && actionSequences.IsPlaying && actionSequences.CameraEnabled);
+            hud!.SetCinematic(actionSequences != null && actionSequences.IsFilming);
             if (backAction != null && backAction.WasPressedThisFrame() && !menus!.IsVisible)
             {
                 if (highlightedCommands.Count > 0 && !IsForcedTargetPhase()) hud!.CancelBuildMode();
                 else hud!.ShowPauseMenu(true);
             }
-            if (selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame() || menus!.IsVisible || hud!.IsPauseMenuVisible || busy) return;
+            if (selectBoardTarget == null || !selectBoardTarget.WasPressedThisFrame() || menus!.IsVisible || hud!.IsPauseMenuVisible) return;
+            if (busy)
+            {
+                // During a close-up a click anywhere on the board means "enough".
+                if (TryGetPointerPosition(out var skipPosition) && !IsOverUi(skipPosition)) SkipShot();
+                return;
+            }
             if (!TryGetPointerPosition(out var screenPosition) || IsOverUi(screenPosition)) return;
             if (boardCamera == null || board == null || !TryGetBoardPoint(screenPosition, out var point)) return;
 

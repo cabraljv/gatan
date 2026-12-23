@@ -191,6 +191,19 @@ namespace Camitan.Presentation.UI.Tests
         }
 
         [Test]
+        public void SettingsChangedInTheMatch_SurviveALaterOptionsChange()
+        {
+            _menu.InitializeCore(_parent, new GameSettings(), false);
+            _menu.UpdateSettings(new GameSettings { ActionCamera = ActionCameraMode.OwnActions });
+
+            _menu.ShowOptions();
+            Assert.That(ButtonNamed("actionCameraOwnButton").ClassListContains("cm-button--selected"), Is.True);
+            _menu.Click("soundOffButton");
+
+            Assert.That(GameSettings.Load(_store).ActionCamera, Is.EqualTo(ActionCameraMode.OwnActions));
+        }
+
+        [Test]
         public void OptionsQuality_MapsTierToQualitySettingsLevel()
         {
             _menu.InitializeCore(_parent, new GameSettings(), false);
