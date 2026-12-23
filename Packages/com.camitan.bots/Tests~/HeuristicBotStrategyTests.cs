@@ -73,14 +73,10 @@ namespace Camitan.Bots.Tests
         }
 
         [Test]
-        public void BuilderPersonalityPrioritizesRoadBuilding()
+        public void RoadBuildingCardIsPlayedBeforeEndingTheTurn()
         {
             var view = CreateView(42UL);
-            var road = new BuildRoadCommand(view.Viewer, new BoardEdgeId(new AxialCoord(0, 0), new AxialCoord(1, 0)));
             var endTurn = new EndTurnCommand(view.Viewer);
-
-            Assert.That(_strategy.Decide(view, new GameCommand[] { endTurn, road },
-                new BotContext(9UL, BotPersonality.Builder)), Is.EqualTo(road));
             var card = new PlayRoadBuildingCommand(view.Viewer);
             Assert.That(_strategy.Decide(view, new GameCommand[] { endTurn, card },
                 new BotContext(9UL, BotPersonality.Builder)), Is.EqualTo(card));
@@ -103,6 +99,23 @@ namespace Camitan.Bots.Tests
                 ResourceType.Wool, 2, ResourceType.Brick, 1);
 
             Assert.That(_strategy.Decide(view, new GameCommand[] { poorOffer, goodOffer }, new BotContext(4UL)), Is.EqualTo(goodOffer));
+        }
+
+        [Test]
+        public void DomesticOfferAsksForOneMissingCardInsteadOfTheRivalsWholeHand()
+        {
+            var view = CreateView(42UL, new Dictionary<ResourceType, int>
+            {
+                [ResourceType.Wood] = 4,
+                [ResourceType.Ore] = 0
+            });
+            var fair = new ProposeDomesticTradeCommand(view.Viewer, new PlayerId(1), ResourceType.Wood, 1, ResourceType.Ore, 1);
+            var greedy = new ProposeDomesticTradeCommand(view.Viewer, new PlayerId(1), ResourceType.Wood, 1, ResourceType.Ore, 7);
+            var harmful = new ProposeDomesticTradeCommand(view.Viewer, new PlayerId(1), ResourceType.Ore, 1, ResourceType.Wood, 1);
+            var end = new EndTurnCommand(view.Viewer);
+
+            Assert.That(_strategy.Decide(view, new GameCommand[] { greedy, fair, end }, new BotContext(4UL)), Is.EqualTo(fair));
+            Assert.That(_strategy.Decide(view, new GameCommand[] { greedy, harmful, end }, new BotContext(4UL)), Is.EqualTo(end));
         }
 
         [Test]

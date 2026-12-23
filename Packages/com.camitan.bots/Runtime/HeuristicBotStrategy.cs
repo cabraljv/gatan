@@ -8,9 +8,15 @@ using Camitan.Game.Rules;
 
 namespace Camitan.Bots
 {
-    /// <summary>A fast deterministic heuristic that ranks only commands supplied by the engine.</summary>
+    /// <summary>
+    /// A fast deterministic heuristic. Each decision first picks the purchase to save for (<see cref="BotSituation"/>), then
+    /// ranks only commands supplied by the engine by how they serve or spoil that plan. Negative scores lose to ending the turn.
+    /// </summary>
     public sealed class HeuristicBotStrategy : IBotStrategy
     {
+        private const int Never = -1000;
+        private BotMap? _map;
+
         public GameCommand Decide(PlayerView view, IReadOnlyList<GameCommand> legalCommands, BotContext context)
         {
             if (view == null) throw new ArgumentNullException(nameof(view));
@@ -18,164 +24,163 @@ namespace Camitan.Bots
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (legalCommands.Count == 0) throw new ArgumentException("At least one legal command is required.", nameof(legalCommands));
 
-            var candidates = legalCommands
-                .Select(command => new Candidate(command, Score(view, command, context.Personality), GetStableKey(command)))
-                .OrderByDescending(candidate => candidate.Score)
-                .ThenBy(candidate => candidate.StableKey, StringComparer.Ordinal)
-                .ToArray();
-            var bestScore = candidates[0].Score;
-            var tieCount = 1;
-            while (tieCount < candidates.Length && candidates[tieCount].Score == bestScore) tieCount++;
-            return candidates[context.NextInt(tieCount)].Command;
+            if (_map == null || !ReferenceEquals(_map.Layout, view.Board.Layout)) _map = new BotMap(view.Board.Layout);
+            var situation = new BotSituation(view, _map, context.Personality);
+            var scored = legalCommands.Select(command => (Command: command, Score: Score(view, situation, command, context.Personality))).ToArray();
+            var bestScore = scored.Max(candidate => candidate.Score);
+            var best = scored.Where(candidate => candidate.Score == bestScore).Select(candidate => candidate.Command)
+                .OrderBy(GetStableKey, StringComparer.Ordinal).ToArray();
+            return best[context.NextInt(best.Length)];
         }
 
-        private static int Score(PlayerView view, GameCommand command, BotPersonality personality)
+        private static int Score(PlayerView view, BotSituation situation, GameCommand command, BotPersonality personality)
         {
-            if (command is PlaceSetupSettlementCommand setupSettlement)
-                return 1000 + ScoreVertex(view, setupSettlement.Vertex);
-            if (command is BuildSettlementCommand settlement)
-                return 700 + ScoreVertex(view, settlement.Vertex);
-            if (command is UpgradeSettlementToCityCommand city)
-                return 800 + ScoreVertex(view, city.Vertex) * 2;
-            if (command is BuildRoadCommand) return 350 + (personality == BotPersonality.Builder ? 100 : 0);
-            if (command is PlaceSetupRoadCommand) return 100;
-            if (command is RollDiceCommand) return 600;
-            if (command is BuyDevelopmentCardCommand) return 320;
-            if (command is MaritimeTradeCommand trade)
-                return ScoreTrade(view, trade, personality);
-            if (command is DiscardResourcesCommand discard)
-                return ScoreDiscard(view, discard);
-            if (command is MoveBanditCommand moveBandit)
-                return ScoreBanditMove(view, moveBandit, personality);
-            if (command is PlayKnightCommand) return 760 + (personality == BotPersonality.Warlord ? 100 : 0);
-            if (command is PlayRoadBuildingCommand)
-                return 500 + (personality == BotPersonality.Builder ? 100 : 0);
-            if (command is PlayYearOfPlentyCommand yearOfPlenty)
-                return 650 + ResourceValue(view, yearOfPlenty.First) + ResourceValue(view, yearOfPlenty.Second);
-            if (command is PlayMonopolyCommand monopoly)
-                return 500 + ResourceValue(view, monopoly.Resource);
-            if (command is ProposeDomesticTradeCommand proposal)
-                return ScoreProposal(view, proposal, personality);
-            if (command is RespondDomesticTradeCommand response)
-                return ScoreTradeResponse(view, response);
-            if (command is EndTurnCommand) return 0;
-            return -100;
+            switch (command)
+            {
+                case PlaceSetupSettlementCommand setup: return 1000 + situation.VertexValue(setup.Vertex);
+                case PlaceSetupRoadCommand setupRoad: return 100 + situation.RoadProspect(setupRoad.Edge);
+                case BuildSettlementCommand settlement: return 900 + situation.VertexValue(settlement.Vertex);
+                case UpgradeSettlementToCityCommand city: return 800 + situation.PipsAt(city.Vertex);
+                case PlayKnightCommand _: return 760;
+                case RollDiceCommand _: return 600;
+                case PlayRoadBuildingCommand _: return 500;
+                case BuildRoadCommand road: return ScoreRoad(view, situation, road, personality);
+                case BuyDevelopmentCardCommand _: return ScoreDevelopmentCard(view, situation);
+                case MaritimeTradeCommand trade: return ScoreBankTrade(situation, trade);
+                case DiscardResourcesCommand discard: return ScoreDiscard(situation, discard);
+                case MoveBanditCommand moveBandit: return ScoreBanditMove(view, situation, moveBandit, personality);
+                case PlayYearOfPlentyCommand yearOfPlenty: return ScoreYearOfPlenty(situation, yearOfPlenty);
+                case PlayMonopolyCommand monopoly: return ScoreMonopoly(situation, monopoly);
+                case ProposeDomesticTradeCommand proposal: return ScoreProposal(situation, proposal, personality);
+                case RespondDomesticTradeCommand response: return ScoreTradeResponse(view, situation, response, personality);
+                case EndTurnCommand _: return 0;
+                default: return Never;
+            }
         }
 
-        private static int ScoreVertex(PlayerView view, BoardVertexId vertex)
+        private static int ScoreRoad(PlayerView view, BotSituation situation, BuildRoadCommand road, BotPersonality personality)
         {
-            var pipsByResource = new Dictionary<ResourceType, int>();
-            AddAdjacentHex(view, vertex.A, pipsByResource);
-            AddAdjacentHex(view, vertex.B, pipsByResource);
-            AddAdjacentHex(view, vertex.C, pipsByResource);
-            var diversity = pipsByResource.Count;
-            var pips = pipsByResource.Values.Sum();
-            var harborBonus = HasHarborAccess(view, vertex) ? 20 : 0;
-            return pips * 10 + diversity * 15 + harborBonus;
+            var prospect = situation.RoadProspect(road.Edge);
+            var length = situation.LongestRoadWith(road.Edge);
+            var extends = length > situation.Own.LongestRoadLength;
+            if (extends && situation.TakesLongestRoad(length)) return 860;
+            if (view.Phase == GamePhase.PlayingRoadBuilding) return 100 + prospect + (extends ? 30 : 0);
+
+            var builder = personality == BotPersonality.Builder ? 60 : 0;
+            if (situation.Goal == BotGoal.Road && prospect > 0) return 350 + prospect + builder;
+            if (situation.RisksDiscard && (prospect > 0 || extends)) return 110 + prospect / 2 + builder;
+            if (situation.Delays(view.Rules.RoadCost)) return Never;
+            // Spare wood and brick: keep expanding, or keep pace in the race for the longest road.
+            if (prospect > 0) return 120 + prospect / 2 + builder;
+            return extends && length >= view.Rules.LongestRoadMinimum - 1 ? 90 + builder : Never;
         }
 
-        private static void AddAdjacentHex(PlayerView view, AxialCoord position, IDictionary<ResourceType, int> pipsByResource)
+        private static int ScoreDevelopmentCard(PlayerView view, BotSituation situation)
         {
-            if (!view.Board.Layout.Contains(position) || position == view.Board.BanditPosition) return;
-            var hex = view.Board[position];
-            if (!hex.NumberToken.HasValue) return;
-            var resource = ResourceFor(hex.Terrain);
-            pipsByResource.TryGetValue(resource, out var current);
-            pipsByResource[resource] = current + PipValue(hex.NumberToken.Value);
+            if (situation.Goal == BotGoal.DevelopmentCard || !situation.Delays(view.Rules.DevelopmentCardCost)) return 320;
+            return situation.RisksDiscard ? 100 : Never;
         }
 
-        private static bool HasHarborAccess(PlayerView view, BoardVertexId vertex)
+        private static int ScoreBankTrade(BotSituation situation, MaritimeTradeCommand trade)
         {
-            var harborSlots = new HashSet<BoardEdgeId>(view.Board.Harbors.Select(harbor => harbor.Slot));
-            return BoardTopology.Derive(view.Board.Layout).Edges.Any(edge =>
-                harborSlots.Contains(edge.Id) && (edge.FirstVertex == vertex || edge.SecondVertex == vertex));
+            var ratio = situation.BankRatio(trade.Give);
+            var preference = ResourceValue(situation, trade.Receive) - ResourceValue(situation, trade.Give);
+            if (!situation.IsSurplus(trade.Give, ratio)) return Never + preference;
+            if (!situation.IsSurplus(trade.Receive, 0)) return 640 + situation.Count(trade.Give) - ratio * 5;
+            return situation.RisksDiscard ? 60 + preference / 4 : Never + preference;
         }
 
-        private static int ScoreTrade(PlayerView view, MaritimeTradeCommand trade, BotPersonality personality)
+        private static int ScoreDiscard(BotSituation situation, DiscardResourcesCommand discard)
         {
-            var score = 100 + ResourceValue(view, trade.Receive) - ResourceValue(view, trade.Give);
-            return score + (personality == BotPersonality.Merchant ? 80 : 0);
+            var loss = 0;
+            foreach (var pair in discard.Resources)
+                for (var given = 1; given <= pair.Value; given++)
+                    loss += situation.IsSurplus(pair.Key, given) ? ResourceValue(situation.Count(pair.Key) - given) : 200;
+            return -loss;
         }
 
-        private static int ScoreDiscard(PlayerView view, DiscardResourcesCommand discard)
+        private static int ScoreYearOfPlenty(BotSituation situation, PlayYearOfPlentyCommand card)
         {
-            var loss = discard.Resources.Sum(pair => ResourceValue(view, pair.Key) * pair.Value);
-            return 1000 - loss;
+            var before = situation.Missing();
+            var after = situation.Missing(resource => (resource == card.First ? 1 : 0) + (resource == card.Second ? 1 : 0));
+            return before > 0 && after == 0 ? 740 : Never + (before - after) * 10;
         }
 
-        private static int ScoreProposal(PlayerView view, ProposeDomesticTradeCommand proposal, BotPersonality personality)
+        private static int ScoreMonopoly(BotSituation situation, PlayMonopolyCommand card)
         {
-            var value = ResourceValue(view, proposal.RequestedResource) * proposal.RequestedAmount -
-                        ResourceValue(view, proposal.OfferedResource) * proposal.OfferedAmount;
-            return 250 + value + (personality == BotPersonality.Merchant ? 80 : 0);
+            var expected = situation.Rivals.Sum(rival => situation.ExpectedCards(rival, card.Resource));
+            var needed = situation.GoalCost[card.Resource] - situation.Count(card.Resource);
+            if (expected >= 4 || needed > 0 && expected >= needed + 1) return 700 + expected * 5 + Math.Max(0, needed) * 5;
+            return Never + ResourceValue(situation, card.Resource);
         }
 
-        private static int ScoreTradeResponse(PlayerView view, RespondDomesticTradeCommand response)
+        private static int ScoreProposal(BotSituation situation, ProposeDomesticTradeCommand proposal, BotPersonality personality)
+        {
+            // Rival hands are secret: ask one useful card of someone who produces it, paying only with spare cards.
+            if (proposal.RequestedAmount != 1 || proposal.OfferedAmount != 1 || situation.IsAboutToWin(proposal.Target)) return Never;
+            var rival = situation.Rivals.FirstOrDefault(player => player.Id == proposal.Target);
+            var likelihood = rival == null ? 1 : situation.ExpectedCards(rival, proposal.RequestedResource);
+            if (likelihood == 0 || !situation.IsSurplus(proposal.OfferedResource, 1)) return Never;
+            var spare = situation.Count(proposal.OfferedResource) - situation.GoalCost[proposal.OfferedResource];
+            var points = situation.VictoryPointsOf(proposal.Target);
+            if (!situation.IsSurplus(proposal.RequestedResource, 0)) return 680 + Math.Min(3, likelihood) * 10 + spare * 3 - points * 2;
+            var diversifies = situation.Count(proposal.RequestedResource) == 0 && spare >= 2;
+            return personality == BotPersonality.Merchant && diversifies ? 200 + likelihood * 10 + spare * 3 - points * 2 : Never;
+        }
+
+        private static int ScoreTradeResponse(PlayerView view, BotSituation situation, RespondDomesticTradeCommand response, BotPersonality personality)
         {
             var offer = view.PendingDomesticTrade;
-            if (offer == null || offer.Target != view.Viewer) return response.Accept ? -100 : 100;
-            var value = ResourceValue(view, offer.OfferedResource) * offer.OfferedAmount -
-                        ResourceValue(view, offer.RequestedResource) * offer.RequestedAmount;
-            if (response.Accept) return value > 0 ? 700 + value : -500 + value;
-            return value <= 0 ? 700 : 100;
+            var accept = offer != null && offer.Target == view.Viewer && AcceptsOffer(situation, offer, personality);
+            return response.Accept == accept ? 100 : -100;
         }
 
-        private static int ScoreBanditMove(PlayerView view, MoveBanditCommand move, BotPersonality personality)
+        private static bool AcceptsOffer(BotSituation situation, DomesticTradeOffer offer, BotPersonality personality)
         {
-            var target = view.Board[move.Target];
-            var score = target.NumberToken.HasValue ? PipValue(target.NumberToken.Value) * 25 : 0;
-            var own = view.Players.FirstOrDefault(player => player.Id == view.Viewer);
-            foreach (var player in view.Players)
+            if (offer.RequestedAmount > offer.OfferedAmount || situation.IsAboutToWin(offer.Proposer)) return false;
+            if (situation.Count(offer.RequestedResource) < offer.RequestedAmount) return false;
+            var before = situation.Missing();
+            var after = situation.Missing(resource =>
+                (resource == offer.OfferedResource ? offer.OfferedAmount : 0) - (resource == offer.RequestedResource ? offer.RequestedAmount : 0));
+            if (after != before) return after < before;
+            if (offer.OfferedAmount > offer.RequestedAmount) return true;
+            // Neither card serves the plan right now: swap a plentiful card for a scarce one.
+            var gain = ResourceValue(situation, offer.OfferedResource) - ResourceValue(situation.Count(offer.RequestedResource) - offer.RequestedAmount);
+            return gain >= (personality == BotPersonality.Merchant ? 25 : 35);
+        }
+
+        private static int ScoreBanditMove(PlayerView view, BotSituation situation, MoveBanditCommand move, BotPersonality personality)
+        {
+            var pips = situation.PipsAt(move.Target);
+            int Presence(PublicPlayerView player) => player.Settlements.Count(vertex => BotSituation.Touches(vertex, move.Target)) +
+                2 * player.Cities.Count(vertex => BotSituation.Touches(vertex, move.Target));
+            var score = -Presence(situation.Own) * pips * 14;
+            foreach (var rival in situation.Rivals) score += Presence(rival) * pips * Threat(view, situation, rival);
+            if (move.Victim.HasValue)
             {
-                var adjacent = player.Settlements.Count(vertex => vertex.A == move.Target || vertex.B == move.Target || vertex.C == move.Target);
-                if (player.Id == view.Viewer) score -= adjacent * 50;
-                else score += adjacent * (20 + player.HandSize * 5);
+                var victim = situation.Rivals.FirstOrDefault(player => player.Id == move.Victim.Value);
+                var steal = 10 + (victim == null ? 0 : Threat(view, situation, victim) * 2 + Math.Min(7, victim.HandSize));
+                score += personality == BotPersonality.Warlord ? steal * 2 : steal;
             }
-            if (move.Victim.HasValue && move.Victim.Value != view.Viewer) score += 15;
-            if (own == null) score -= 100;
-            if (personality == BotPersonality.Warlord) score += 50;
-            return 500 + score;
+            return score;
         }
 
-        private static int ResourceValue(PlayerView view, ResourceType resource)
+        private static int Threat(PlayerView view, BotSituation situation, PublicPlayerView rival)
         {
-            var count = view.OwnResources.TryGetValue(resource, out var amount) ? amount : 0;
+            var points = rival.PublicVictoryPoints;
+            return 2 + points + (situation.IsAboutToWin(rival.Id) ? view.Rules.VictoryPointTarget : 0);
+        }
+
+        private static int ResourceValue(BotSituation situation, ResourceType resource) => ResourceValue(situation.Count(resource));
+
+        /// <summary>Worth of one more card of a resource when already holding <paramref name="count"/>.</summary>
+        private static int ResourceValue(int count)
+        {
             if (count == 0) return 120;
             if (count == 1) return 80;
             if (count == 2) return 45;
             if (count == 3) return 20;
             return 5;
-        }
-
-        private static ResourceType ResourceFor(Terrain terrain)
-        {
-            switch (terrain)
-            {
-                case Terrain.Forest: return ResourceType.Wood;
-                case Terrain.Pasture: return ResourceType.Wool;
-                case Terrain.Fields: return ResourceType.Grain;
-                case Terrain.Hills: return ResourceType.Brick;
-                case Terrain.Mountains: return ResourceType.Ore;
-                default: throw new ArgumentOutOfRangeException(nameof(terrain));
-            }
-        }
-
-        private static int PipValue(int number)
-        {
-            switch (number)
-            {
-                case 6:
-                case 8: return 5;
-                case 5:
-                case 9: return 4;
-                case 4:
-                case 10: return 3;
-                case 3:
-                case 11: return 2;
-                case 2:
-                case 12: return 1;
-                default: return 0;
-            }
         }
 
         private static string GetStableKey(GameCommand command)
@@ -211,15 +216,5 @@ namespace Camitan.Bots
         private static string EdgeKey(BoardEdgeId edge) => ":" + Coord(edge.A) + Coord(edge.B);
         private static string Coord(AxialCoord coordinate) =>
             ":" + coordinate.Q.ToString(CultureInfo.InvariantCulture) + "," + coordinate.R.ToString(CultureInfo.InvariantCulture);
-
-        private sealed class Candidate
-        {
-            public Candidate(GameCommand command, int score, string stableKey)
-            { Command = command; Score = score; StableKey = stableKey; }
-
-            public GameCommand Command { get; }
-            public int Score { get; }
-            public string StableKey { get; }
-        }
     }
 }
