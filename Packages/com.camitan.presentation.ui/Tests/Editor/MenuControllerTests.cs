@@ -283,6 +283,22 @@ namespace Camitan.Presentation.UI.Tests
             Assert.That(_menu.CurrentScreen, Is.EqualTo(MenuScreen.Main));
         }
 
+        [Test]
+        public void Fullscreen_ButtonOnTheMainMenuAsksTheAppAndShowsTheState()
+        {
+            _menu.InitializeCore(_parent, new GameSettings { Fullscreen = false }, false);
+            var requested = 0;
+            _menu.FullscreenRequested += () => requested++;
+            _menu.Click("menuFullscreenButton");
+            Assert.That(requested, Is.EqualTo(1));
+
+            _menu.SetFullscreen(true);
+            Assert.That(Named("menuFullscreenGlyph").ClassListContains("glyph--fullscreen-exit"), Is.True);
+            Assert.That(ButtonNamed("fullscreenOnButton").ClassListContains("cm-button--selected"), Is.True);
+            _menu.SetFullscreen(false);
+            Assert.That(Named("menuFullscreenGlyph").ClassListContains("glyph--fullscreen"), Is.True);
+        }
+
         private VisualElement Named(string name) => _menu.Root.Q<VisualElement>(name);
 
         private Button ButtonNamed(string name)

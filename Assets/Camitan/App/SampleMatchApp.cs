@@ -35,6 +35,8 @@ namespace Camitan.App
         private const float MenuWindowCenter = 596f;
         // The HUD keeps its hand and paw at the bottom, so the island sits a little higher and smaller than centered.
         private const float MatchDistanceScale = 1.16f;
+        /// <summary>A zoom button moves as far as this many wheel notches.</summary>
+        private const float ButtonZoomSteps = 2f;
         private static readonly Vector3 MatchFocus = new Vector3(0f, 0f, -1.05f);
         private const ulong DemoBoardSeed = 20261015UL;
 
@@ -96,6 +98,8 @@ namespace Camitan.App
             menus.ContinueRequested += ContinueSavedMatch;
             menus.QuitRequested += Quit;
             menus.SettingsApplied += ApplySettings;
+            menus.FullscreenRequested += ToggleFullscreen;
+            if (cameraInput != null) cameraInput.IsOverUi = IsOverUi;
             BindHudEvents();
             BindClickSounds(uiDocument.rootVisualElement);
             BindClickSounds(menuDocument.rootVisualElement);
@@ -288,6 +292,13 @@ namespace Camitan.App
             ApplyImmersion(applied);
         }
 
+        private void ToggleFullscreen()
+        {
+            settings.Fullscreen = !FullscreenControl.IsFullscreen;
+            FullscreenControl.Set(settings.Fullscreen);
+            settings.Save(settingsStore);
+        }
+
         private void ApplyImmersion(GameSettings applied)
         {
             if (actionSequences != null) actionSequences.CameraFilter = player =>
@@ -353,6 +364,11 @@ namespace Camitan.App
                 if (sounds != null) sounds.PlayEvent(gameEvent, localPlayer);
             };
             hud.ActionSkipRequested += SkipShot;
+            hud.FullscreenRequested += ToggleFullscreen;
+            hud.ZoomRequested += direction =>
+            {
+                if (cameraRig != null && !cameraRig.IsInShot) cameraRig.Zoom(direction * ButtonZoomSteps);
+            };
             hud.ActionCameraRequested += mode =>
             {
                 settings.ActionCamera = mode;
@@ -452,6 +468,10 @@ namespace Camitan.App
         private void Update()
         {
             online?.Update(Time.unscaledDeltaTime);
+            // The player can also leave fullscreen with Esc, which only the platform knows.
+            var fullscreen = FullscreenControl.IsFullscreen;
+            hud!.SetFullscreen(fullscreen);
+            menus!.SetFullscreen(fullscreen);
             if (!InMatch)
             {
                 cameraRig?.Orbit(new Vector2(MenuOrbitDegreesPerSecond * Time.unscaledDeltaTime / 0.18f, 0f));

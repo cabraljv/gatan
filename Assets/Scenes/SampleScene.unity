@@ -849,7 +849,7 @@ MonoBehaviour:
   maximumDistance: 32
   panUnitsPerInput: 0.045
   orbitDegreesPerInput: 0.18
-  zoomSensitivity: 0.0015
+  zoomPerStep: 0.14
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -46,6 +46,7 @@ namespace Camitan.Presentation.UI
         private readonly Dictionary<PlayerId, int> _finalVictoryPoints = new Dictionary<PlayerId, int>();
         private readonly List<HudLogEntry> _log = new List<HudLogEntry>();
         private bool _logCollapsed = true;
+        private bool _logChanged = true;
         private readonly BindingScope _mainBindings = new BindingScope();
         private IReadOnlyDictionary<string, string>? _fallbackStrings;
 
@@ -60,6 +61,10 @@ namespace Camitan.Presentation.UI
         public event Action? MainMenuRequested;
         public event Action? QuitRequested;
         public event Action? RematchRequested;
+        /// <summary>A zoom button was pressed: 1 to come closer, -1 to back away.</summary>
+        public event Action<int>? ZoomRequested;
+        /// <summary>The fullscreen button was pressed; the app switches and calls <see cref="SetFullscreen"/>.</summary>
+        public event Action? FullscreenRequested;
         /// <summary>The player wants to leave the current close-up.</summary>
         public event Action? ActionSkipRequested;
         /// <summary>The camera button was pressed; carries the next mode. The app applies it and calls <see cref="SetActionCamera"/>.</summary>
@@ -241,6 +246,15 @@ namespace Camitan.Presentation.UI
             RenderControls();
         }
 
+        /// <summary>Shows whether the game is fullscreen; cheap enough to call every frame.</summary>
+        public void SetFullscreen(bool fullscreen)
+        {
+            var glyph = _root?.Q<VisualElement>("fullscreenGlyph");
+            if (glyph == null || glyph.ClassListContains("glyph--fullscreen-exit") == fullscreen) return;
+            glyph.EnableInClassList("glyph--fullscreen", !fullscreen);
+            glyph.EnableInClassList("glyph--fullscreen-exit", fullscreen);
+        }
+
         /// <summary>Steps the camera through everyone, only me, and nobody.</summary>
         public void RequestNextActionCamera()
         {
@@ -290,6 +304,7 @@ namespace Camitan.Presentation.UI
 
         private void HandleLocaleChanged(Locale _)
         {
+            _logChanged = true;
             if (_initialized) Refresh();
         }
 
@@ -308,6 +323,7 @@ namespace Camitan.Presentation.UI
             ClearPresentation();
             _finalVictoryPoints.Clear();
             _log.Clear();
+            _logChanged = true;
             _animationsPaused = false;
             ResetModalState();
             CurrentModel = null;
@@ -363,6 +379,7 @@ namespace Camitan.Presentation.UI
         private void AddLogEntry(HudLogEntry entry)
         {
             _log.Add(entry);
+            _logChanged = true;
             if (_log.Count > MaxLogEntries) _log.RemoveRange(0, _log.Count - MaxLogEntries);
         }
 

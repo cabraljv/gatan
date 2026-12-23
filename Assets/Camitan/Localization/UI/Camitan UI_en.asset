@@ -1178,6 +1178,22 @@ MonoBehaviour:
     m_Localized: '{0} withdrew the offer'
     m_Metadata:
       m_Items: []
+  - m_Id: 24979960019017728
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903808
+    m_Localized: Zoom in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903809
+    m_Localized: Zoom out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24980721989836800
+    m_Localized: Moves show up here as they happen.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

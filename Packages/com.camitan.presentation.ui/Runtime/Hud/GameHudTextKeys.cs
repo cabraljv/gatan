@@ -54,10 +54,14 @@ namespace Camitan.Presentation.UI
         /// <summary>{0} = cards bought this turn (playable next turn).</summary>
         public const string DevelopmentCardNew = "hud.hand.newCard";
         public const string LogTitle = "hud.log.title";
+        public const string LogEmpty = "hud.log.empty";
 
         /// <summary>Button over a close-up: finish this action and return to the board.</summary>
         public const string ActionSkipShot = "hud.action.skipShot";
         public const string TooltipCamera = "hud.tooltip.camera";
+        public const string TooltipFullscreen = "hud.tooltip.fullscreen";
+        public const string TooltipZoomIn = "hud.tooltip.zoomIn";
+        public const string TooltipZoomOut = "hud.tooltip.zoomOut";
         /// <summary>{0} = whose actions the camera shows.</summary>
         public const string MessageCamera = "hud.message.camera";
 

@@ -26,6 +26,8 @@ namespace Camitan.Presentation.UI
             _root = root;
             if (_boundRoot == root) return;
             _boundRoot = root;
+            _logChanged = true;
+            DisableGroupTransform(root.Q<ScrollView>("logList"));
             BuildHand();
             Click("cancelBuildButton", CancelBuildMode);
             Click("animationPauseButton", RequestAnimationPauseToggle);
@@ -36,6 +38,10 @@ namespace Camitan.Presentation.UI
             Click("cameraButton", RequestNextActionCamera);
             Click("skipShotButton", () => ActionSkipRequested?.Invoke());
             Click("menuButton", () => ShowPauseMenu(true));
+            Click("fullscreenButton", () => FullscreenRequested?.Invoke());
+            root.Q<Button>("fullscreenButton")?.EnableInClassList(Hidden, !FullscreenControl.IsAvailable);
+            Click("zoomInButton", () => ZoomRequested?.Invoke(1));
+            Click("zoomOutButton", () => ZoomRequested?.Invoke(-1));
             Click("logToggle", () =>
             {
                 _logCollapsed = !_logCollapsed;
@@ -75,6 +81,7 @@ namespace Camitan.Presentation.UI
             Bind(_root?.Q<Button>("animationSpeedTwoButton"), MenuTextKeys.OptionsSpeedTwo);
             Bind(_root?.Q<Label>("skipShotLabel"), GameHudTextKeys.ActionSkipShot);
             Bind(_root?.Q<Label>("logTitle"), GameHudTextKeys.LogTitle);
+            Bind(_root?.Q<Label>("logEmpty"), GameHudTextKeys.LogEmpty);
             Bind(_root?.Q<Label>("buildRoadLabel"), CommonTextKeys.PieceRoad);
             Bind(_root?.Q<Label>("buildVillageLabel"), CommonTextKeys.PieceVillage);
             Bind(_root?.Q<Label>("buildTownLabel"), CommonTextKeys.PieceTown);
@@ -100,6 +107,9 @@ namespace Camitan.Presentation.UI
             Tooltip("cardPileButton", GameHudTextKeys.DevelopmentCardsTitle);
             Tooltip("logToggle", GameHudTextKeys.LogTitle);
             Tooltip("cameraButton", GameHudTextKeys.TooltipCamera);
+            Tooltip("fullscreenButton", GameHudTextKeys.TooltipFullscreen);
+            Tooltip("zoomInButton", GameHudTextKeys.TooltipZoomIn);
+            Tooltip("zoomOutButton", GameHudTextKeys.TooltipZoomOut);
             Tooltip("menuButton", GameHudTextKeys.ActionMenu);
             Tooltip("animationSpeedOneButton", GameHudTextKeys.TooltipSpeedOne);
             Tooltip("animationSpeedTwoButton", GameHudTextKeys.TooltipSpeedTwo);
@@ -359,6 +369,20 @@ namespace Camitan.Presentation.UI
             if (appeared) HudMotion.Pop(panel);
         }
 
+        /// <summary>
+        /// ScrollView moves its content as one GPU group. Rows added while the list is on screen, or shown together with a
+        /// scaling parent, then keep a stale transform and are never drawn. The hint can only change outside a panel.
+        /// </summary>
+        private static void DisableGroupTransform(ScrollView? list)
+        {
+            var parent = list?.parent;
+            if (list == null || parent == null) return;
+            var index = parent.IndexOf(list);
+            list.RemoveFromHierarchy();
+            list.contentContainer.usageHints = UsageHints.None;
+            parent.Insert(index, list);
+        }
+
         private void RenderLog()
         {
             var panel = _root?.Q<VisualElement>("logPanel");
@@ -367,8 +391,13 @@ namespace Camitan.Presentation.UI
             if (!_logCollapsed && panel.ClassListContains(Hidden)) HudMotion.Pop(panel);
             panel.EnableInClassList(Hidden, _logCollapsed);
             _root!.Q<Button>("logToggle")?.EnableInClassList("hud-control--on", !_logCollapsed);
+            _root.Q<Label>("logEmpty")?.EnableInClassList(Hidden, _log.Count > 0);
+            // Refreshes are frequent; rebuilding only on new lines keeps the place of a player who scrolled back.
+            if (!_logChanged) return;
+            _logChanged = false;
             list.Clear();
-            foreach (var entry in _log)
+            // Newest first, so the latest move is on top without scrolling.
+            foreach (var entry in Enumerable.Reverse(_log))
             {
                 var row = Element("hud-log__entry");
                 if (entry.Player.HasValue) row.Add(Dot(entry.Player.Value));
@@ -377,9 +406,6 @@ namespace Camitan.Presentation.UI
                 row.Add(text);
                 list.Add(row);
             }
-            // The list is rebuilt on every refresh, so scroll by offset after layout instead of to a row that may be gone.
-            if (list.contentContainer.childCount > 0)
-                list.schedule.Execute(() => list.scrollOffset = new UnityEngine.Vector2(0f, float.MaxValue)).StartingIn(30);
         }
 
         // ---- element helpers ----

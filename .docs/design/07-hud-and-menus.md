@@ -35,7 +35,7 @@ The main menu shows an idle demo board with a slowly orbiting camera through a c
 
 | Screen | Content |
 |---|---|
-| Main menu | Logo, Continue (only when a save exists), New game, Options, Quit |
+| Main menu | Logo, Continue (only when a save exists), New game, Options, Quit, fullscreen (top-right corner) |
 | New game | Board (Starter / Balanced random), seed (random by default, editable), victory point target (8–12, default 10), style per rival seat (Balanced, Builder, Merchant, Warlord), Start, Back |
 | Online | Nickname (remembered), then the queue: one cat per seat, time until bots fill in, a vote to start with bots, Leave |
 | Options | Language (Português by default / English), default animation speed (1× / 2×), action camera (everyone / only me / nobody), sound, quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
@@ -44,8 +44,8 @@ The main menu shows an idle demo board with a slowly orbiting camera through a c
 | HUD: actions | Roll dice, end turn, build bar (road, village, town, development card) with costs and disabled state, trade button |
 | HUD: prompt | Speech bubble of the player's own cat telling the player what to do now (setup step, roll, choose a crossing, discard, move the bandit…) |
 | HUD: dice | Last roll (two dice and total), shown once the 3D dice rest |
-| HUD: log | Collapsible feed of localized domain events |
-| HUD: controls | Menu (pause), animation pause/resume, 1× / 2×, skip all, whose moves the camera shows, log. During a close-up, "Skip zoom" takes the paw's place |
+| HUD: log | Collapsible feed of localized domain events, newest first; a hint while it is empty |
+| HUD: controls | Menu (pause), animation pause/resume, 1× / 2×, skip all, whose moves the camera shows, log, fullscreen. + and − zoom buttons sit between the own seat and the hand. During a close-up, "Skip zoom" takes the paw's place |
 | Modals | Trade (maritime and domestic), discard picker, bandit victim picker, bountiful year and monopoly pickers, incoming domestic trade offer |
 | Pause | Resume, Save, Options, Main menu, Quit |
 | Game over | Winner, final standings, Play again, Main menu |

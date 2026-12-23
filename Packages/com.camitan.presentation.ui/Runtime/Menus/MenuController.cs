@@ -47,6 +47,8 @@ namespace Camitan.Presentation.UI
         public event Action<MatchOptions>? StartMatchRequested;
         public event Action? ContinueRequested;
         public event Action? QuitRequested;
+        /// <summary>The fullscreen button on the main menu; the app switches and calls <see cref="SetFullscreen"/>.</summary>
+        public event Action? FullscreenRequested;
         public event Action<GameSettings>? SettingsApplied;
         /// <summary>Raised when options opened outside the main menu (pause menu) are closed.</summary>
         public event Action? OptionsClosed;
@@ -130,6 +132,17 @@ namespace Camitan.Presentation.UI
         public void UpdateSettings(GameSettings settings)
         {
             _settings = (settings ?? throw new ArgumentNullException(nameof(settings))).Clone();
+            RefreshOptions();
+        }
+
+        /// <summary>Shows whether the game is fullscreen, on the main menu button and in the options.</summary>
+        public void SetFullscreen(bool fullscreen)
+        {
+            var glyph = _mainScreen?.Q<VisualElement>("menuFullscreenGlyph");
+            glyph?.EnableInClassList("glyph--fullscreen", !fullscreen);
+            glyph?.EnableInClassList("glyph--fullscreen-exit", fullscreen);
+            if (_settings.Fullscreen == fullscreen) return;
+            _settings.Fullscreen = fullscreen;
             RefreshOptions();
         }
 
@@ -253,6 +266,8 @@ namespace Camitan.Presentation.UI
             });
             WireButton(screen, "quitButton", MenuTextKeys.MainQuit, () => QuitRequested?.Invoke());
             SetDisplayed(screen.Q<Button>("quitButton"), PlatformFeatures.CanQuit);
+            WireButton(screen, "menuFullscreenButton", null, () => FullscreenRequested?.Invoke());
+            SetDisplayed(screen.Q<Button>("menuFullscreenButton"), FullscreenControl.IsAvailable);
             BindText(screen.Q<Label>("footerLabel"), MenuTextKeys.MainFooter, Application.version);
         }
 
@@ -398,6 +413,7 @@ namespace Camitan.Presentation.UI
 
         private void ChangeSettings(Action<GameSettings> change)
         {
+            _settings.FollowBrowserFullscreen();
             change(_settings);
             _settings.Save(SettingsStore ??= new PlayerPrefsSettingsStore());
             (SettingsApplier ?? (settings => settings.Apply()))(_settings);

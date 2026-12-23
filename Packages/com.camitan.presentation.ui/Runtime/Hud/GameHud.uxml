@@ -15,6 +15,12 @@
       <ui:VisualElement class="hud-bubble-tail" picking-mode="Ignore" />
     </ui:VisualElement>
 
+    <!-- Between the own seat and the hand: zoom, for touch screens and players without a wheel -->
+    <ui:VisualElement name="zoomControls" class="hud-zoom" picking-mode="Ignore">
+      <ui:Button name="zoomInButton" class="cm-round"><ui:VisualElement class="cm-glyph glyph--plus" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="zoomOutButton" class="cm-round hud-zoom__out"><ui:VisualElement class="cm-glyph glyph--minus" picking-mode="Ignore" /></ui:Button>
+    </ui:VisualElement>
+
     <!-- Top-right: playback, log, menu; last roll and log open below -->
     <ui:VisualElement name="sidePanel" class="hud-side" picking-mode="Ignore">
       <ui:VisualElement name="controlBar" class="hud-controls" picking-mode="Ignore">
@@ -24,6 +30,7 @@
         <ui:Button name="animationSkipButton" class="cm-round hud-control"><ui:VisualElement class="cm-glyph glyph--skip" picking-mode="Ignore" /></ui:Button>
         <ui:Button name="cameraButton" class="cm-round hud-control"><ui:VisualElement name="cameraGlyph" class="cm-glyph glyph--camera" picking-mode="Ignore" /></ui:Button>
         <ui:Button name="logToggle" class="cm-round hud-control"><ui:VisualElement class="cm-glyph glyph--log" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="fullscreenButton" class="cm-round hud-control"><ui:VisualElement name="fullscreenGlyph" class="cm-glyph glyph--fullscreen" picking-mode="Ignore" /></ui:Button>
         <ui:Button name="menuButton" class="cm-round hud-control"><ui:VisualElement class="cm-glyph glyph--menu" picking-mode="Ignore" /></ui:Button>
       </ui:VisualElement>
       <ui:VisualElement name="dicePanel" class="cm-sticker hud-dice cm-hidden">
@@ -34,7 +41,8 @@
       </ui:VisualElement>
       <ui:VisualElement name="logPanel" class="cm-sticker hud-log cm-hidden">
         <ui:Label name="logTitle" class="cm-heading hud-log__title" />
-        <ui:ScrollView name="logList" class="hud-log__list" />
+        <ui:Label name="logEmpty" class="cm-muted hud-log__text" />
+        <ui:ScrollView name="logList" class="hud-log__list" horizontal-scroller-visibility="Hidden" />
       </ui:VisualElement>
     </ui:VisualElement>
 

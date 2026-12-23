@@ -1178,6 +1178,22 @@ MonoBehaviour:
     m_Localized: '{0} retirou a proposta'
     m_Metadata:
       m_Items: []
+  - m_Id: 24979960019017728
+    m_Localized: Tela cheia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903808
+    m_Localized: Aproximar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903809
+    m_Localized: Afastar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24980721989836800
+    m_Localized: As jogadas aparecem aqui conforme acontecem.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

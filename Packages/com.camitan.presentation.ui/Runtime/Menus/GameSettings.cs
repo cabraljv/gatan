@@ -122,7 +122,7 @@ namespace Camitan.Presentation.UI
             if (store.TryGetString(LocaleKey, out var locale)) settings.LocaleCode = locale;
             if (store.TryGetInt(AnimationSpeedKey, out var speed)) settings.AnimationSpeed = speed;
             if (store.TryGetInt(QualityLevelKey, out var quality) && quality >= 0) settings.QualityLevel = quality;
-            if (store.TryGetInt(FullscreenKey, out var fullscreen)) settings.Fullscreen = fullscreen != 0;
+            if (!PlatformFeatures.IsBrowser && store.TryGetInt(FullscreenKey, out var fullscreen)) settings.Fullscreen = fullscreen != 0;
             if (store.TryGetInt(ActionCameraKey, out var actionCamera))
                 settings.ActionCamera = Enum.IsDefined(typeof(ActionCameraMode), actionCamera) ? (ActionCameraMode)actionCamera : ActionCameraMode.Everyone;
             if (store.TryGetInt(SoundKey, out var sound)) settings.Sound = sound != 0;
@@ -141,6 +141,15 @@ namespace Camitan.Presentation.UI
             store.Flush();
         }
 
+        /// <summary>
+        /// Takes over the browser's fullscreen state, which the player also changes with Esc, before other settings are
+        /// changed. Elsewhere the saved choice stands.
+        /// </summary>
+        public void FollowBrowserFullscreen()
+        {
+            if (PlatformFeatures.IsBrowser) Fullscreen = FullscreenControl.IsFullscreen;
+        }
+
         /// <summary>Applies locale (Unity Localization), quality level, and fullscreen to the running player.</summary>
         public void Apply()
         {
@@ -148,9 +157,10 @@ namespace Camitan.Presentation.UI
             var ready = LocalizationSettings.InitializationOperation;
             if (ready.IsDone) SelectLocale();
             else ready.Completed += _ => SelectLocale();
-            if (QualityLevel >= 0 && QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != QualityLevel)
-                QualitySettings.SetQualityLevel(QualityLevel, true);
-            if (Screen.fullScreen != Fullscreen) Screen.fullScreen = Fullscreen;
+            var level = QualityLevel >= 0 || !PlatformFeatures.PrefersFullQuality ? QualityLevel : ResolveQualityLevel(QualityTier.PC, QualitySettings.names);
+            if (level >= 0 && level < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != level)
+                QualitySettings.SetQualityLevel(level, true);
+            if (FullscreenControl.IsFullscreen != Fullscreen) FullscreenControl.Set(Fullscreen);
         }
 
         private void SelectLocale()

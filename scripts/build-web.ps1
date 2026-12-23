@@ -19,12 +19,12 @@ $output = Join-Path $repo "Builds/Web"
 $log = Join-Path $repo "Builds/web-build.log"
 
 $versionLine = Get-Content (Join-Path $repo "ProjectSettings/ProjectVersion.txt") | Where-Object { $_ -match "^m_EditorVersion:" } | Select-Object -First 1
-$version = ($versionLine -split ":", 2)[1].Trim()
+$editorVersion = ($versionLine -split ":", 2)[1].Trim()
 $unity = $env:UNITY_EDITOR_PATH
-if (-not $unity) { $unity = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$version/Editor/Unity.exe" }
-if (-not (Test-Path $unity)) { throw "Unity $version not found. Set UNITY_EDITOR_PATH to Unity.exe." }
+if (-not $unity) { $unity = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$editorVersion/Editor/Unity.exe" }
+if (-not (Test-Path $unity)) { throw "Unity $editorVersion not found. Set UNITY_EDITOR_PATH to Unity.exe." }
 if (-not (Test-Path (Join-Path (Split-Path $unity) "Data/PlaybackEngines/WebGLSupport"))) {
-    throw "Unity $version has no Web Build Support module. Add it in Unity Hub."
+    throw "Unity $editorVersion has no Web Build Support module. Add it in Unity Hub."
 }
 
 New-Item -ItemType Directory -Force -Path $copy | Out-Null

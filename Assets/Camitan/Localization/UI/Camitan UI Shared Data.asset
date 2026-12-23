@@ -1175,6 +1175,22 @@ MonoBehaviour:
     m_Key: hud.log.openTradeWithdrawn
     m_Metadata:
       m_Items: []
+  - m_Id: 24979960019017728
+    m_Key: hud.tooltip.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903808
+    m_Key: hud.tooltip.zoomIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24979960102903809
+    m_Key: hud.tooltip.zoomOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24980721989836800
+    m_Key: hud.log.empty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

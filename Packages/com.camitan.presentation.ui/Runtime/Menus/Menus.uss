@@ -21,6 +21,7 @@
 .menu-main__pair { flex-direction: row; }
 .menu-main__half { flex-grow: 1; flex-basis: 0; height: 100px; font-size: 34px; }
 .menu-main__half--last { margin-left: 26px; }
+.menu-fullscreen { position: absolute; right: 40px; top: 40px; }
 .menu-footer { position: absolute; left: 28px; bottom: 22px; font-size: 18px; }
 
 /* ---- dialogs ---- */

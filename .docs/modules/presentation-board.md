@@ -12,7 +12,7 @@
 ## Other components
 
 - `BoardLegalTargetHighlighter`: hex, vertex, and edge markers from legal commands or typed IDs.
-- `BoardCameraRig` / `BoardCameraInput`: pan, orbit, and zoom through semantic Input System actions (default pitch 52°, distance 11.5, zoom range 4.5–32).
+- `BoardCameraRig` / `BoardCameraInput`: pan, orbit, and zoom through semantic Input System actions (default pitch 52°, distance 11.5, zoom range 4.5–32). `Zoom(steps, anchor)` takes wheel notches (one is about 14%, eased over 0.16 s), `Pinch(factor, anchor)` follows the fingers directly; the board point under the pointer stays still while zooming in, and zooming out leads back to the starting view. `BoardCameraInput.ToSteps` normalizes a notch that arrives as 1 or as 120, depending on the platform.
 - `BoardEventAnimationQueue`: ordered `GameEvent` batches with pause, 1x/2x speed, and skip. `CurrentEventElapsedSeconds` (speed-scaled) lets views sample their animation; `DiceEventDurationSeconds` (default 1.2) sets how long a dice roll plays.
 - `DiceThrowView`: on `DiceRolledEvent` it plays one of the theme's baked throws (cycling) into a felt tray beside the island (`trayPosition` 6.1, 0.05, -0.35; yaw -90 degrees so dice fly away from the camera; scale 1.4). `Bind(queue)` stretches the dice event to the longest throw, and the view samples the clip at the queue's elapsed time, so 1x/2x, pause, and skip stay in sync. Every clip lands on face 1; the result is a rotation of each `Die_X_Mesh` under its animated root (`FaceNormal`: 1 = -Z, 6 = +Z, 2 = -Y, 5 = +Y, 3 = +X, 4 = -X). Dice stay at rest until the next roll or `Clear()`, which the app calls when a match ends. Without themed dice it does nothing; without its own theme it uses the `BoardView` theme on the same GameObject.
 

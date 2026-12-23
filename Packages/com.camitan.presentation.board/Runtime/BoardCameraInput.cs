@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,6 +22,9 @@ namespace Camitan.Presentation.Board
         private bool hasTouchPair;
 
         public const string ActionMapName = "BoardCamera";
+
+        /// <summary>Tells whether the pointer is over screen UI, which keeps the wheel for itself.</summary>
+        public Func<Vector2, bool>? IsOverUi { get; set; }
 
         private void Awake() => rig = GetComponent<BoardCameraRig>();
 
@@ -53,9 +57,20 @@ namespace Camitan.Presentation.Board
             if (orbitHold!.IsPressed()) rig.Orbit(orbitDelta!.ReadValue<Vector2>());
 
             var scroll = zoom!.ReadValue<float>();
-            if (Mathf.Abs(scroll) > 0.01f) rig.Zoom(scroll);
+            if (Mathf.Abs(scroll) > 0.001f)
+            {
+                var pointer = Mouse.current?.position.ReadValue();
+                if (!pointer.HasValue || IsOverUi?.Invoke(pointer.Value) != true)
+                    rig.Zoom(ToSteps(scroll), pointer.HasValue ? rig.PointAt(pointer.Value) : null);
+            }
             ApplyTouchPinchZoom();
         }
+
+        /// <summary>
+        /// Wheel notches in a scroll value. Depending on platform and Input System settings one notch arrives as 1 or as
+        /// 120; trackpads send fractions of either.
+        /// </summary>
+        public static float ToSteps(float scroll) => Mathf.Clamp(Mathf.Abs(scroll) >= 15f ? scroll / 120f : scroll, -4f, 4f);
 
         private void ApplyTouchPinchZoom()
         {
@@ -75,8 +90,8 @@ namespace Camitan.Presentation.Board
             {
                 var previousDistance = Vector2.Distance(previousTouchOne, previousTouchTwo);
                 var currentDistance = Vector2.Distance(firstPosition, secondPosition);
-                var pinchDelta = currentDistance - previousDistance;
-                if (Mathf.Abs(pinchDelta) > 0.01f) rig!.Zoom(pinchDelta);
+                if (previousDistance > 1f && Mathf.Abs(currentDistance - previousDistance) > 0.01f)
+                    rig!.Pinch(currentDistance / previousDistance, rig.PointAt((firstPosition + secondPosition) * 0.5f));
             }
             previousTouchOne = firstPosition;
             previousTouchTwo = secondPosition;

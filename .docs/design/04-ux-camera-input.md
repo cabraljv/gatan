@@ -7,6 +7,7 @@
 - Perspective camera over the table at about 50° pitch.
 - **Zoom drives pitch:** zoomed out is near top-down (strategic view), and zoomed in is low and cinematic (watch workers produce).
 - Pan and zoom are clamped to the board bounds. Free orbit around the board center, plus a "reset view" action.
+- Zoom with the mouse wheel, a pinch, or the + and − buttons on screen; it moves toward the pointed spot.
 - Optional automatic focus on production events, which can be disabled in settings.
 - Global animation speed: 1x / 2x / skip.
 

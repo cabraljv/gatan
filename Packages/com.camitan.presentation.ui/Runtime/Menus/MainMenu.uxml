@@ -29,5 +29,6 @@
       <ui:VisualElement class="menu-main__fill cm-paws" />
     </ui:VisualElement>
     <ui:VisualElement class="menu-main__edge cm-paws" />
+    <ui:Button name="menuFullscreenButton" class="cm-round menu-fullscreen"><ui:VisualElement name="menuFullscreenGlyph" class="cm-glyph glyph--fullscreen" picking-mode="Ignore" /></ui:Button>
   </ui:VisualElement>
 </ui:UXML>

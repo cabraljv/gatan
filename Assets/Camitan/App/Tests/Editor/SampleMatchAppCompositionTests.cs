@@ -194,6 +194,11 @@ namespace Camitan.App.Tests
 
                 hud.CompletePresentedEvent(events.OfType<DiceRolledEvent>().Single());
                 Assert.That(log.contentContainer.childCount, Is.GreaterThan(before));
+                var newest = log.contentContainer[0];
+                hud.Refresh();
+                Assert.That(log.contentContainer[0], Is.SameAs(newest), "A refresh without news leaves the list and its scroll position alone.");
+                hud.AppendEvents(new GameEvent[] { new TurnEndedEvent(human, new PlayerId(1)) });
+                Assert.That(log.contentContainer[1].Q<Label>().text, Is.EqualTo(newest.Q<Label>().text), "The newest line comes first.");
                 Assert.That(hud.CurrentModel!.Phase, Is.Not.EqualTo(GamePhase.AwaitingRoll));
             }
             finally { Object.DestroyImmediate(root); }
@@ -377,6 +382,12 @@ namespace Camitan.App.Tests
             var root = hud.GetComponent<UIDocument>().rootVisualElement;
             hud.AppendEvents(Enumerable.Range(0, 30)
                 .Select(index => (GameEvent)new TurnEndedEvent(new PlayerId(index % 4), new PlayerId((index + 1) % 4))).ToArray());
+            var logButton = root.Q<Button>("logToggle");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = logButton;
+                logButton.SendEvent(submit);
+            }
             // The dice panel squeezes the log to its smallest size.
             var roll = new DiceRolledEvent(new PlayerId(1), new[] { 3, 4 });
             hud.PresentEvent(roll);
@@ -403,6 +414,12 @@ namespace Camitan.App.Tests
             Check(popup != null && popup.parent == modalLayer.parent && popup.parent.IndexOf(popup) < popup.parent.IndexOf(modalLayer),
                 "Gain labels must stay below modals.");
             Check(overTitle == toggle, $"Log rows must not cover the log title (found {overTitle?.name} {overTitle?.GetType().Name}).");
+            var logList = root.Q<ScrollView>("logList");
+            Check(logList.contentContainer.usageHints == UsageHints.None, "As a GPU group, lines added to an open log are never drawn.");
+            var view = logList.contentViewport.worldBound;
+            var rows = logList.contentContainer.Children().Select(row => row.worldBound).ToList();
+            Check(rows.Any(row => row.height > 0f && row.yMin >= view.yMin - 1f && row.yMin < view.yMax),
+                $"The open log must show its lines (view {view}, offset {logList.scrollOffset}, {rows.Count} rows, first {rows.FirstOrDefault()}).");
             Assert.That(problems, Is.Empty);
         }
 

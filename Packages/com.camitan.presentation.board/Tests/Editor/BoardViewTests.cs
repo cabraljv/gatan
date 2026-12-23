@@ -104,6 +104,49 @@ namespace Camitan.Presentation.Board.Tests
         }
 
         [Test]
+        public void CameraRig_ZoomKeepsThePointedSpotStillAndReturnsToTheStartingView()
+        {
+            var root = new GameObject("Camera zoom test");
+            var cameraObject = new GameObject("Board camera");
+            cameraObject.transform.SetParent(root.transform);
+            var view = cameraObject.AddComponent<Camera>();
+            try
+            {
+                var rig = root.AddComponent<BoardCameraRig>();
+                var home = new Vector3(0f, 0f, -1f);
+                rig.ResetView(home, 1.16f);
+                var start = rig.Distance;
+                var spot = new Vector3(1.5f, 0f, 0.5f);
+                var before = view.WorldToViewportPoint(spot);
+
+                rig.Pinch(1.5f, spot);
+                Assert.That(rig.Distance, Is.EqualTo(start / 1.5f).Within(0.001f));
+                var after = view.WorldToViewportPoint(spot);
+                Assert.That(after.x, Is.EqualTo(before.x).Within(0.001f));
+                Assert.That(after.y, Is.EqualTo(before.y).Within(0.001f));
+
+                rig.Zoom(1f, spot);
+                Assert.That(rig.IsInShot, Is.False, "Zooming never blocks the next input.");
+                Assert.That(rig.Distance, Is.LessThan(start / 1.5f * 0.95f), "One wheel notch is clearly visible.");
+                for (var step = 0; step < 12; step++) rig.Zoom(1f, new Vector3(30f, 0f, 30f));
+                Assert.That(Vector3.Distance(rig.FocusPoint, home), Is.LessThan(6f), "The island stays in reach.");
+                while (rig.Distance < start - 0.001f) rig.Zoom(-1f, spot);
+                Assert.That(Vector3.Distance(rig.FocusPoint, home), Is.LessThan(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase(1f, 1f)]
+        [TestCase(-120f, -1f)]
+        [TestCase(0.2f, 0.2f)]
+        [TestCase(2400f, 4f)]
+        public void CameraInput_ReadsWheelNotchesOfEveryPlatform(float scroll, float steps) =>
+            Assert.That(BoardCameraInput.ToSteps(scroll), Is.EqualTo(steps).Within(0.001f));
+
+        [Test]
         public void CameraRig_ResetViewRestoresStartingPitchYawAndDistance()
         {
             var root = new GameObject("Camera reset test");

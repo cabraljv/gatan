@@ -103,6 +103,8 @@ Label { margin: 0; padding: 0; }
 .glyph--check { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Check.png"); }
 .glyph--pause { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Pause.png"); }
 .glyph--resume { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Resume.png"); }
+.glyph--fullscreen { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Fullscreen.png"); }
+.glyph--fullscreen-exit { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_FullscreenExit.png"); }
 .glyph--trophy { background-image: url("/Packages/com.camitan.content/Textures/UI/Glyph_Trophy.png"); }
 .logo { background-image: url("/Packages/com.camitan.content/Textures/UI/Gatan_Logo.png"); -unity-background-scale-mode: scale-to-fit; }
 

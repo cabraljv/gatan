@@ -8,7 +8,7 @@
 /* While the camera shows an action, the player's own tools slide out of the picture. */
 .hud-hand, .hud-paw, .hud-prompt { transition-property: translate, opacity; transition-duration: 0.35s; transition-timing-function: ease-in-out; }
 .hud-root--cinematic .hud-hand, .hud-root--cinematic .hud-paw { translate: 0 320px; opacity: 0; }
-.hud-root--cinematic .hud-prompt { opacity: 0; }
+.hud-root--cinematic .hud-prompt, .hud-root--cinematic .hud-zoom { opacity: 0; }
 
 .hud-skip-shot { position: absolute; right: 40px; bottom: 40px; height: 100px; padding: 0 34px; flex-direction: row; align-items: center; font-size: 34px; visibility: hidden; opacity: 0; translate: 0 60px; transition-property: scale, translate, opacity; transition-duration: 0.12s, 0.3s, 0.3s; }
 .hud-root--cinematic .hud-skip-shot { visibility: visible; opacity: 1; translate: 0 0; }
@@ -54,9 +54,11 @@
 .hud-bubble-tail { width: 50px; height: 40px; margin: -9px 0 0 84px; background-image: url("/Packages/com.camitan.content/Textures/UI/Bubble_Tail.png"); -unity-background-scale-mode: scale-to-fit; }
 
 /* ---- top right ---- */
-.hud-side { position: absolute; right: 40px; top: 40px; bottom: 480px; width: 540px; align-items: flex-end; }
+.hud-side { position: absolute; right: 40px; top: 40px; bottom: 480px; width: 600px; align-items: flex-end; }
 .hud-controls { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
-.hud-control { margin-left: 16px; }
+.hud-control { flex-shrink: 0; margin-left: 16px; }
+.hud-zoom { position: absolute; left: 522px; bottom: 44px; transition-property: opacity; transition-duration: 0.35s; }
+.hud-zoom__out { margin-top: 14px; }
 .hud-speed { display: none; font-size: 24px; color: var(--cm-ink); -unity-text-align: middle-center; }
 .hud-speed.hud-control--selected { display: flex; }
 .hud-control--on { background-color: var(--cm-pink); }
@@ -67,6 +69,14 @@
 .hud-log { width: 440px; flex-shrink: 1; min-height: 0; margin-top: 20px; padding: 20px 22px; }
 .hud-log__title { margin-bottom: 8px; flex-shrink: 0; }
 .hud-log__list { flex-shrink: 1; height: 320px; }
+/* The panel theme leaves out Unity's defaults, so the scroll view gets its clipping and its slim scrollbar here. */
+.hud-log__list > .unity-scroll-view__content-and-vertical-scroll-container { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.hud-log__list .unity-scroll-view__content-viewport { flex-grow: 1; flex-shrink: 1; flex-basis: 0; overflow: hidden; }
+.hud-log__list .unity-scroller--vertical { flex-shrink: 0; width: 10px; margin-left: 12px; }
+.hud-log__list .unity-scroller__low-button, .hud-log__list .unity-scroller__high-button { display: none; }
+.hud-log__list .unity-scroller__slider, .hud-log__list .unity-base-slider__input, .hud-log__list .unity-base-slider__drag-container { flex-grow: 1; }
+.hud-log__list .unity-base-slider__tracker { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 5px; background-color: var(--cm-lilac); }
+.hud-log__list .unity-base-slider__dragger { position: absolute; left: 0; width: 10px; min-height: 36px; border-radius: 5px; background-color: var(--cm-ink); }
 .hud-log__entry { flex-direction: row; align-items: center; flex-shrink: 0; padding: 8px 0; border-bottom-width: 2px; border-color: var(--cm-lilac); }
 .hud-log__entry > .cm-dot { margin-right: 12px; }
 .hud-log__text { flex-shrink: 1; font-size: 19px; white-space: normal; }
