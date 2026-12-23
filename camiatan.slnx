@@ -1,11 +1,13 @@
 ﻿<Solution>
   <Project Path="Camitan.Presentation.UI.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Camitan.Game.csproj" />
   <Project Path="Camitan.Presentation.Board.csproj" />
   <Project Path="Camitan.App.EditModeTests.csproj" />
   <Project Path="Camitan.Foundation.csproj" />
   <Project Path="Camitan.Presentation.Audio.Tests.csproj" />
   <Project Path="Camitan.Bots.csproj" />
+  <Project Path="Camitan.Online.csproj" />
   <Project Path="Camitan.Session.csproj" />
   <Project Path="Camitan.Presentation.Board.Tests.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
@@ -14,7 +16,6 @@
   <Project Path="Camitan.Presentation.UI.Tests.csproj" />
   <Project Path="Camitan.Presentation.Audio.csproj" />
   <Project Path="Camitan.M0.EditModeTests.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Camitan.App.csproj" />
   <Project Path="Camitan.Content.Tests.csproj" />
 </Solution>
