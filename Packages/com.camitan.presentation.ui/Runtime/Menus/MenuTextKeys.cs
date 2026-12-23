@@ -42,6 +42,8 @@ namespace Camitan.Presentation.UI
         public const string OptionsQuality = "menu.options.quality";
         public const string OptionsQualityPc = "menu.options.quality.pc";
         public const string OptionsQualityMobile = "menu.options.quality.mobile";
+        public const string OptionsActionCamera = "menu.options.actionCamera";
+        public const string OptionsSound = "menu.options.sound";
         public const string OptionsFullscreen = "menu.options.fullscreen";
 
         public static string ForBoard(BoardKind board) => board switch

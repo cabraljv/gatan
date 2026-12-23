@@ -1,100 +1,66 @@
 /*
- * Menu screens (main menu, new game, options): layout only.
- * Colors, panels, buttons, and icons come from ../Theme/CamitanTheme.uss.
+ * Menu screens (main menu, new game, options): layout only. Colors and components come from ../Theme/CamitanTheme.uss.
+ * The panel never gets smaller than 1920x1080 (PanelSettings: Expand), so dialogs need no scrolling.
  */
 
-.menu-screen {
-  position: absolute;
-  left: 0; right: 0; top: 0; bottom: 0;
-}
+.menu-screen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 
 /* ---- main menu ---- */
-.menu-screen--main {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 32px 16px 16px 16px;
-}
-.menu-logo {
-  width: 70%;
-  max-width: 720px;
-  height: 30%;
-  min-height: 120px;
-  max-height: 260px;
-  flex-shrink: 1;
-  margin-bottom: 24px;
-}
-.menu-main-stack {
-  width: 340px;
-  max-width: 90%;
-  padding: 16px 20px;
-}
-.menu-main-button { margin: 6px 0; }
-.menu-footer {
-  position: absolute;
-  bottom: 12px;
-  left: 0; right: 0;
-  -unity-text-align: middle-center;
-  font-size: 13px;
-}
+.menu-main { flex-direction: row; }
+.menu-main__side { flex-grow: 1; justify-content: center; align-items: center; margin-right: -1px; background-position: right center; }
+.menu-main__window-column { width: 1080px; flex-shrink: 0; }
+.menu-main__fill { flex-grow: 1; flex-basis: 0; margin: -1px 0; }
+.menu-main__window { width: 1080px; height: 1080px; flex-shrink: 0; background-image: url("/Packages/com.camitan.content/Textures/UI/Menu_Window.png"); -unity-background-scale-mode: stretch-to-fill; }
+.menu-main__edge { width: 56px; margin-left: -1px; background-position: left center; }
+.menu-main__cats { position: absolute; left: 110px; right: 110px; bottom: 54px; flex-direction: row; justify-content: space-between; }
+.menu-main__cat { width: 200px; height: 189px; }
+.menu-logo { width: 640px; height: 218px; margin-bottom: 64px; }
+.menu-main__stack { width: 580px; }
+.menu-main__button { height: 100px; margin-bottom: 26px; font-size: 38px; }
+.menu-main__button--big { height: 132px; font-size: 52px; }
+.menu-main__pair { flex-direction: row; }
+.menu-main__half { flex-grow: 1; flex-basis: 0; height: 100px; font-size: 34px; }
+.menu-main__half--last { margin-left: 26px; }
+.menu-footer { position: absolute; left: 28px; bottom: 22px; font-size: 18px; }
 
-/* ---- dialogs (new game, options) ---- */
-.menu-dialog {
-  width: 560px;
-  max-width: 94%;
-  max-height: 94%;
-  flex-shrink: 1;
-}
-.menu-dialog--wide { width: 760px; }
-.menu-dialog__title { margin-bottom: 12px; }
-.menu-dialog__scroll { flex-shrink: 1; flex-grow: 1; }
-.menu-section { margin-top: 14px; }
-.menu-hint { font-size: 13px; margin-top: 2px; }
+/* ---- dialogs ---- */
+.menu-dialog-screen { justify-content: center; align-items: center; background-position: center center; }
+.menu-dialog { width: 980px; }
+.menu-dialog--wide { width: 1480px; }
+.menu-dialog__title { margin-bottom: 30px; }
+.menu-dialog__footer { flex-direction: row; justify-content: center; margin-top: 36px; }
+.menu-dialog__back { width: 260px; height: 92px; margin-right: 26px; }
+.menu-dialog__go { width: 420px; height: 92px; font-size: 36px; }
+.menu-heading { margin-bottom: 14px; }
+.menu-section { margin-top: 26px; }
+.menu-hint { margin-top: 10px; font-size: 18px; }
 
-/* Board cards: two selectable choices side by side, stacked when narrow. */
-.menu-card-row { flex-direction: row; flex-wrap: wrap; margin: 0 -4px; }
-.menu-card {
-  flex-grow: 1;
-  flex-basis: 240px;
-  min-height: 88px;
-  margin: 4px;
-  padding: 10px 14px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.menu-card__name { margin-bottom: 2px; }
-.menu-card__hint { font-size: 13px; -unity-font-style: normal; -unity-text-align: upper-left; }
+/* ---- new game ---- */
+.menu-columns { flex-direction: row; justify-content: space-between; }
+.menu-column--board { width: 540px; }
+.menu-column--rivals { width: 770px; }
+.menu-card { height: 104px; margin-bottom: 14px; padding: 0 24px; border-radius: 28px; justify-content: center; align-items: flex-start; }
+.menu-card__name { font-size: 26px; }
+.menu-card__hint { margin-top: 6px; font-size: 18px; -unity-font-definition: url("/Packages/com.camitan.content/Fonts/CamitanBody.asset"); -unity-font-style: bold; -unity-text-align: upper-left; }
+.menu-stepper { flex-direction: row; align-items: center; }
+.menu-stepper__value { width: 110px; font-size: 44px; -unity-text-align: middle-center; }
+.menu-seed { flex-direction: row; align-items: center; }
+.menu-seed__field { flex-grow: 1; height: 68px; margin: 0 16px 0 0; }
+.menu-seed__field > .unity-base-text-field__input { height: 68px; padding: 0 22px; border-width: 5px; border-color: var(--cm-lilac-dark); border-radius: 28px; background-color: var(--cm-lilac); color: var(--cm-ink); font-size: 24px; -unity-text-align: middle-left; }
+.menu-seed__field:focus > .unity-base-text-field__input { border-color: var(--cm-ink); }
+.menu-rival { flex-direction: row; align-items: center; margin-bottom: 22px; }
+.menu-rival__cat { width: 126px; height: 119px; margin-right: 18px; }
+.menu-rival__body { flex-grow: 1; }
+.menu-rival__title { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.menu-rival__hint { flex-shrink: 1; margin-left: 16px; font-size: 18px; }
+.menu-choice-row { flex-direction: row; }
+.menu-choice { flex-grow: 1; flex-basis: 0; margin: 0 4px; padding: 0 2px; font-size: 19px; justify-content: center; align-items: center; }
+.menu-player { flex-direction: row; align-items: center; }
+.menu-player__cat { width: 126px; height: 119px; margin-right: 18px; }
+.menu-player__hint { font-size: 22px; }
 
-/* Seed and victory point target. */
-.menu-field-row { flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
-.menu-field { margin-right: 20px; }
-.menu-field--grow { flex-grow: 1; flex-basis: 260px; }
-.menu-seed-field { flex-grow: 1; min-height: 44px; margin: 0 8px 0 0; font-size: 18px; }
-.menu-seed-field > #unity-text-input { padding: 6px 10px; -unity-text-align: middle-left; }
-
-.menu-stepper { align-items: center; }
-.menu-stepper__button { width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0; }
-.menu-stepper__value { width: 56px; -unity-text-align: middle-center; font-size: 22px; }
-/* Minus and plus glyphs drawn as bars so no literal text is needed. */
-.menu-glyph {
-  position: absolute;
-  background-color: var(--cm-text);
-  border-radius: 2px;
-}
-.menu-glyph--horizontal { width: 18px; height: 4px; left: 13px; top: 20px; }
-.menu-glyph--vertical { width: 4px; height: 18px; left: 20px; top: 13px; }
-
-/* Rival rows. */
-.menu-rival { margin-top: 8px; }
-.menu-rival__header { margin-bottom: 2px; }
-.menu-rival__name { margin-left: 8px; -unity-font-style: bold; }
-
-/* Segmented choices (rival style, language, speed, quality, fullscreen). */
-.menu-choice-row { flex-direction: row; flex-wrap: wrap; margin: 0 -4px; }
-.menu-choice { flex-grow: 1; flex-basis: 110px; margin: 4px; }
-.menu-choice--icon { flex-direction: row; justify-content: center; align-items: center; }
-.menu-choice__label { margin-left: 8px; -unity-font-style: bold; }
-
-.menu-player-hint { margin-top: 14px; }
-.menu-player-hint__label { margin-left: 8px; }
+/* ---- options ---- */
+.menu-option { flex-direction: row; align-items: center; justify-content: space-between; height: 92px; }
+.menu-option__label { flex-shrink: 1; white-space: normal; }
+.menu-option__choices { width: 540px; flex-shrink: 0; }
+.menu-option .menu-choice { font-size: 22px; min-height: 64px; }

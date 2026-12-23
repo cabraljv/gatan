@@ -27,6 +27,8 @@ namespace Camitan.Presentation.UI
             foreach (var seat in seats) _styles[seat.Player] = seat.Style;
         }
 
+        public static string FriendlyName(int number) => number == 1 ? "Milo" : number == 2 ? "Luna" : number == 3 ? "Pipoca" : "Nino " + number;
+
         public PlayerId Human { get; }
 
         public bool IsHuman(PlayerId player) => player == Human;
@@ -34,7 +36,7 @@ namespace Camitan.Presentation.UI
         public HudText NameOf(PlayerId player) => player == Human
             ? new HudText(CommonTextKeys.PlayerYou)
             : _rivalNumbers.TryGetValue(player, out var number)
-                ? new HudText(CommonTextKeys.PlayerBot, number)
+                ? new HudText(CommonTextKeys.PlayerBot, FriendlyName(number))
                 : new HudText(CommonTextKeys.PlayerSeat, player.Value + 1);
 
         public RivalStyle? StyleOf(PlayerId player) => _styles.TryGetValue(player, out var style) ? style : null;

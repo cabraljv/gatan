@@ -93,11 +93,14 @@ namespace Camitan.Presentation.UI.Tests
         public void GameSettings_SaveThenLoad_RoundTrips()
         {
             var store = new MemorySettingsStore();
-            new GameSettings { LocaleCode = GameSettings.PortugueseLocale, AnimationSpeed = 2, QualityLevel = 1, Fullscreen = false }.Save(store);
+            new GameSettings { LocaleCode = GameSettings.PortugueseLocale, AnimationSpeed = 2, QualityLevel = 1, Fullscreen = false, ActionCamera = false, Sound = false }.Save(store);
 
             var loaded = GameSettings.Load(store);
 
             Assert.That(loaded.LocaleCode, Is.EqualTo(GameSettings.PortugueseLocale));
+            Assert.That(loaded.ActionCamera, Is.False);
+            Assert.That(loaded.Sound, Is.False);
+            Assert.That(loaded.Clone().Sound, Is.False);
             Assert.That(loaded.AnimationSpeed, Is.EqualTo(2));
             Assert.That(loaded.QualityLevel, Is.EqualTo(1));
             Assert.That(loaded.Fullscreen, Is.False);

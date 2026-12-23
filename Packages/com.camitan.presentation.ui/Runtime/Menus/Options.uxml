@@ -1,42 +1,53 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:Style src="../Theme/CamitanTheme.uss" />
   <ui:Style src="Menus.uss" />
-  <ui:VisualElement name="optionsScreen" class="cm-root cm-backdrop menu-screen">
+  <ui:VisualElement name="optionsScreen" class="cm-root menu-screen menu-dialog-screen cm-paws">
     <ui:VisualElement class="cm-modal menu-dialog">
       <ui:Label name="optionsTitle" class="cm-title menu-dialog__title" />
-      <ui:ScrollView name="optionsScroll" class="menu-dialog__scroll" mode="Vertical">
-        <ui:Label name="languageHeading" class="cm-heading" />
-        <ui:VisualElement class="menu-choice-row">
-          <ui:Button name="languageEnglishButton" class="cm-button menu-choice" />
-          <ui:Button name="languagePortugueseButton" class="cm-button menu-choice" />
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="languageHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="languageEnglishButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="languagePortugueseButton" class="cm-pill menu-choice"></ui:Button>
         </ui:VisualElement>
-
-        <ui:Label name="speedHeading" class="cm-heading menu-section" />
-        <ui:VisualElement class="menu-choice-row">
-          <ui:Button name="speedOneButton" class="cm-button menu-choice menu-choice--icon">
-            <ui:VisualElement class="cm-icon cm-icon--small icon--speed-one" picking-mode="Ignore" />
-            <ui:Label name="speedOneLabel" class="menu-choice__label" picking-mode="Ignore" />
-          </ui:Button>
-          <ui:Button name="speedTwoButton" class="cm-button menu-choice menu-choice--icon">
-            <ui:VisualElement class="cm-icon cm-icon--small icon--speed-two" picking-mode="Ignore" />
-            <ui:Label name="speedTwoLabel" class="menu-choice__label" picking-mode="Ignore" />
-          </ui:Button>
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="speedHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="speedOneButton" class="cm-pill menu-choice"><ui:Label name="speedOneLabel" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="speedTwoButton" class="cm-pill menu-choice"><ui:Label name="speedTwoLabel" picking-mode="Ignore" /></ui:Button>
         </ui:VisualElement>
-
-        <ui:Label name="qualityHeading" class="cm-heading menu-section" />
-        <ui:VisualElement class="menu-choice-row">
-          <ui:Button name="qualityPcButton" class="cm-button menu-choice" />
-          <ui:Button name="qualityMobileButton" class="cm-button menu-choice" />
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="actionCameraHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="actionCameraOnButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="actionCameraOffButton" class="cm-pill menu-choice"></ui:Button>
         </ui:VisualElement>
-
-        <ui:Label name="fullscreenHeading" class="cm-heading menu-section" />
-        <ui:VisualElement class="menu-choice-row">
-          <ui:Button name="fullscreenOnButton" class="cm-button menu-choice" />
-          <ui:Button name="fullscreenOffButton" class="cm-button menu-choice" />
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="soundHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="soundOnButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="soundOffButton" class="cm-pill menu-choice"></ui:Button>
         </ui:VisualElement>
-      </ui:ScrollView>
-      <ui:VisualElement class="cm-modal__footer">
-        <ui:Button name="optionsBackButton" class="cm-button" />
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="qualityHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="qualityPcButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="qualityMobileButton" class="cm-pill menu-choice"></ui:Button>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-option">
+        <ui:Label name="fullscreenHeading" class="cm-heading menu-option__label" />
+        <ui:VisualElement class="menu-choice-row menu-option__choices">
+          <ui:Button name="fullscreenOnButton" class="cm-pill menu-choice"></ui:Button>
+          <ui:Button name="fullscreenOffButton" class="cm-pill menu-choice"></ui:Button>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-dialog__footer">
+        <ui:Button name="optionsBackButton" class="cm-button cm-button--primary menu-dialog__go" />
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

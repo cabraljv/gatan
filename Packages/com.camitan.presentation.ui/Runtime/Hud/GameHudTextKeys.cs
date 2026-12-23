@@ -6,9 +6,6 @@ namespace Camitan.Presentation.UI
     /// </summary>
     public static class GameHudTextKeys
     {
-        public const string TurnElapsed = "hud.timing.elapsed";
-        public const string BotCountdown = "hud.timing.botCountdown";
-        public const string TileGain = "hud.production.tileGain";
         // Prompt banner
         /// <summary>{0} = setup round (1-based).</summary>
         public const string PromptSetupVillage = "hud.prompt.setupVillage";
@@ -53,27 +50,29 @@ namespace Camitan.Presentation.UI
         public const string TooltipRoadLength = "hud.tooltip.roadLength";
 
         // Hand, dice, log
-        public const string HandTitle = "hud.hand.title";
         public const string DevelopmentCardsTitle = "hud.hand.developmentCards";
         /// <summary>{0} = cards bought this turn (playable next turn).</summary>
         public const string DevelopmentCardNew = "hud.hand.newCard";
-        public const string DiceTitle = "hud.dice.title";
         public const string LogTitle = "hud.log.title";
 
+        /// <summary>Shown on the paw pad while another seat plays.</summary>
+        public const string ActionWait = "hud.action.wait";
+        /// <summary>Shown on the paw pad while the board waits for the human to pick a target.</summary>
+        public const string ActionChoose = "hud.action.choose";
+        /// <summary>Label of the held development cards pile.</summary>
+        public const string ActionCards = "hud.action.cards";
+
         // Trade modal
-        public const string TradeTitle = "hud.trade.title";
-        public const string TradeMaritimeTab = "hud.trade.maritimeTab";
-        public const string TradeDomesticTab = "hud.trade.domesticTab";
-        /// <summary>{0} = cards given for one.</summary>
-        public const string TradeRatio = "hud.trade.ratio";
-        public const string TradeNoMaritime = "hud.trade.noMaritime";
+        public const string TradeWith = "hud.trade.with";
+        public const string TradeBank = "hud.trade.bank";
+        /// <summary>{0} = rival name.</summary>
+        public const string TradeProposeTo = "hud.trade.proposeTo";
+        public const string TradeBankConfirm = "hud.trade.bankConfirm";
+        /// <summary>{0} given amount, {1} given resource, {2} received amount, {3} received resource.</summary>
+        public const string TradeSummary = "hud.trade.summary";
         public const string TradeNoDomestic = "hud.trade.noDomestic";
-        public const string TradeTarget = "hud.trade.target";
         public const string TradeGive = "hud.trade.give";
         public const string TradeGet = "hud.trade.get";
-        public const string TradePropose = "hud.trade.propose";
-        /// <summary>{0} offered amount, {1} offered resource, {2} target, {3} requested amount, {4} requested resource.</summary>
-        public const string TradeOfferSummary = "hud.trade.offerSummary";
 
         // Decision modals
         public const string DiscardTitle = "hud.discard.title";
@@ -84,9 +83,8 @@ namespace Camitan.Presentation.UI
         public const string VictimHand = "hud.victim.hand";
         public const string BountifulYearChoose = "hud.bountifulYear.choose";
         public const string MonopolyChoose = "hud.monopoly.choose";
-        public const string IncomingTitle = "hud.incoming.title";
-        /// <summary>{0} proposer, {1} offered amount, {2} offered resource, {3} requested amount, {4} requested resource.</summary>
-        public const string IncomingSummary = "hud.incoming.summary";
+        public const string IncomingReceive = "hud.incoming.receive";
+        public const string IncomingGive = "hud.incoming.give";
         public const string IncomingAccept = "hud.incoming.accept";
         public const string IncomingDecline = "hud.incoming.decline";
 

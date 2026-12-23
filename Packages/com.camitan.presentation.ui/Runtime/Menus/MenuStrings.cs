@@ -42,6 +42,8 @@ namespace Camitan.Presentation.UI
             [MenuTextKeys.OptionsQuality] = "Graphics quality",
             [MenuTextKeys.OptionsQualityPc] = "PC",
             [MenuTextKeys.OptionsQualityMobile] = "Mobile",
+            [MenuTextKeys.OptionsActionCamera] = "Action camera",
+            [MenuTextKeys.OptionsSound] = "Sound",
             [MenuTextKeys.OptionsFullscreen] = "Fullscreen"
         };
 
@@ -80,6 +82,8 @@ namespace Camitan.Presentation.UI
             [MenuTextKeys.OptionsQuality] = "Qualidade gráfica",
             [MenuTextKeys.OptionsQualityPc] = "PC",
             [MenuTextKeys.OptionsQualityMobile] = "Celular",
+            [MenuTextKeys.OptionsActionCamera] = "Câmera nas ações",
+            [MenuTextKeys.OptionsSound] = "Sons",
             [MenuTextKeys.OptionsFullscreen] = "Tela cheia"
         };
     }

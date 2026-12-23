@@ -1,15 +1,32 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:Style src="../Theme/CamitanTheme.uss" />
   <ui:Style src="Menus.uss" />
-  <!-- Transparent screen: the orbiting demo board stays visible around the logo and the button stack. -->
-  <ui:VisualElement name="mainMenuScreen" class="cm-root menu-screen menu-screen--main" picking-mode="Ignore">
-    <ui:VisualElement name="mainLogo" class="logo menu-logo" picking-mode="Ignore" />
-    <ui:VisualElement name="mainButtons" class="cm-panel cm-panel--raised menu-main-stack">
-      <ui:Button name="continueButton" class="cm-button cm-button--large cm-button--primary menu-main-button" />
-      <ui:Button name="newGameButton" class="cm-button cm-button--large menu-main-button" />
-      <ui:Button name="optionsButton" class="cm-button cm-button--large menu-main-button" />
-      <ui:Button name="quitButton" class="cm-button cm-button--large menu-main-button" />
+  <!-- Paw wallpaper with a cat-shaped window: the orbiting demo board shows through the hole of Menu_Window.png. -->
+  <ui:VisualElement name="mainMenuScreen" class="cm-root menu-screen menu-main">
+    <ui:VisualElement class="menu-main__side cm-paws">
+      <ui:VisualElement name="mainLogo" class="logo menu-logo" picking-mode="Ignore" />
+      <ui:VisualElement name="mainButtons" class="menu-main__stack">
+        <ui:Button name="continueButton" class="cm-button cm-button--primary menu-main__button menu-main__button--big" />
+        <ui:Button name="newGameButton" class="cm-button menu-main__button" />
+        <ui:VisualElement class="menu-main__pair">
+          <ui:Button name="optionsButton" class="cm-button menu-main__half" />
+          <ui:Button name="quitButton" class="cm-button menu-main__half menu-main__half--last" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:Label name="footerLabel" class="menu-footer" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Label name="footerLabel" class="cm-label cm-label--muted menu-footer" picking-mode="Ignore" />
+    <ui:VisualElement class="menu-main__window-column" picking-mode="Ignore">
+      <ui:VisualElement class="menu-main__fill cm-paws" />
+      <ui:VisualElement class="menu-main__window" picking-mode="Ignore">
+        <ui:VisualElement class="menu-main__cats" picking-mode="Ignore">
+          <ui:VisualElement class="cm-cat cat--0 menu-main__cat" />
+          <ui:VisualElement class="cm-cat cat--1 menu-main__cat" />
+          <ui:VisualElement class="cm-cat cat--2 menu-main__cat" />
+          <ui:VisualElement class="cm-cat cat--3 menu-main__cat" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-main__fill cm-paws" />
+    </ui:VisualElement>
+    <ui:VisualElement class="menu-main__edge cm-paws" />
   </ui:VisualElement>
 </ui:UXML>

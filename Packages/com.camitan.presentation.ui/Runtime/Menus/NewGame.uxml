@@ -1,80 +1,74 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:Style src="../Theme/CamitanTheme.uss" />
   <ui:Style src="Menus.uss" />
-  <ui:VisualElement name="newGameScreen" class="cm-root cm-backdrop menu-screen">
+  <ui:VisualElement name="newGameScreen" class="cm-root menu-screen menu-dialog-screen cm-paws">
     <ui:VisualElement class="cm-modal menu-dialog menu-dialog--wide">
       <ui:Label name="newGameTitle" class="cm-title menu-dialog__title" />
-      <ui:ScrollView name="newGameScroll" class="menu-dialog__scroll" mode="Vertical">
-        <ui:Label name="boardHeading" class="cm-heading" />
-        <ui:VisualElement name="boardCards" class="menu-card-row">
-          <ui:Button name="boardStarterCard" class="cm-button menu-card">
-            <ui:Label name="boardStarterName" class="cm-heading menu-card__name" picking-mode="Ignore" />
-            <ui:Label name="boardStarterHint" class="cm-label cm-label--muted menu-card__hint" picking-mode="Ignore" />
+      <ui:VisualElement class="menu-columns">
+        <ui:VisualElement class="menu-column menu-column--board">
+          <ui:Label name="boardHeading" class="cm-heading menu-heading" />
+          <ui:Button name="boardStarterCard" class="cm-pill menu-card">
+            <ui:Label name="boardStarterName" class="menu-card__name" picking-mode="Ignore" />
+            <ui:Label name="boardStarterHint" class="cm-muted menu-card__hint" picking-mode="Ignore" />
           </ui:Button>
-          <ui:Button name="boardBalancedCard" class="cm-button menu-card">
-            <ui:Label name="boardBalancedName" class="cm-heading menu-card__name" picking-mode="Ignore" />
-            <ui:Label name="boardBalancedHint" class="cm-label cm-label--muted menu-card__hint" picking-mode="Ignore" />
+          <ui:Button name="boardBalancedCard" class="cm-pill menu-card">
+            <ui:Label name="boardBalancedName" class="menu-card__name" picking-mode="Ignore" />
+            <ui:Label name="boardBalancedHint" class="cm-muted menu-card__hint" picking-mode="Ignore" />
           </ui:Button>
+          <ui:Label name="victoryPointHeading" class="cm-heading menu-heading menu-section" />
+          <ui:VisualElement class="menu-stepper">
+            <ui:Button name="victoryPointMinusButton" class="cm-round"><ui:VisualElement class="cm-glyph glyph--minus" picking-mode="Ignore" /></ui:Button>
+            <ui:Label name="victoryPointValue" class="cm-display menu-stepper__value" />
+            <ui:Button name="victoryPointPlusButton" class="cm-round"><ui:VisualElement class="cm-glyph glyph--plus" picking-mode="Ignore" /></ui:Button>
+          </ui:VisualElement>
+          <ui:Label name="seedHeading" class="cm-heading menu-heading menu-section" />
+          <ui:VisualElement class="menu-seed">
+            <ui:TextField name="seedField" class="menu-seed__field" max-length="20" />
+            <ui:Button name="randomSeedButton" class="cm-round"><ui:VisualElement class="cm-icon icon--dice" picking-mode="Ignore" /></ui:Button>
+          </ui:VisualElement>
+          <ui:Label name="seedHint" class="cm-muted menu-hint" />
         </ui:VisualElement>
-
-        <ui:VisualElement class="menu-field-row">
-          <ui:VisualElement class="menu-field menu-field--grow">
-            <ui:Label name="seedHeading" class="cm-heading" />
-            <ui:VisualElement class="cm-row">
-              <ui:TextField name="seedField" class="menu-seed-field" max-length="20" />
-              <ui:Button name="randomSeedButton" class="cm-icon-button cm-icon-button--small icon--roll-dice" />
+        <ui:VisualElement class="menu-column menu-column--rivals">
+          <ui:Label name="rivalsHeading" class="cm-heading menu-heading" />
+            <ui:VisualElement name="rival0" class="menu-rival">
+              <ui:VisualElement class="cm-cat cat--1 menu-rival__cat" />
+              <ui:VisualElement class="menu-rival__body">
+                <ui:VisualElement class="menu-rival__title">
+                  <ui:Label name="rival0Name" class="cm-heading" />
+                  <ui:Label name="rival0Hint" class="cm-muted menu-rival__hint" />
+                </ui:VisualElement>
+                <ui:VisualElement name="rival0Styles" class="menu-choice-row" />
+              </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="seedHint" class="cm-label cm-label--muted menu-hint" />
-          </ui:VisualElement>
-          <ui:VisualElement class="menu-field">
-            <ui:Label name="victoryPointHeading" class="cm-heading" />
-            <ui:VisualElement class="cm-row menu-stepper">
-              <ui:Button name="victoryPointMinusButton" class="cm-button menu-stepper__button">
-                <ui:VisualElement class="menu-glyph menu-glyph--horizontal" picking-mode="Ignore" />
-              </ui:Button>
-              <ui:Label name="victoryPointValue" class="cm-number menu-stepper__value" />
-              <ui:Button name="victoryPointPlusButton" class="cm-button menu-stepper__button">
-                <ui:VisualElement class="menu-glyph menu-glyph--horizontal" picking-mode="Ignore" />
-                <ui:VisualElement class="menu-glyph menu-glyph--vertical" picking-mode="Ignore" />
-              </ui:Button>
+            <ui:VisualElement name="rival1" class="menu-rival">
+              <ui:VisualElement class="cm-cat cat--2 menu-rival__cat" />
+              <ui:VisualElement class="menu-rival__body">
+                <ui:VisualElement class="menu-rival__title">
+                  <ui:Label name="rival1Name" class="cm-heading" />
+                  <ui:Label name="rival1Hint" class="cm-muted menu-rival__hint" />
+                </ui:VisualElement>
+                <ui:VisualElement name="rival1Styles" class="menu-choice-row" />
+              </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="rival2" class="menu-rival">
+              <ui:VisualElement class="cm-cat cat--3 menu-rival__cat" />
+              <ui:VisualElement class="menu-rival__body">
+                <ui:VisualElement class="menu-rival__title">
+                  <ui:Label name="rival2Name" class="cm-heading" />
+                  <ui:Label name="rival2Hint" class="cm-muted menu-rival__hint" />
+                </ui:VisualElement>
+                <ui:VisualElement name="rival2Styles" class="menu-choice-row" />
+              </ui:VisualElement>
+            </ui:VisualElement>
+          <ui:VisualElement class="menu-player">
+            <ui:VisualElement class="cm-cat cat--0 menu-player__cat" />
+            <ui:Label name="playerHint" class="menu-player__hint" />
           </ui:VisualElement>
         </ui:VisualElement>
-
-        <ui:Label name="rivalsHeading" class="cm-heading menu-section" />
-        <ui:VisualElement name="rival0" class="menu-rival">
-          <ui:VisualElement class="cm-row menu-rival__header">
-            <ui:VisualElement class="cm-swatch player-1" />
-            <ui:Label name="rival0Name" class="cm-label menu-rival__name" />
-          </ui:VisualElement>
-          <ui:VisualElement name="rival0Styles" class="menu-choice-row" />
-          <ui:Label name="rival0Hint" class="cm-label cm-label--muted menu-hint" />
-        </ui:VisualElement>
-        <ui:VisualElement name="rival1" class="menu-rival">
-          <ui:VisualElement class="cm-row menu-rival__header">
-            <ui:VisualElement class="cm-swatch player-2" />
-            <ui:Label name="rival1Name" class="cm-label menu-rival__name" />
-          </ui:VisualElement>
-          <ui:VisualElement name="rival1Styles" class="menu-choice-row" />
-          <ui:Label name="rival1Hint" class="cm-label cm-label--muted menu-hint" />
-        </ui:VisualElement>
-        <ui:VisualElement name="rival2" class="menu-rival">
-          <ui:VisualElement class="cm-row menu-rival__header">
-            <ui:VisualElement class="cm-swatch player-3" />
-            <ui:Label name="rival2Name" class="cm-label menu-rival__name" />
-          </ui:VisualElement>
-          <ui:VisualElement name="rival2Styles" class="menu-choice-row" />
-          <ui:Label name="rival2Hint" class="cm-label cm-label--muted menu-hint" />
-        </ui:VisualElement>
-
-        <ui:VisualElement class="cm-row menu-player-hint">
-          <ui:VisualElement class="cm-swatch player-0" />
-          <ui:Label name="playerHint" class="cm-label menu-player-hint__label" />
-        </ui:VisualElement>
-      </ui:ScrollView>
-      <ui:VisualElement class="cm-modal__footer">
-        <ui:Button name="newGameBackButton" class="cm-button" />
-        <ui:Button name="startButton" class="cm-button cm-button--primary cm-button--large" />
+      </ui:VisualElement>
+      <ui:VisualElement class="menu-dialog__footer">
+        <ui:Button name="newGameBackButton" class="cm-button menu-dialog__back" />
+        <ui:Button name="startButton" class="cm-button cm-button--primary menu-dialog__go" />
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

@@ -25,6 +25,8 @@ namespace Camitan.Presentation.UI
 
         private const string TableName = UiStringCatalog.TableName;
         private const int MaxLogEntries = 80;
+        private static readonly string[] TurnButtons =
+            { "buildRoadButton", "buildVillageButton", "buildTownButton", "buyCardButton", "tradeButton", "rollButton", "endTurnButton" };
 
         [SerializeField] private UIDocument? _document;
         private IGameSession? _session;
@@ -34,6 +36,7 @@ namespace Camitan.Presentation.UI
         private bool _initialized;
         private bool _animationsPaused;
         private int _animationSpeed = 1;
+        private bool _rollHeld;
         private HudBuildMode _mode;
         private IReadOnlyList<SeatInfo>? _seatInfo;
         private HudSeats? _seats;
@@ -41,7 +44,7 @@ namespace Camitan.Presentation.UI
         private DiceRolledEvent? _lastRoll;
         private readonly Dictionary<PlayerId, int> _finalVictoryPoints = new Dictionary<PlayerId, int>();
         private readonly List<HudLogEntry> _log = new List<HudLogEntry>();
-        private bool _logCollapsed;
+        private bool _logCollapsed = true;
         private readonly BindingScope _mainBindings = new BindingScope();
         private IReadOnlyDictionary<string, string>? _fallbackStrings;
 
@@ -56,6 +59,8 @@ namespace Camitan.Presentation.UI
         public event Action? MainMenuRequested;
         public event Action? QuitRequested;
         public event Action? RematchRequested;
+        /// <summary>A produced card reached this seat on screen.</summary>
+        public event Action<PlayerId>? ResourceLanded;
 
         public GameHudModel? CurrentModel { get; private set; }
 
@@ -96,14 +101,29 @@ namespace Camitan.Presentation.UI
         {
             if (events == null) throw new ArgumentNullException(nameof(events));
             RecordEvents(events);
+            if (_rollHeld) return;
             RenderLog();
             RenderDice();
         }
+
+        /// <summary>
+        /// Keeps the current log, hands, and decisions on screen while a submitted roll is still tumbling. The app calls
+        /// this before presenting events with a <see cref="DiceRolledEvent"/>; <see cref="CompletePresentedEvent"/> releases it.
+        /// </summary>
+        public void HoldRollResults() => _rollHeld = true;
 
         /// <summary>Refreshes the view after external session changes such as bot turns.</summary>
         public void Refresh()
         {
             if (!_initialized || _session == null || _root == null) return;
+            if (_rollHeld && CurrentModel != null)
+            {
+                foreach (var name in TurnButtons) _root.Q<Button>(name)?.SetEnabled(false);
+                RenderControls();
+                HighlightedCommands = Array.Empty<GameCommand>();
+                LegalCommandsUpdated?.Invoke(HighlightedCommands);
+                return;
+            }
             var model = GameHudModel.Create(_session.GetPlayerView(_player), _session.GetLegalCommands(_player));
             CurrentModel = model;
             var seats = Seats(model);
@@ -183,7 +203,10 @@ namespace Camitan.Presentation.UI
         /// <summary>Shows or hides the pause overlay (Resume, Save, Options, Main menu, Quit).</summary>
         public void ShowPauseMenu(bool visible)
         {
-            _root?.Q<VisualElement>("pauseOverlay")?.EnableInClassList("cm-hidden", !visible);
+            var overlay = _root?.Q<VisualElement>("pauseOverlay");
+            if (overlay == null) return;
+            if (visible && overlay.ClassListContains(Hidden) && _root!.Q<VisualElement>("pauseDialog") is { } dialog) HudMotion.Pop(dialog);
+            overlay.EnableInClassList(Hidden, !visible);
         }
 
         /// <summary>True while the pause overlay is open.</summary>
@@ -209,9 +232,15 @@ namespace Camitan.Presentation.UI
         /// <summary>Requests one of the queue's supported playback speeds.</summary>
         public void RequestAnimationSpeed(int multiplier)
         {
+            SetAnimationSpeed(multiplier);
+            AnimationSpeedRequested?.Invoke(multiplier);
+        }
+
+        /// <summary>Shows the speed the app already plays at (for example the saved default) without requesting a change.</summary>
+        public void SetAnimationSpeed(int multiplier)
+        {
             if (multiplier != 1 && multiplier != 2) throw new ArgumentOutOfRangeException(nameof(multiplier));
             _animationSpeed = multiplier;
-            AnimationSpeedRequested?.Invoke(multiplier);
             RenderControls();
         }
 
@@ -247,10 +276,10 @@ namespace Camitan.Presentation.UI
             _lastRoll = null;
             _animatedRoll = null;
             _presentationBusy = false;
-            _noticeRemaining = 0f;
-            _lastClockText = null;
-            foreach (var popup in _resourcePopups) popup.Label.RemoveFromHierarchy();
-            _resourcePopups.Clear();
+            _rollHeld = false;
+            _seatViews.Clear();
+            _root?.Q<VisualElement>("playersPanel")?.Clear();
+            ClearPresentation();
             _finalVictoryPoints.Clear();
             _log.Clear();
             _animationsPaused = false;
@@ -296,9 +325,9 @@ namespace Camitan.Presentation.UI
         {
             var model = CurrentModel;
             var seats = model != null ? Seats(model) : new HudSeats(_player, Array.Empty<PlayerId>(), _seatInfo);
+            HoldGains(events);
             foreach (var gameEvent in events)
             {
-
                 if (gameEvent is GameWonEvent won) _finalVictoryPoints[won.PlayerId] = won.VictoryPoints;
             }
             foreach (var line in HudEventLog.Describe(events, seats)) AddLogEntry(line);

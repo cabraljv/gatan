@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Camitan.Presentation.UI
 {
     /// <summary>Which decision modal is showing.</summary>
-    public enum HudModalKind { None, Trade, Discard, Victim, BountifulYear, Monopoly, IncomingTrade, GameOver }
+    public enum HudModalKind { None, Trade, Discard, Victim, BountifulYear, Monopoly, IncomingTrade, GameOver, Cards }
 
     /// <summary>Decision modals. Every choice is built from the current legal command list.</summary>
     public sealed partial class GameHudController
@@ -21,7 +21,9 @@ namespace Camitan.Presentation.UI
         private HudDomesticOffer? _offer;
         private HudResourcePair? _bountiful;
         private ResourceType? _monopolyPick;
-        private bool _domesticTab;
+        private bool _withBank;
+        private ResourceType? _bankGive;
+        private ResourceType? _bankGet;
 
         /// <summary>The modal currently shown (None when the board is free).</summary>
         public HudModalKind ActiveModal { get; private set; }
@@ -34,7 +36,9 @@ namespace Camitan.Presentation.UI
             _offer = null;
             _bountiful = null;
             _monopolyPick = null;
-            _domesticTab = false;
+            _withBank = false;
+            _bankGive = null;
+            _bankGet = null;
             ActiveModal = HudModalKind.None;
             _modalBindings.Clear();
         }
@@ -45,6 +49,7 @@ namespace Camitan.Presentation.UI
             _mode = HudBuildMode.None;
             if (kind == HudModalKind.BountifulYear) _bountiful = null;
             if (kind == HudModalKind.Monopoly) _monopolyPick = null;
+            if (kind == HudModalKind.Trade) _withBank = CurrentModel?.LegalDomesticTradeProposals.Count == 0;
             Refresh();
         }
 
@@ -58,11 +63,13 @@ namespace Camitan.Presentation.UI
         {
             if (model.IsGameOver) return HudModalKind.GameOver;
             if (model.LegalDiscards.Count > 0) return HudModalKind.Discard;
-            if (model.LegalDomesticTradeResponses.Count > 0) return HudModalKind.IncomingTrade;
+            // An offer the human cannot pay leaves nothing to decide; the app declines it.
+            if (model.LegalDomesticTradeResponses.Any(response => response.Accept)) return HudModalKind.IncomingTrade;
             if (_victimHex.HasValue) return HudModalKind.Victim;
             switch (_userModal)
             {
                 case HudModalKind.Trade when model.CanTrade:
+                case HudModalKind.Cards when model.DevelopmentCards.Count > 0:
                 case HudModalKind.BountifulYear when model.LegalYearOfPlentyCards.Count > 0:
                 case HudModalKind.Monopoly when model.LegalMonopolyCards.Count > 0:
                     return _userModal;
@@ -80,12 +87,14 @@ namespace Camitan.Presentation.UI
             if (layer == null || modal == null || model == null) return;
             _modalBindings.Clear();
             modal.Clear();
+            var before = ActiveModal;
             ActiveModal = ResolveModal(model);
             layer.EnableInClassList(Hidden, ActiveModal == HudModalKind.None);
             var seats = Seats(model);
             switch (ActiveModal)
             {
                 case HudModalKind.Trade: RenderTrade(modal, model, seats); break;
+                case HudModalKind.Cards: RenderCards(modal, model); break;
                 case HudModalKind.Discard: RenderDiscard(modal, model); break;
                 case HudModalKind.Victim: RenderVictim(modal, model, seats); break;
                 case HudModalKind.BountifulYear: RenderBountifulYear(modal, model); break;
@@ -93,116 +102,113 @@ namespace Camitan.Presentation.UI
                 case HudModalKind.IncomingTrade: RenderIncoming(modal, model, seats); break;
                 case HudModalKind.GameOver: RenderGameOver(modal, model, seats); break;
             }
+            if (ActiveModal != HudModalKind.None && ActiveModal != before) HudMotion.Pop(modal);
         }
 
         // ---- trade ----
 
         private void RenderTrade(VisualElement modal, GameHudModel model, HudSeats seats)
         {
-            modal.Add(Header(_domesticTab ? "icon--domestic-trade" : "icon--maritime-trade", new HudText(GameHudTextKeys.TradeTitle), CloseUserModal));
-            var tabs = Element("hud-tabs");
-            tabs.Add(TextButton(new HudText(GameHudTextKeys.TradeMaritimeTab), () => { _domesticTab = false; RenderModal(); }, !_domesticTab));
-            tabs.Add(TextButton(new HudText(GameHudTextKeys.TradeDomesticTab), () => { _domesticTab = true; RenderModal(); }, _domesticTab));
-            modal.Add(tabs);
-            if (_domesticTab) RenderDomestic(modal, model, seats);
-            else RenderMaritime(modal, model);
-        }
-
-        private void RenderMaritime(VisualElement modal, GameHudModel model)
-        {
-            if (model.LegalTrades.Count == 0)
-            {
-                modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeNoMaritime), "hud-modal__muted"));
-                return;
-            }
-            foreach (var give in HudResources.All)
-            {
-                var trades = model.LegalTrades.Where(trade => trade.Give == give).ToArray();
-                if (trades.Length == 0) continue;
-                var row = Row("hud-row");
-                row.Add(IconElement(CommonTextKeys.IconClass(give), "cm-icon"));
-                row.Add(TextLabel(new HudText(GameHudTextKeys.TradeRatio, model.MaritimeRatio(give)), "hud-row__ratio"));
-                var arrow = new Label("→");
-                arrow.AddToClassList("hud-arrow");
-                row.Add(arrow);
-                foreach (var trade in trades)
-                {
-                    var command = trade;
-                    var button = IconButton(CommonTextKeys.IconClass(trade.Receive), () => Submit(command), "cm-icon-button--small");
-                    button.tooltip = Localize(CommonTextKeys.ForResource(trade.Receive));
-                    row.Add(button);
-                }
-                modal.Add(row);
-            }
-        }
-
-        private void RenderDomestic(VisualElement modal, GameHudModel model, HudSeats seats)
-        {
-            if (model.LegalDomesticTradeProposals.Count == 0)
-            {
-                modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeNoDomestic), "hud-modal__muted"));
-                return;
-            }
             if (_offer == null) _offer = new HudDomesticOffer(model.LegalDomesticTradeProposals);
             else _offer.Update(model.LegalDomesticTradeProposals);
             var offer = _offer;
+            if (offer.Targets.Count == 0) _withBank = true;
+            else if (model.LegalTrades.Count == 0) _withBank = false;
 
-            var targets = Row("hud-row");
-            targets.Add(TextLabel(new HudText(GameHudTextKeys.TradeTarget), "hud-row__label"));
-            foreach (var target in offer.Targets)
+            AddCats(modal, _player, _withBank ? null : offer.Target);
+            modal.Add(Title(new HudText(GameHudTextKeys.TradeWith)));
+            var partners = Element("hud-pills");
+            foreach (var rival in model.Opponents)
             {
-                var id = target;
-                targets.Add(RichButton(Swatch(id), seats.NameOf(id), () => { offer.SelectTarget(id); RenderModal(); }, offer.Target == id, false));
+                var id = rival.Id;
+                var pill = Pill(seats.NameOf(id), () => { _withBank = false; offer.SelectTarget(id); RenderModal(); }, !_withBank && offer.Target == id);
+                pill.SetEnabled(offer.Targets.Contains(id));
+                partners.Add(pill);
             }
-            modal.Add(targets);
+            var bank = Pill(new HudText(GameHudTextKeys.TradeBank), () => { _withBank = true; RenderModal(); }, _withBank);
+            bank.SetEnabled(model.LegalTrades.Count > 0);
+            partners.Add(bank);
+            modal.Add(partners);
+            if (_withBank) RenderBankTrade(modal, model);
+            else RenderRivalTrade(modal, model, offer, seats);
+        }
 
-            modal.Add(OfferRow(GameHudTextKeys.TradeGive, offer.CanOffer, offer.Offered, resource => offer.SelectOffered(resource),
-                offer.OfferedAmount, offer.MaxOfferedAmount, delta => offer.ChangeOfferedAmount(delta)));
-            modal.Add(OfferRow(GameHudTextKeys.TradeGet, offer.CanRequest, offer.Requested, resource => offer.SelectRequested(resource),
-                offer.RequestedAmount, offer.MaxRequestedAmount, delta => offer.ChangeRequestedAmount(delta)));
-
-            var match = offer.MatchingCommand;
+        private void RenderBankTrade(VisualElement modal, GameHudModel model)
+        {
+            bool CanGive(ResourceType give) => model.LegalTrades.Any(trade => trade.Give == give);
+            bool CanGet(ResourceType get) => model.LegalTrades.Any(trade => trade.Give == _bankGive && trade.Receive == get);
+            if (!_bankGive.HasValue || !CanGive(_bankGive.Value))
+                _bankGive = HudResources.All.Where(CanGive).Select(resource => (ResourceType?)resource).FirstOrDefault();
+            if (!_bankGet.HasValue || !CanGet(_bankGet.Value))
+                _bankGet = HudResources.All.Where(CanGet).Select(resource => (ResourceType?)resource).FirstOrDefault();
+            modal.Add(Sides(
+                Side(GameHudTextKeys.TradeGive, Picks(CanGive, resource => _bankGive = resource, _bankGive, resource => "-" + model.MaritimeRatio(resource))),
+                Side(GameHudTextKeys.TradeGet, Picks(CanGet, resource => _bankGet = resource, _bankGet, _ => "+1"))));
+            var match = model.LegalTrades.FirstOrDefault(trade => trade.Give == _bankGive && trade.Receive == _bankGet);
             if (match != null)
-                modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeOfferSummary, match.OfferedAmount, HudEventLog.Resource(match.OfferedResource),
-                    seats.NameOf(match.Target), match.RequestedAmount, HudEventLog.Resource(match.RequestedResource)), "hud-modal__text"));
-            var footer = Element("cm-modal__footer");
-            var propose = TextButton(new HudText(GameHudTextKeys.TradePropose), () => { if (offer.MatchingCommand is { } command) Submit(command); }, false, primary: true);
-            propose.SetEnabled(match != null);
-            footer.Add(propose);
-            modal.Add(footer);
+                modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeSummary, model.MaritimeRatio(match.Give), HudEventLog.Resource(match.Give), 1,
+                    HudEventLog.Resource(match.Receive)), "hud-summary"));
+            modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, new HudText(GameHudTextKeys.TradeBankConfirm), match));
         }
 
-        private VisualElement OfferRow(string labelKey, Func<ResourceType, bool> enabled, ResourceType? selected, Action<ResourceType> select,
-            int amount, int max, Action<int> change)
+        private void RenderRivalTrade(VisualElement modal, GameHudModel model, HudDomesticOffer offer, HudSeats seats)
         {
-            var row = Row("hud-row");
-            row.Add(TextLabel(new HudText(labelKey), "hud-row__label"));
-            foreach (var resource in HudResources.All)
+            var give = Side(GameHudTextKeys.TradeGive, Picks(offer.CanOffer, offer.SelectOffered, offer.Offered, resource => model.ResourceCount(resource).ToString()));
+            give.Add(Stepper(offer.OfferedAmount, offer.OfferedAmount > 1, offer.OfferedAmount < offer.MaxOfferedAmount, offer.ChangeOfferedAmount));
+            var get = Side(GameHudTextKeys.TradeGet, Picks(offer.CanRequest, offer.SelectRequested, offer.Requested, _ => null));
+            get.Add(Stepper(offer.RequestedAmount, offer.RequestedAmount > 1, offer.RequestedAmount < offer.MaxRequestedAmount, offer.ChangeRequestedAmount));
+            modal.Add(Sides(give, get));
+            var match = offer.MatchingCommand;
+            if (match == null)
             {
-                var value = resource;
-                var button = IconButton(CommonTextKeys.IconClass(resource), () => { select(value); RenderModal(); }, "cm-icon-button--small");
-                button.tooltip = Localize(CommonTextKeys.ForResource(resource));
-                button.SetEnabled(enabled(resource));
-                button.EnableInClassList(Selected, selected == resource);
-                row.Add(button);
+                modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeNoDomestic), "hud-summary"));
+                modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, new HudText(CommonTextKeys.Confirm), null));
+                return;
             }
-            row.Add(Stepper(amount, amount > 1, amount < max, change));
-            return row;
+            modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeSummary, match.OfferedAmount, HudEventLog.Resource(match.OfferedResource),
+                match.RequestedAmount, HudEventLog.Resource(match.RequestedResource)), "hud-summary"));
+            modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, new HudText(GameHudTextKeys.TradeProposeTo, seats.NameOf(match.Target)), match));
         }
 
-        private VisualElement Stepper(int value, bool canDecrement, bool canIncrement, Action<int> change)
+        // ---- held development cards ----
+
+        private void RenderCards(VisualElement modal, GameHudModel model)
         {
-            var stepper = Element("hud-stepper");
-            var minus = PlainButton("-", () => { change(-1); RenderModal(); });
-            minus.SetEnabled(canDecrement);
-            var label = new Label(value.ToString());
-            label.AddToClassList("hud-stepper__value");
-            var plus = PlainButton("+", () => { change(1); RenderModal(); });
-            plus.SetEnabled(canIncrement);
-            stepper.Add(minus);
-            stepper.Add(label);
-            stepper.Add(plus);
-            return stepper;
+            modal.Add(Title(new HudText(GameHudTextKeys.DevelopmentCardsTitle)));
+            var row = Element("hud-held");
+            foreach (var held in model.DevelopmentCards)
+            {
+                var type = held.Type;
+                var card = Element("cm-sticker");
+                card.AddToClassList("hud-held__card");
+                card.Add(IconElement(CardIconClass(type), "hud-held__icon"));
+                var name = TextLabel(new HudText(CommonTextKeys.ForCard(type)), "hud-held__name");
+                name.AddToClassList("cm-display");
+                card.Add(name);
+                var hint = TextLabel(new HudText(CommonTextKeys.HintForCard(type)), "hud-held__hint");
+                hint.AddToClassList("cm-muted");
+                card.Add(hint);
+                if (held.CanPlay && !_presentationBusy)
+                {
+                    var play = Pill(new HudText(GameHudTextKeys.ActionPlay), () => PlayCard(type), true);
+                    play.AddToClassList("hud-held__play");
+                    card.Add(play);
+                }
+                else if (held.NewCount > 0) card.Add(TextLabel(new HudText(GameHudTextKeys.DevelopmentCardNew, held.NewCount), "hud-held__later"));
+                else card.Add(Element("hud-held__later"));
+                if (held.Count > 1)
+                {
+                    var count = new Label(held.Count.ToString());
+                    count.AddToClassList("cm-display");
+                    count.AddToClassList("hud-count");
+                    card.Add(count);
+                }
+                row.Add(card);
+            }
+            modal.Add(row);
+            var footer = Element("hud-footer");
+            footer.Add(TextButton(new HudText(CommonTextKeys.Close), CloseUserModal, false));
+            modal.Add(footer);
         }
 
         // ---- discard ----
@@ -211,27 +217,26 @@ namespace Camitan.Presentation.UI
         {
             if (_discard == null || !_discard.IsFor(model.LegalDiscards)) _discard = new HudDiscardSelection(model.LegalDiscards);
             var selection = _discard;
-            modal.Add(Header("icon--discard", new HudText(GameHudTextKeys.DiscardTitle), null));
+            modal.Add(Title(new HudText(GameHudTextKeys.DiscardTitle)));
             modal.Add(TextLabel(new HudText(GameHudTextKeys.PromptDiscard, selection.Required), "hud-modal__text"));
+            var row = Element("hud-discard");
             foreach (var resource in HudResources.All)
             {
                 var value = resource;
-                var row = Row("hud-discard-row");
-                row.Add(IconElement(CommonTextKeys.IconClass(resource), "cm-icon"));
-                row.Add(TextLabel(new HudText(CommonTextKeys.ForResource(resource)), "hud-discard-row__name"));
-                var owned = new Label(model.ResourceCount(resource).ToString());
-                owned.AddToClassList("hud-discard-row__owned");
-                row.Add(owned);
-                row.Add(Stepper(selection.Selected(resource), selection.CanDecrement(resource), selection.CanIncrement(resource),
-                    delta => { if (delta > 0) selection.Increment(value); else selection.Decrement(value); }));
-                modal.Add(row);
+                var item = Element("hud-discard__item");
+                var card = Pick(resource, (model.ResourceCount(resource) - selection.Selected(resource)).ToString(),
+                    () => { selection.Increment(value); RenderModal(); }, selection.Selected(resource) > 0);
+                card.SetEnabled(model.ResourceCount(resource) > 0);
+                item.Add(card);
+                var stepper = Stepper(selection.Selected(resource), selection.CanDecrement(resource), selection.CanIncrement(resource),
+                    delta => { if (delta > 0) selection.Increment(value); else selection.Decrement(value); });
+                stepper.AddToClassList("hud-stepper--tight");
+                item.Add(stepper);
+                row.Add(item);
             }
-            modal.Add(TextLabel(new HudText(GameHudTextKeys.DiscardProgress, selection.SelectedTotal, selection.Required), "hud-modal__muted"));
-            var footer = Element("cm-modal__footer");
-            var confirm = TextButton(new HudText(CommonTextKeys.Confirm), () => { if (selection.MatchingCommand is { } command) Submit(command); }, false, primary: true);
-            confirm.SetEnabled(selection.MatchingCommand != null);
-            footer.Add(confirm);
-            modal.Add(footer);
+            modal.Add(row);
+            modal.Add(TextLabel(new HudText(GameHudTextKeys.DiscardProgress, selection.SelectedTotal, selection.Required), "hud-modal__text"));
+            modal.Add(Footer(null, null, new HudText(CommonTextKeys.Confirm), selection.MatchingCommand));
         }
 
         // ---- bandit victim ----
@@ -239,20 +244,22 @@ namespace Camitan.Presentation.UI
         private void RenderVictim(VisualElement modal, GameHudModel model, HudSeats seats)
         {
             var hex = _victimHex!.Value;
-            modal.Add(Header("icon--steal", new HudText(GameHudTextKeys.VictimTitle), () => { _victimHex = null; Refresh(); }));
+            modal.Add(Title(new HudText(GameHudTextKeys.VictimTitle)));
+            var row = Element("hud-choice-row");
             foreach (var move in model.LegalBanditMoves.Where(command => command.Target == hex && command.Victim.HasValue))
             {
                 var command = move;
                 var victim = move.Victim!.Value;
                 var button = new Button(() => Submit(command));
                 button.AddToClassList("cm-button");
-                button.AddToClassList("hud-choice");
-                button.Add(Swatch(victim));
-                button.Add(TextLabel(seats.NameOf(victim), "hud-choice__name"));
-                button.Add(TextLabel(new HudText(GameHudTextKeys.VictimHand, model.Player(victim)?.HandSize ?? 0), "hud-choice__detail"));
-                button.Add(IconElement("icon--steal", "cm-icon"));
-                modal.Add(button);
+                button.AddToClassList("hud-victim");
+                button.Add(Cat(victim));
+                button.Add(Quiet(TextLabel(seats.NameOf(victim), "hud-victim__name")));
+                button.Add(Quiet(TextLabel(new HudText(GameHudTextKeys.VictimHand, model.Player(victim)?.HandSize ?? 0), "hud-victim__detail", "cm-muted")));
+                row.Add(button);
             }
+            modal.Add(row);
+            modal.Add(Footer(() => { _victimHex = null; Refresh(); }, CommonTextKeys.Cancel, null, null));
         }
 
         // ---- development card pickers ----
@@ -261,95 +268,67 @@ namespace Camitan.Presentation.UI
         {
             _bountiful ??= new HudResourcePair(model.LegalYearOfPlentyCards);
             var pair = _bountiful;
-            modal.Add(Header("icon--card-bountiful-year", new HudText(CommonTextKeys.CardBountifulYear), CloseUserModal));
+            modal.Add(Title(new HudText(CommonTextKeys.CardBountifulYear)));
             modal.Add(TextLabel(new HudText(GameHudTextKeys.BountifulYearChoose), "hud-modal__text"));
-            var slots = Element("hud-slots");
-            for (var index = 0; index < 2; index++)
+            var picks = Element("hud-picks");
+            foreach (var resource in HudResources.All)
             {
-                var slotIndex = index;
-                var slot = new Button(() => { pair.RemoveAt(slotIndex); RenderModal(); });
-                slot.AddToClassList("hud-slot");
-                if (index < pair.Picked.Count) slot.AddToClassList(CommonTextKeys.IconClass(pair.Picked[index]));
-                slots.Add(slot);
+                var value = resource;
+                var picked = pair.Picked.Count(entry => entry == resource);
+                var button = Pick(resource, picked == 0 ? null : "+" + picked, () =>
+                {
+                    // A full or repeated choice toggles off, so no separate slots are needed.
+                    if (!pair.Pick(value)) pair.RemoveAt(pair.Picked.ToList().IndexOf(value));
+                    RenderModal();
+                }, picked > 0);
+                button.SetEnabled(picked > 0 || pair.CanPick(resource));
+                picks.Add(button);
             }
-            modal.Add(slots);
-            modal.Add(ResourcePicker(resource => pair.CanPick(resource), resource => pair.Pick(resource), null));
-            var footer = Element("cm-modal__footer");
-            footer.Add(TextButton(new HudText(CommonTextKeys.Cancel), CloseUserModal, false));
-            var confirm = TextButton(new HudText(CommonTextKeys.Confirm), () => { if (pair.MatchingCommand is { } command) Submit(command); }, false, primary: true);
-            confirm.SetEnabled(pair.MatchingCommand != null);
-            footer.Add(confirm);
-            modal.Add(footer);
+            modal.Add(picks);
+            modal.Add(Footer(CloseUserModal, CommonTextKeys.Cancel, new HudText(CommonTextKeys.Confirm), pair.MatchingCommand));
         }
 
         private void RenderMonopoly(VisualElement modal, GameHudModel model)
         {
-            modal.Add(Header("icon--card-monopoly", new HudText(CommonTextKeys.CardMonopoly), CloseUserModal));
+            modal.Add(Title(new HudText(CommonTextKeys.CardMonopoly)));
             modal.Add(TextLabel(new HudText(GameHudTextKeys.MonopolyChoose), "hud-modal__text"));
-            modal.Add(ResourcePicker(resource => model.LegalMonopolyCards.Any(command => command.Resource == resource),
-                resource => _monopolyPick = resource, _monopolyPick));
-            var footer = Element("cm-modal__footer");
-            footer.Add(TextButton(new HudText(CommonTextKeys.Cancel), CloseUserModal, false));
-            var match = model.LegalMonopolyCards.FirstOrDefault(command => command.Resource == _monopolyPick);
-            var confirm = TextButton(new HudText(CommonTextKeys.Confirm), () => { if (match != null) Submit(match); }, false, primary: true);
-            confirm.SetEnabled(match != null);
-            footer.Add(confirm);
-            modal.Add(footer);
-        }
-
-        private VisualElement ResourcePicker(Func<ResourceType, bool> enabled, Action<ResourceType> pick, ResourceType? selected)
-        {
-            var picker = Element("hud-picker");
-            foreach (var resource in HudResources.All)
-            {
-                var value = resource;
-                var button = IconButton(CommonTextKeys.IconClass(resource), () => { pick(value); RenderModal(); }, null);
-                button.tooltip = Localize(CommonTextKeys.ForResource(resource));
-                button.SetEnabled(enabled(resource));
-                button.EnableInClassList(Selected, selected == resource);
-                picker.Add(button);
-            }
-            return picker;
+            modal.Add(Picks(resource => model.LegalMonopolyCards.Any(command => command.Resource == resource),
+                resource => _monopolyPick = resource, _monopolyPick, _ => null));
+            modal.Add(Footer(CloseUserModal, CommonTextKeys.Cancel, new HudText(CommonTextKeys.Confirm),
+                model.LegalMonopolyCards.FirstOrDefault(command => command.Resource == _monopolyPick)));
         }
 
         // ---- incoming domestic offer ----
 
         private void RenderIncoming(VisualElement modal, GameHudModel model, HudSeats seats)
         {
-            modal.Add(Header("icon--domestic-trade", new HudText(GameHudTextKeys.IncomingTitle), null));
             var offer = model.PendingDomesticTrade;
-            if (offer != null)
-            {
-                modal.Add(TextLabel(new HudText(GameHudTextKeys.IncomingSummary, seats.NameOf(offer.Proposer), offer.OfferedAmount,
-                    HudEventLog.Resource(offer.OfferedResource), offer.RequestedAmount, HudEventLog.Resource(offer.RequestedResource)), "hud-modal__text"));
-                var visual = Element("hud-offer");
-                visual.Add(OfferSide(offer.OfferedResource, offer.OfferedAmount));
-                var arrow = new Label("↔");
-                arrow.AddToClassList("hud-arrow");
-                visual.Add(arrow);
-                visual.Add(OfferSide(offer.RequestedResource, offer.RequestedAmount));
-                modal.Add(visual);
-            }
-            var footer = Element("cm-modal__footer");
+            if (offer == null) return;
+            AddCats(modal, _player, offer.Proposer);
+            modal.Add(Title(new HudText(GameHudTextKeys.PromptTradeOffer, seats.NameOf(offer.Proposer))));
+            modal.Add(Sides(OfferSide(offer.RequestedResource, offer.RequestedAmount, GameHudTextKeys.IncomingGive),
+                OfferSide(offer.OfferedResource, offer.OfferedAmount, GameHudTextKeys.IncomingReceive)));
+            var footer = Element("hud-footer");
             foreach (var response in model.LegalDomesticTradeResponses.OrderBy(command => command.Accept))
             {
                 var command = response;
-                var icon = IconElement(response.Accept ? "icon--accept" : "icon--reject", "cm-icon");
-                icon.AddToClassList("cm-icon--small");
-                footer.Add(RichButton(icon, new HudText(response.Accept ? GameHudTextKeys.IncomingAccept : GameHudTextKeys.IncomingDecline),
-                    () => Submit(command), false, response.Accept));
+                footer.Add(TextButton(new HudText(response.Accept ? GameHudTextKeys.IncomingAccept : GameHudTextKeys.IncomingDecline),
+                    () => Submit(command), response.Accept));
             }
             modal.Add(footer);
         }
 
-        private static VisualElement OfferSide(ResourceType resource, int amount)
+        private VisualElement OfferSide(ResourceType resource, int amount, string titleKey)
         {
-            var side = Element("hud-offer__side");
-            side.Add(IconElement(CommonTextKeys.IconClass(resource), "cm-icon"));
-            side.ElementAt(0).AddToClassList("cm-icon--large");
-            var label = new Label("×" + amount);
-            label.AddToClassList("hud-offer__amount");
-            side.Add(label);
+            var card = Element("hud-offer__card");
+            card.AddToClassList(ResourceClass(resource));
+            card.Add(IconElement(CommonTextKeys.IconClass(resource), "hud-offer__icon"));
+            var count = new Label(amount.ToString());
+            count.AddToClassList("cm-display");
+            count.AddToClassList("hud-offer__amount");
+            card.Add(count);
+            var side = Side(titleKey, card);
+            side.Add(TextLabel(new HudText(CommonTextKeys.ForResource(resource)), "hud-offer__name", "cm-display"));
             return side;
         }
 
@@ -357,97 +336,155 @@ namespace Camitan.Presentation.UI
 
         private void RenderGameOver(VisualElement modal, GameHudModel model, HudSeats seats)
         {
-            var title = model.Winner.HasValue
+            if (model.Winner.HasValue) modal.Add(Cat(model.Winner.Value, "hud-winner"));
+            modal.Add(Title(model.Winner.HasValue
                 ? new HudText(GameHudTextKeys.GameOverWinner, seats.NameOf(model.Winner.Value))
-                : new HudText(GameHudTextKeys.PromptGameOver, string.Empty);
-            var titleLabel = TextLabel(title, "cm-title");
-            titleLabel.AddToClassList("hud-gameover__title");
-            modal.Add(titleLabel);
-            modal.Add(TextLabel(new HudText(GameHudTextKeys.GameOverStandings), "cm-heading"));
+                : new HudText(GameHudTextKeys.GameOverStandings)));
             var rank = 1;
             foreach (var player in model.Standings)
             {
-                var row = Row("hud-standing");
+                var row = Element("hud-standing");
                 row.EnableInClassList("hud-standing--winner", model.Winner == player.Id);
-                var rankLabel = new Label(rank++ + ".");
+                var rankLabel = new Label((rank++).ToString());
+                rankLabel.AddToClassList("cm-display");
                 rankLabel.AddToClassList("hud-standing__rank");
                 row.Add(rankLabel);
-                row.Add(Swatch(player.Id));
-                row.Add(TextLabel(seats.NameOf(player.Id), "hud-standing__name"));
+                row.Add(Cat(player.Id));
+                row.Add(TextLabel(seats.NameOf(player.Id), "hud-standing__name", "cm-display"));
                 var points = _finalVictoryPoints.TryGetValue(player.Id, out var final) ? final
                     : player.Id == model.Viewer ? Math.Max(model.VictoryPoints, player.PublicVictoryPoints) : player.PublicVictoryPoints;
-                row.Add(TextLabel(new HudText(CommonTextKeys.VictoryPointsShort, points), "hud-standing__vp"));
+                row.Add(TextLabel(new HudText(CommonTextKeys.VictoryPointsShort, points), "hud-standing__points", "cm-display"));
                 modal.Add(row);
             }
-            var footer = Element("cm-modal__footer");
+            var footer = Element("hud-footer");
             footer.Add(TextButton(new HudText(GameHudTextKeys.MainMenu), () => MainMenuRequested?.Invoke(), false));
-            footer.Add(TextButton(new HudText(GameHudTextKeys.GameOverPlayAgain), () => RematchRequested?.Invoke(), false, primary: true));
+            footer.Add(TextButton(new HudText(GameHudTextKeys.GameOverPlayAgain), () => RematchRequested?.Invoke(), true));
             modal.Add(footer);
         }
 
         // ---- modal element helpers ----
 
-        private VisualElement Header(string iconClass, HudText title, Action? close)
+        private static void AddCats(VisualElement modal, PlayerId left, PlayerId? right)
         {
-            var header = Element("cm-modal__header");
-            header.Add(IconElement(iconClass, "hud-modal__icon"));
-            header.Add(TextLabel(title, "hud-modal__title"));
-            if (close != null)
+            var own = Cat(left, "hud-modal__cat");
+            own.AddToClassList("hud-modal__cat--left");
+            modal.Add(own);
+            if (!right.HasValue) return;
+            var other = Cat(right.Value, "hud-modal__cat");
+            other.AddToClassList("hud-modal__cat--right");
+            modal.Add(other);
+        }
+
+        private Label Title(HudText text) => TextLabel(text, "cm-title", "hud-modal__title");
+
+        private VisualElement Side(string titleKey, VisualElement content)
+        {
+            var side = Element("hud-side-column");
+            side.Add(TextLabel(new HudText(titleKey), "hud-side-column__title", "cm-display"));
+            side.Add(content);
+            return side;
+        }
+
+        private static VisualElement Sides(VisualElement left, VisualElement right)
+        {
+            var sides = Element("hud-sides");
+            sides.Add(left);
+            var swap = Glyph("glyph--swap");
+            swap.AddToClassList("hud-sides__swap");
+            sides.Add(swap);
+            sides.Add(right);
+            return sides;
+        }
+
+        private VisualElement Picks(Func<ResourceType, bool> enabled, Action<ResourceType> pick, ResourceType? selected, Func<ResourceType, string?> text)
+        {
+            var picks = Element("hud-picks");
+            foreach (var resource in HudResources.All)
             {
-                var button = TextButton(new HudText(CommonTextKeys.Close), close, false);
-                button.AddToClassList("hud-modal__close");
-                header.Add(button);
+                var value = resource;
+                var button = Pick(resource, text(resource), () => { pick(value); RenderModal(); }, selected == resource);
+                button.SetEnabled(enabled(resource));
+                picks.Add(button);
             }
-            return header;
+            return picks;
         }
 
-        private Label TextLabel(HudText text, string className)
+        private Button Pick(ResourceType resource, string? text, Action onClick, bool selected)
         {
-            var label = new Label();
-            label.AddToClassList(className);
-            Bind(label, text, _modalBindings);
-            return label;
-        }
-
-        private Button TextButton(HudText text, Action onClick, bool selected, bool primary = false)
-        {
-            var button = new Button(onClick);
-            button.AddToClassList("cm-button");
-            if (primary) button.AddToClassList("cm-button--primary");
-            button.EnableInClassList("cm-button--selected", selected);
-            Bind(button, text, _modalBindings);
-            return button;
-        }
-
-        /// <summary>A button with a leading icon or swatch and a label child (Button text would overlap children).</summary>
-        private Button RichButton(VisualElement leading, HudText text, Action onClick, bool selected, bool primary)
-        {
-            var button = new Button(onClick);
-            button.AddToClassList("cm-button");
-            button.AddToClassList("hud-rich-button");
-            if (primary) button.AddToClassList("cm-button--primary");
-            button.EnableInClassList("cm-button--selected", selected);
-            leading.pickingMode = PickingMode.Ignore;
-            button.Add(leading);
-            var label = TextLabel(text, "hud-rich-button__label");
-            label.pickingMode = PickingMode.Ignore;
+            var button = new Button(onClick) { tooltip = Localize(CommonTextKeys.ForResource(resource)) };
+            button.AddToClassList("hud-pick");
+            button.EnableInClassList(Selected, selected);
+            button.Add(IconElement(CommonTextKeys.IconClass(resource), "hud-pick__icon"));
+            if (text == null) return button;
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("cm-display");
+            label.AddToClassList("hud-pick__text");
             button.Add(label);
             return button;
         }
 
-        private static Button PlainButton(string text, Action onClick)
+        private VisualElement Stepper(int value, bool canDecrement, bool canIncrement, Action<int> change)
         {
-            var button = new Button(onClick) { text = text };
+            Button Step(string glyph, int delta, bool enabled)
+            {
+                var button = new Button(() => { change(delta); RenderModal(); });
+                button.AddToClassList("cm-round");
+                button.AddToClassList("cm-round--small");
+                button.Add(Glyph(glyph));
+                button.SetEnabled(enabled);
+                return button;
+            }
+            var stepper = Element("hud-stepper");
+            stepper.Add(Step("glyph--minus", -1, canDecrement));
+            var label = new Label(value.ToString());
+            label.AddToClassList("cm-display");
+            label.AddToClassList("hud-stepper__value");
+            stepper.Add(label);
+            stepper.Add(Step("glyph--plus", 1, canIncrement));
+            return stepper;
+        }
+
+        /// <summary>Back plus one confirming button that submits <paramref name="command"/> (disabled while it is null).</summary>
+        private VisualElement Footer(Action? back, string? backKey, HudText? confirmText, GameCommand? command)
+        {
+            var footer = Element("hud-footer");
+            if (back != null && backKey != null) footer.Add(TextButton(new HudText(backKey), back, false));
+            if (confirmText == null) return footer;
+            var confirm = TextButton(confirmText, () => { if (command != null) Submit(command); }, true);
+            confirm.SetEnabled(command != null);
+            footer.Add(confirm);
+            return footer;
+        }
+
+        private Label TextLabel(HudText text, params string[] classNames)
+        {
+            var label = new Label();
+            foreach (var className in classNames) label.AddToClassList(className);
+            Bind(label, text, _modalBindings);
+            return label;
+        }
+
+        private static Label Quiet(Label label)
+        {
+            label.pickingMode = PickingMode.Ignore;
+            return label;
+        }
+
+        private Button TextButton(HudText text, Action onClick, bool primary)
+        {
+            var button = new Button(onClick);
             button.AddToClassList("cm-button");
+            button.EnableInClassList("cm-button--primary", primary);
+            Bind(button, text, _modalBindings);
             return button;
         }
 
-        private static Button IconButton(string iconClass, Action onClick, string? sizeClass)
+        private Button Pill(HudText text, Action onClick, bool selected)
         {
             var button = new Button(onClick);
-            button.AddToClassList("cm-icon-button");
-            if (sizeClass != null) button.AddToClassList(sizeClass);
-            button.AddToClassList(iconClass);
+            button.AddToClassList("cm-pill");
+            button.EnableInClassList("cm-button--selected", selected);
+            Bind(button, text, _modalBindings);
             return button;
         }
     }

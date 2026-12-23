@@ -44,6 +44,8 @@ namespace Camitan.Presentation.UI
         public const string LargestGuard = "badge.largestGuard";
         public const string VictoryPoints = "common.victoryPoints";
         /// <summary>Short VP label; {0} = points.</summary>
+        /// <summary>Unit under a big number.</summary>
+        public const string VictoryPointsUnit = "victoryPoints.unit";
         public const string VictoryPointsShort = "common.victoryPointsShort";
 
         public const string LanguageEnglish = "language.english";

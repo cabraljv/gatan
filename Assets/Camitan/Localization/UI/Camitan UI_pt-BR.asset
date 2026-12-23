@@ -319,7 +319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534734
-    m_Localized: Rival {0}
+    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534735
@@ -443,11 +443,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534765
-    m_Localized: Rolar
+    m_Localized: Rolar dados
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534766
-    m_Localized: Encerrar
+    m_Localized: Encerrar turno
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534767
@@ -927,7 +927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 161229304274944
-    m_Localized: 'Tempo do turno: {0}'
+    m_Localized: 'Tempo restante: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 161229371383808
@@ -936,6 +936,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 161229371383809
     m_Localized: '{0}: +{1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772895207424
+    m_Localized: Uma proposta de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676416
+    m_Localized: "Voc\xEA recebe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676417
+    m_Localized: "Voc\xEA d\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700263378944
+    m_Localized: PV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847936
+    m_Localized: Aguarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847937
+    m_Localized: Cartas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847938
+    m_Localized: Trocar com quem?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847939
+    m_Localized: Banco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847940
+    m_Localized: Propor a {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847941
+    m_Localized: Trocar com o banco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847942
+    m_Localized: '{0} {1} por {2} {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24925617337131008
+    m_Localized: Escolha na ilha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896140242944
+    m_Localized: "C\xE2mera nas a\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896228323328
+    m_Localized: Sons
     m_Metadata:
       m_Items: []
   references:

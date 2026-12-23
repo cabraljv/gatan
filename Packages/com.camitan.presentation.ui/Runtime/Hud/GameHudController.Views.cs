@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Camitan.Game.Board;
 using Camitan.Game.Rules;
@@ -7,21 +8,29 @@ using UnityEngine.UIElements;
 
 namespace Camitan.Presentation.UI
 {
-    /// <summary>Static regions of the HUD: players, prompt, hand, actions, controls, dice, and log.</summary>
+    /// <summary>Static regions of the HUD: seats, prompt, hand, paw, controls, dice, and log.</summary>
     public sealed partial class GameHudController
     {
         private const string Hidden = "cm-hidden";
         private const string Selected = "hud-control--selected";
+
+        private readonly List<HudSeatView> _seatViews = new List<HudSeatView>();
+        private readonly Dictionary<ResourceType, (VisualElement Card, Label Count)> _handCards =
+            new Dictionary<ResourceType, (VisualElement, Label)>();
+        private readonly Dictionary<ResourceType, int> _shownResources = new Dictionary<ResourceType, int>();
+        private readonly HashSet<string> _availableBuilds = new HashSet<string>();
 
         private void BindVisualTree(VisualElement root)
         {
             _root = root;
             if (_boundRoot == root) return;
             _boundRoot = root;
+            BuildHand();
             Click("cancelBuildButton", CancelBuildMode);
             Click("animationPauseButton", RequestAnimationPauseToggle);
-            Click("animationSpeedOneButton", () => RequestAnimationSpeed(1));
-            Click("animationSpeedTwoButton", () => RequestAnimationSpeed(2));
+            // One button is visible at a time: it shows the current speed and switches to the other one.
+            Click("animationSpeedOneButton", () => RequestAnimationSpeed(2));
+            Click("animationSpeedTwoButton", () => RequestAnimationSpeed(1));
             Click("animationSkipButton", RequestAnimationSkip);
             Click("menuButton", () => ShowPauseMenu(true));
             Click("logToggle", () =>
@@ -33,6 +42,7 @@ namespace Camitan.Presentation.UI
             Click("buildVillageButton", () => EnterBuildMode(HudBuildMode.Village));
             Click("buildTownButton", () => EnterBuildMode(HudBuildMode.Town));
             Click("buyCardButton", () => SubmitFirst<BuyDevelopmentCardCommand>());
+            Click("cardPileButton", () => OpenUserModal(HudModalKind.Cards));
             Click("tradeButton", () => OpenUserModal(HudModalKind.Trade));
             Click("rollButton", () => SubmitFirst<RollDiceCommand>());
             Click("endTurnButton", () => SubmitFirst<EndTurnCommand>());
@@ -58,21 +68,19 @@ namespace Camitan.Presentation.UI
         private void RenderStaticText()
         {
             Bind(_root?.Q<Button>("cancelBuildButton"), CommonTextKeys.Cancel);
-            Bind(_root?.Q<Button>("menuButton"), GameHudTextKeys.ActionMenu);
-            Bind(_root?.Q<Label>("diceTitle"), GameHudTextKeys.DiceTitle);
+            Bind(_root?.Q<Button>("animationSpeedOneButton"), MenuTextKeys.OptionsSpeedOne);
+            Bind(_root?.Q<Button>("animationSpeedTwoButton"), MenuTextKeys.OptionsSpeedTwo);
             Bind(_root?.Q<Label>("logTitle"), GameHudTextKeys.LogTitle);
-            Bind(_root?.Q<Label>("handTitle"), GameHudTextKeys.HandTitle);
-            Bind(_root?.Q<Label>("developmentTitle"), GameHudTextKeys.DevelopmentCardsTitle);
             Bind(_root?.Q<Label>("buildRoadLabel"), CommonTextKeys.PieceRoad);
             Bind(_root?.Q<Label>("buildVillageLabel"), CommonTextKeys.PieceVillage);
             Bind(_root?.Q<Label>("buildTownLabel"), CommonTextKeys.PieceTown);
             Bind(_root?.Q<Label>("buyCardLabel"), GameHudTextKeys.ActionBuyCard);
+            Bind(_root?.Q<Label>("cardPileLabel"), GameHudTextKeys.ActionCards);
             Bind(_root?.Q<Label>("tradeLabel"), GameHudTextKeys.ActionTrade);
-            Bind(_root?.Q<Label>("rollLabel"), GameHudTextKeys.ActionRoll);
             Bind(_root?.Q<Label>("endTurnLabel"), GameHudTextKeys.ActionEndTurn);
             Bind(_root?.Q<Label>("pauseTitle"), GameHudTextKeys.PauseTitle);
-            Bind(_root?.Q<Label>("resumeLabel"), GameHudTextKeys.PauseResume);
-            Bind(_root?.Q<Label>("saveLabel"), GameHudTextKeys.PauseSave);
+            Bind(_root?.Q<Button>("resumeButton"), GameHudTextKeys.PauseResume);
+            Bind(_root?.Q<Button>("saveButton"), GameHudTextKeys.PauseSave);
             Bind(_root?.Q<Button>("optionsButton"), GameHudTextKeys.PauseOptions);
             Bind(_root?.Q<Button>("mainMenuButton"), GameHudTextKeys.MainMenu);
             Bind(_root?.Q<Button>("quitButton"), GameHudTextKeys.PauseQuit);
@@ -80,9 +88,9 @@ namespace Camitan.Presentation.UI
             Tooltip("buildVillageButton", GameHudTextKeys.TooltipBuildVillage);
             Tooltip("buildTownButton", GameHudTextKeys.TooltipUpgradeTown);
             Tooltip("buyCardButton", GameHudTextKeys.TooltipBuyCard);
-            Tooltip("tradeButton", GameHudTextKeys.ActionTrade);
-            Tooltip("rollButton", GameHudTextKeys.ActionRoll);
-            Tooltip("endTurnButton", GameHudTextKeys.ActionEndTurn);
+            Tooltip("cardPileButton", GameHudTextKeys.DevelopmentCardsTitle);
+            Tooltip("logToggle", GameHudTextKeys.LogTitle);
+            Tooltip("menuButton", GameHudTextKeys.ActionMenu);
             Tooltip("animationSpeedOneButton", GameHudTextKeys.TooltipSpeedOne);
             Tooltip("animationSpeedTwoButton", GameHudTextKeys.TooltipSpeedTwo);
             Tooltip("animationSkipButton", GameHudTextKeys.TooltipSkip);
@@ -106,154 +114,109 @@ namespace Camitan.Presentation.UI
             if (label == null) return;
             label.text = Localize(key);
             label.RemoveFromClassList(Hidden);
+            HudMotion.Pop(label);
             label.schedule.Execute(() => label.AddToClassList(Hidden)).StartingIn(2600);
         }
 
-        // ---- players ----
+        // ---- seats ----
 
-        private void RenderPlayers(GameHudModel model, HudSeats seats)
+        private void EnsureSeatViews(GameHudModel model)
         {
             var panel = _root?.Q<VisualElement>("playersPanel");
             if (panel == null) return;
+            if (panel.childCount == model.Players.Count && _seatViews.Select(view => view.Player).SequenceEqual(model.Players.Select(player => player.Id))) return;
             panel.Clear();
-            var active = model.IsGameOver ? (PlayerId?)null : model.CurrentPlayer;
+            _seatViews.Clear();
+            var row = 0;
             foreach (var player in model.Players)
             {
-                var card = new VisualElement();
-                card.AddToClassList("cm-panel");
-                card.AddToClassList("hud-player");
-                card.AddToClassList(HudSeats.BorderClass(player.Id));
-                card.EnableInClassList("hud-player--active", active == player.Id);
-
-                var header = Row("hud-player__header");
-                if (active == player.Id) header.Add(Element("hud-player__turn"));
-                header.Add(Swatch(player.Id));
-                var name = new Label();
-                name.AddToClassList("hud-player__name");
-                Bind(name, seats.NameOf(player.Id));
-                header.Add(name);
-                if (seats.StyleOf(player.Id) is { } style)
-                {
-                    var styleLabel = new Label();
-                    styleLabel.AddToClassList("hud-player__style");
-                    Bind(styleLabel, MenuTextKeys.ForRival(style));
-                    header.Add(styleLabel);
-                }
-                var points = new Label();
-                points.AddToClassList("hud-player__vp");
-                var shown = player.Id == model.Viewer ? Math.Max(model.VictoryPoints, player.PublicVictoryPoints) : player.PublicVictoryPoints;
-                Bind(points, CommonTextKeys.VictoryPointsShort, shown);
-                header.Add(points);
-                card.Add(header);
-
-                var stats = Row("hud-player__stats");
-                stats.Add(Stat(Element("hud-card-back"), player.HandSize, GameHudTextKeys.TooltipHandSize));
-                stats.Add(Stat(IconElement("icon--buy-card", "hud-chip__icon"), player.DevelopmentCardCount, GameHudTextKeys.TooltipDevelopmentCards));
-                stats.Add(Stat(IconElement("icon--card-guard", "hud-chip__icon"), player.PlayedKnightCount, GameHudTextKeys.TooltipGuardsPlayed));
-                stats.Add(Stat(IconElement("icon--build-road", "hud-chip__icon"), player.LongestRoadLength, GameHudTextKeys.TooltipRoadLength));
-                card.Add(stats);
-
-                var hasRoad = model.LongestRoadHolder == player.Id;
-                var hasGuard = model.LargestGuardHolder == player.Id;
-                if (hasRoad || hasGuard)
-                {
-                    var badges = Row("hud-player__badges");
-                    if (hasRoad) badges.Add(Badge("icon--build-road", CommonTextKeys.LongestRoad));
-                    if (hasGuard) badges.Add(Badge("icon--card-guard", CommonTextKeys.LargestGuard));
-                    card.Add(badges);
-                }
-                panel.Add(card);
+                var human = player.Id == model.Viewer;
+                var view = new HudSeatView(player.Id, human, human ? 0 : row++);
+                _seatViews.Add(view);
+                panel.Add(view.Root);
             }
         }
 
-        private VisualElement Stat(VisualElement icon, int value, string tooltipKey)
-        {
-            var chip = Row("hud-chip");
-            chip.tooltip = Localize(tooltipKey);
-            chip.Add(icon);
-            var label = new Label(value.ToString());
-            label.AddToClassList("hud-chip__value");
-            chip.Add(label);
-            return chip;
-        }
+        private HudSeatView? SeatView(PlayerId player) => _seatViews.FirstOrDefault(view => view.Player == player);
 
-        private VisualElement Badge(string iconClass, string key)
+        private void RenderPlayers(GameHudModel model, HudSeats seats)
         {
-            var badge = Row("hud-badge");
-            badge.Add(IconElement(iconClass, "hud-badge__icon"));
-            var label = new Label();
-            label.AddToClassList("hud-badge__label");
-            Bind(label, key);
-            badge.Add(label);
-            return badge;
+            EnsureSeatViews(model);
+            var active = model.IsGameOver ? (PlayerId?)null : model.CurrentPlayer;
+            foreach (var player in model.Players)
+            {
+                var view = SeatView(player.Id);
+                if (view == null) continue;
+                Bind(view.Name, seats.NameOf(player.Id));
+                Bind(view.PointsUnit, CommonTextKeys.VictoryPointsUnit);
+                view.SetPoints(player.Id == model.Viewer ? Math.Max(model.VictoryPoints, player.PublicVictoryPoints) : player.PublicVictoryPoints);
+                view.Cards.Set(player.HandSize);
+                view.Development.Set(player.DevelopmentCardCount);
+                view.Guards.Set(player.PlayedKnightCount, model.LargestGuardHolder == player.Id);
+                view.Road.Set(player.LongestRoadLength, model.LongestRoadHolder == player.Id);
+                view.Cards.Root.tooltip = Localize(GameHudTextKeys.TooltipHandSize);
+                view.Development.Root.tooltip = Localize(GameHudTextKeys.TooltipDevelopmentCards);
+                view.Guards.Root.tooltip = Localize(GameHudTextKeys.TooltipGuardsPlayed);
+                view.Road.Root.tooltip = Localize(GameHudTextKeys.TooltipRoadLength);
+                view.SetActive(active == player.Id);
+            }
         }
 
         // ---- hand ----
 
+        private void BuildHand()
+        {
+            var fan = _root?.Q<VisualElement>("resourceCards");
+            if (fan == null) return;
+            fan.Clear();
+            _handCards.Clear();
+            for (var index = 0; index < HudResources.All.Length; index++)
+            {
+                var resource = HudResources.All[index];
+                var card = Element("hud-card");
+                card.AddToClassList("hud-card--" + index);
+                var face = Element("hud-card__face");
+                face.AddToClassList(ResourceClass(resource));
+                face.Add(IconElement(CommonTextKeys.IconClass(resource), "hud-card__icon"));
+                var count = new Label();
+                count.AddToClassList("cm-display");
+                count.AddToClassList("hud-card__count");
+                face.Add(count);
+                card.Add(face);
+                fan.Add(card);
+                _handCards[resource] = (card, count);
+            }
+        }
+
         private void RenderHand(GameHudModel model)
         {
-            var resources = _root?.Q<VisualElement>("resourceCards");
-            if (resources != null)
+            foreach (var resource in HudResources.All)
             {
-                resources.Clear();
-                foreach (var resource in HudResources.All)
-                {
-                    var count = model.ResourceCount(resource);
-                    var card = new VisualElement();
-                    card.AddToClassList("cm-parchment");
-                    card.AddToClassList("hud-resource-card");
-                    card.EnableInClassList("hud-resource-card--empty", count == 0);
-                    card.tooltip = Localize(CommonTextKeys.ForResource(resource));
-                    card.Add(IconElement(CommonTextKeys.IconClass(resource), "cm-icon"));
-                    var name = new Label();
-                    name.AddToClassList("hud-resource-card__name");
-                    Bind(name, CommonTextKeys.ForResource(resource));
-                    card.Add(name);
-                    card.Add(CountBadge(count));
-                    resources.Add(card);
-                }
+                if (!_handCards.TryGetValue(resource, out var view)) continue;
+                // Produced cards count only once their icon has landed on the hand.
+                var pending = _pendingGains.TryGetValue(resource, out var flying) ? flying : 0;
+                var count = Math.Max(0, model.ResourceCount(resource) - pending);
+                view.Card.tooltip = Localize(CommonTextKeys.ForResource(resource));
+                view.Card.EnableInClassList("hud-card--empty", count == 0);
+                view.Count.text = count.ToString();
+                if (_shownResources.TryGetValue(resource, out var before) && before != count)
+                    HudMotion.Punch(view.Count, count > before ? 0.7f : -0.3f, 380);
+                _shownResources[resource] = count;
             }
 
-            var group = _root?.Q<VisualElement>("developmentGroup");
-            var cards = _root?.Q<VisualElement>("developmentCards");
-            if (group == null || cards == null) return;
-            cards.Clear();
-            group.EnableInClassList(Hidden, model.DevelopmentCards.Count == 0);
-            foreach (var held in model.DevelopmentCards)
-            {
-                var card = new VisualElement();
-                card.AddToClassList("cm-parchment");
-                card.AddToClassList("hud-dev-card");
-                card.tooltip = Localize(CommonTextKeys.HintForCard(held.Type));
-                card.Add(IconElement(CardIconClass(held.Type), "cm-icon"));
-                var name = new Label();
-                name.AddToClassList("hud-dev-card__name");
-                Bind(name, CommonTextKeys.ForCard(held.Type));
-                card.Add(name);
-                if (held.NewCount > 0)
-                {
-                    var marker = new Label();
-                    marker.AddToClassList("hud-dev-card__new");
-                    Bind(marker, GameHudTextKeys.DevelopmentCardNew, held.NewCount);
-                    card.Add(marker);
-                }
-                if (held.CanPlay)
-                {
-                    var type = held.Type;
-                    var play = new Button(() => PlayCard(type));
-                    play.AddToClassList("cm-button");
-                    play.AddToClassList("cm-button--primary");
-                    play.AddToClassList("hud-dev-card__play");
-                    Bind(play, GameHudTextKeys.ActionPlay);
-                    card.Add(play);
-                }
-                card.Add(CountBadge(held.Count));
-                cards.Add(card);
-            }
+            var pile = _root?.Q<Button>("cardPileButton");
+            if (pile == null) return;
+            var held = model.DevelopmentCards.Sum(card => card.Count);
+            pile.EnableInClassList(Hidden, held == 0);
+            var label = _root!.Q<Label>("cardPileCount");
+            if (label == null || label.text == held.ToString()) return;
+            label.text = held.ToString();
+            if (held > 0) HudMotion.Punch(pile);
         }
 
         private void PlayCard(DevelopmentCardType type)
         {
+            _userModal = HudModalKind.None;
             switch (type)
             {
                 case DevelopmentCardType.Knight: SubmitFirst<PlayKnightCommand>(); break;
@@ -275,7 +238,7 @@ namespace Camitan.Presentation.UI
             }
         }
 
-        // ---- actions ----
+        // ---- the paw ----
 
         private void RenderActions(GameHudModel model)
         {
@@ -285,8 +248,20 @@ namespace Camitan.Presentation.UI
             RenderBuild(model.BuildOption(HudBuildKind.Town), "buildTown", HudBuildMode.Town, active, model);
             RenderBuild(model.BuildOption(HudBuildKind.DevelopmentCard), "buyCard", HudBuildMode.None, active, model);
             _root?.Q<Button>("tradeButton")?.SetEnabled(active && model.CanTrade);
-            _root?.Q<Button>("rollButton")?.SetEnabled(active && model.CanRoll);
-            _root?.Q<Button>("endTurnButton")?.SetEnabled(active && model.CanEndTurn);
+
+            // The pad has one job at a time: roll first, then end the turn.
+            var mine = model.CurrentPlayer == model.Viewer && !model.IsGameOver;
+            var ending = mine && model.Phase == GamePhase.Main;
+            var roll = _root?.Q<Button>("rollButton");
+            var end = _root?.Q<Button>("endTurnButton");
+            roll?.SetEnabled(active && model.CanRoll);
+            end?.SetEnabled(active && model.CanEndTurn);
+            Bind(_root?.Q<Label>("rollLabel"), mine && model.Phase == GamePhase.AwaitingRoll ? GameHudTextKeys.ActionRoll
+                : model.HighlightsFor(_mode).Count > 0 ? GameHudTextKeys.ActionChoose : GameHudTextKeys.ActionWait);
+            if (roll == null || end == null || end.ClassListContains(Hidden) == !ending) return;
+            roll.EnableInClassList(Hidden, ending);
+            end.EnableInClassList(Hidden, !ending);
+            HudMotion.Pop(ending ? end : roll);
         }
 
         private void RenderBuild(HudBuildOption option, string prefix, HudBuildMode mode, bool active, GameHudModel model)
@@ -294,17 +269,19 @@ namespace Camitan.Presentation.UI
             var button = _root?.Q<Button>(prefix + "Button");
             if (button != null)
             {
-                button.SetEnabled(active && option.IsLegal && model.Phase == GamePhase.Main);
+                var available = option.IsLegal && model.Phase == GamePhase.Main;
+                button.SetEnabled(active && available);
                 button.EnableInClassList(Selected, mode != HudBuildMode.None && _mode == mode);
+                if (!available) _availableBuilds.Remove(prefix);
+                else if (active && _availableBuilds.Add(prefix)) HudMotion.Punch(button, 0.18f);
             }
             var cost = _root?.Q<VisualElement>(prefix + "Cost");
             if (cost == null) return;
             cost.Clear();
             foreach (var pair in option.Cost)
             {
-                var item = Row("hud-cost__item");
+                var item = Element("hud-cost__item");
                 item.EnableInClassList("hud-cost__item--missing", model.ResourceCount(pair.Key) < pair.Value);
-                item.tooltip = Localize(CommonTextKeys.ForResource(pair.Key));
                 item.Add(IconElement(CommonTextKeys.IconClass(pair.Key), "hud-cost__icon"));
                 if (pair.Value > 1)
                 {
@@ -318,13 +295,13 @@ namespace Camitan.Presentation.UI
 
         private void RenderControls()
         {
-            var pause = _root?.Q<Button>("animationPauseButton");
-            if (pause != null)
+            var glyph = _root?.Q<VisualElement>("pauseGlyph");
+            if (glyph != null)
             {
-                pause.EnableInClassList("icon--pause", !_animationsPaused);
-                pause.EnableInClassList("icon--resume", _animationsPaused);
-                pause.EnableInClassList(Selected, _animationsPaused);
-                pause.tooltip = Localize(_animationsPaused ? GameHudTextKeys.TooltipAnimationResume : GameHudTextKeys.TooltipAnimationPause);
+                glyph.EnableInClassList("glyph--pause", !_animationsPaused);
+                glyph.EnableInClassList("glyph--resume", _animationsPaused);
+                glyph.parent.EnableInClassList("hud-control--on", _animationsPaused);
+                glyph.parent.tooltip = Localize(_animationsPaused ? GameHudTextKeys.TooltipAnimationResume : GameHudTextKeys.TooltipAnimationPause);
             }
             _root?.Q<Button>("animationSpeedOneButton")?.EnableInClassList(Selected, _animationSpeed == 1);
             _root?.Q<Button>("animationSpeedTwoButton")?.EnableInClassList(Selected, _animationSpeed == 2);
@@ -332,22 +309,28 @@ namespace Camitan.Presentation.UI
 
         // ---- dice and log ----
 
+        /// <summary>The result sticker; it stays away while the dice still tumble in the tray.</summary>
         private void RenderDice()
         {
             var panel = _root?.Q<VisualElement>("dicePanel");
             if (panel == null) return;
-            panel.EnableInClassList(Hidden, _lastRoll == null);
-            if (_lastRoll == null) return;
+            var hidden = _lastRoll == null || _rollHeld || _animatedRoll != null;
+            var appeared = !hidden && panel.ClassListContains(Hidden);
+            panel.EnableInClassList(Hidden, hidden);
+            if (hidden) return;
             var one = _root!.Q<Label>("dieOne");
             var two = _root.Q<Label>("dieTwo");
             var total = _root.Q<Label>("diceTotal");
-            if (one != null) one.text = _lastRoll.FirstDie.ToString();
-            if (two != null) two.text = _lastRoll.SecondDie.ToString();
-            if (total != null) total.text = "= " + _lastRoll.Total;
+            if (one != null) one.text = _lastRoll!.FirstDie.ToString();
+            if (two != null) two.text = _lastRoll!.SecondDie.ToString();
+            if (total != null) total.text = _lastRoll!.Total.ToString();
             var swatch = _root.Q<VisualElement>("diceSwatch");
-            if (swatch == null) return;
-            for (var index = 0; index < 4; index++) swatch.RemoveFromClassList("player-" + index);
-            swatch.AddToClassList(HudSeats.ColorClass(_lastRoll.PlayerId));
+            if (swatch != null)
+            {
+                for (var index = 0; index < 4; index++) swatch.RemoveFromClassList("player-" + index);
+                swatch.AddToClassList(HudSeats.ColorClass(_lastRoll!.PlayerId));
+            }
+            if (appeared) HudMotion.Pop(panel);
         }
 
         private void RenderLog()
@@ -355,14 +338,14 @@ namespace Camitan.Presentation.UI
             var panel = _root?.Q<VisualElement>("logPanel");
             var list = _root?.Q<ScrollView>("logList");
             if (panel == null || list == null) return;
-            panel.EnableInClassList("hud-log--collapsed", _logCollapsed);
-            var arrow = _root!.Q<Label>("logArrow");
-            if (arrow != null) arrow.text = _logCollapsed ? "+" : "-";
+            if (!_logCollapsed && panel.ClassListContains(Hidden)) HudMotion.Pop(panel);
+            panel.EnableInClassList(Hidden, _logCollapsed);
+            _root!.Q<Button>("logToggle")?.EnableInClassList("hud-control--on", !_logCollapsed);
             list.Clear();
             foreach (var entry in _log)
             {
-                var row = Row("hud-log__entry");
-                if (entry.Player.HasValue) row.Add(Swatch(entry.Player.Value));
+                var row = Element("hud-log__entry");
+                if (entry.Player.HasValue) row.Add(Dot(entry.Player.Value));
                 var text = new Label(Resolve(entry.Text));
                 text.AddToClassList("hud-log__text");
                 row.Add(text);
@@ -382,34 +365,39 @@ namespace Camitan.Presentation.UI
             return element;
         }
 
-        private static VisualElement Row(string className)
-        {
-            var row = Element(className);
-            row.AddToClassList("cm-row");
-            return row;
-        }
-
         private static VisualElement IconElement(string iconClass, string sizeClass)
         {
-            var icon = Element(sizeClass);
+            var icon = Element("cm-icon");
+            icon.AddToClassList(sizeClass);
             icon.AddToClassList(iconClass);
             icon.pickingMode = PickingMode.Ignore;
             return icon;
         }
 
-        private static VisualElement Swatch(PlayerId player)
+        private static VisualElement Glyph(string glyphClass)
         {
-            var swatch = Element("cm-swatch");
-            swatch.AddToClassList(HudSeats.ColorClass(player));
-            return swatch;
+            var glyph = Element("cm-glyph");
+            glyph.AddToClassList(glyphClass);
+            glyph.pickingMode = PickingMode.Ignore;
+            return glyph;
         }
 
-        private static Label CountBadge(int count)
+        private static VisualElement Cat(PlayerId player, string? sizeClass = null)
         {
-            var badge = new Label(count.ToString());
-            badge.AddToClassList("cm-badge");
-            badge.pickingMode = PickingMode.Ignore;
-            return badge;
+            var cat = Element("cm-cat");
+            cat.AddToClassList("cat--" + (((player.Value % 4) + 4) % 4));
+            if (sizeClass != null) cat.AddToClassList(sizeClass);
+            cat.pickingMode = PickingMode.Ignore;
+            return cat;
         }
+
+        private static VisualElement Dot(PlayerId player)
+        {
+            var dot = Element("cm-dot");
+            dot.AddToClassList(HudSeats.ColorClass(player));
+            return dot;
+        }
+
+        private static string ResourceClass(ResourceType resource) => "res--" + resource.ToString().ToLowerInvariant();
     }
 }

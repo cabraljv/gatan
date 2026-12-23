@@ -319,7 +319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534734
-    m_Localized: Rival {0}
+    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534735
@@ -443,7 +443,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534765
-    m_Localized: Roll
+    m_Localized: Roll dice
     m_Metadata:
       m_Items: []
   - m_Id: 148678453534766
@@ -927,7 +927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 161229304274944
-    m_Localized: 'Turn time: {0}'
+    m_Localized: 'Time remaining: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 161229371383808
@@ -936,6 +936,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 161229371383809
     m_Localized: '{0}: +{1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772895207424
+    m_Localized: An offer from {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676416
+    m_Localized: You get
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676417
+    m_Localized: You give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700263378944
+    m_Localized: VP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847936
+    m_Localized: Wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847937
+    m_Localized: Cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847938
+    m_Localized: Trade with whom?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847939
+    m_Localized: Bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847940
+    m_Localized: Offer to {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847941
+    m_Localized: Trade with the bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847942
+    m_Localized: '{0} {1} for {2} {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24925617337131008
+    m_Localized: Pick on the island
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896140242944
+    m_Localized: Action camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896228323328
+    m_Localized: Sound
     m_Metadata:
       m_Items: []
   references:

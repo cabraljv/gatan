@@ -6,6 +6,17 @@ $sourceRoot = Join-Path $PSScriptRoot 'source'
 $outputRoot = Join-Path $root 'Packages/com.camitan.content/Textures/UI'
 New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
 
+function Get-LongestRun {
+    param([bool[]] $Filled)
+    $start = 0; $best = 0; $bestStart = 0
+    for ($i = 0; $i -le $Filled.Length; $i++) {
+        if ($i -lt $Filled.Length -and $Filled[$i]) { continue }
+        if ($i - $start -gt $best) { $best = $i - $start; $bestStart = $start }
+        $start = $i + 1
+    }
+    return @($bestStart, $best)
+}
+
 function Export-Sprite {
     param(
         [System.Drawing.Bitmap] $Bitmap,
@@ -16,30 +27,28 @@ function Export-Sprite {
         [string] $Name
     )
 
-    $left = $Bitmap.Width
-    $top = $Bitmap.Height
-    $right = -1
-    $bottom = -1
-    for ($y = $CellY; $y -lt ($CellY + $CellHeight); $y++) {
-        for ($x = $CellX; $x -lt ($CellX + $CellWidth); $x++) {
-            if ($Bitmap.GetPixel($x, $y).A -gt 8) {
-                if ($x -lt $left) { $left = $x }
-                if ($x -gt $right) { $right = $x }
-                if ($y -lt $top) { $top = $y }
-                if ($y -gt $bottom) { $bottom = $y }
-            }
+    $rows = [bool[]]::new($CellHeight)
+    $columns = [bool[]]::new($CellWidth)
+    for ($y = 0; $y -lt $CellHeight; $y++) {
+        for ($x = 0; $x -lt $CellWidth; $x++) {
+            if ($Bitmap.GetPixel($CellX + $x, $CellY + $y).A -gt 8) { $rows[$y] = $true; $columns[$x] = $true }
         }
     }
-    if ($right -lt $left -or $bottom -lt $top) { throw "No visible pixels in sprite cell for $Name." }
+    # The longest filled run drops slivers of neighbouring icons that cross the cell border.
+    $rowRun = Get-LongestRun $rows
+    $columnRun = Get-LongestRun $columns
+    if ($rowRun[1] -eq 0 -or $columnRun[1] -eq 0) { throw "No visible pixels in sprite cell for $Name." }
+    $left = $CellX + $columnRun[0]
+    $right = $left + $columnRun[1] - 1
+    $top = $CellY + $rowRun[0]
+    $bottom = $top + $rowRun[1] - 1
 
     $cropWidth = $right - $left + 1
     $cropHeight = $bottom - $top + 1
-    $longest = [Math]::Max($cropWidth, $cropHeight)
-    $targetSize = 512
-    $drawSize = [Math]::Floor($targetSize * 0.84)
-    $scale = [Math]::Min(1.0, $drawSize / $longest)
-    $drawWidth = [Math]::Round($cropWidth * $scale)
-    $drawHeight = [Math]::Round($cropHeight * $scale)
+    # Tight square canvas: a 24 px icon in the UI shows 23 px of art, not a small picture inside a transparent margin.
+    $targetSize = [int][Math]::Ceiling([Math]::Max($cropWidth, $cropHeight) / 0.96)
+    $drawWidth = $cropWidth
+    $drawHeight = $cropHeight
     $destinationX = [Math]::Floor(($targetSize - $drawWidth) / 2)
     $destinationY = [Math]::Floor(($targetSize - $drawHeight) / 2)
 
@@ -111,10 +120,4 @@ $steal = [System.Drawing.Bitmap]::FromFile((Join-Path $sourceRoot 'action-steal-
 try { Export-Sprite $steal 0 0 $steal.Width $steal.Height 'Action_StealResource' }
 finally { $steal.Dispose() }
 
-$logo = [System.Drawing.Bitmap]::FromFile((Join-Path $sourceRoot 'camitan-logo.png'))
-try {
-    $logoPath = Join-Path $outputRoot 'CamitanLogo.png'
-    $logo.Save($logoPath, [System.Drawing.Imaging.ImageFormat]::Png)
-    Write-Output "Exported $logoPath"
-}
-finally { $logo.Dispose() }
+# The logo, cat heads, paw, and glyphs come from art/ui/patada/build.py.

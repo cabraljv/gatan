@@ -2,7 +2,7 @@
 
 ## Project
 
-Camitan is a turn-based, hex-board strategy game (Catan is the design reference) presented as a living 2.5D diorama with Civilization VI–inspired lighting and camera. v1 is single-player (1 human vs 3 bots) on Windows; the architecture is platform-agnostic and prepared for mobile and online multiplayer. Start with [.docs/design/00-overview.md](.docs/design/00-overview.md).
+Gatan (code name Camitan) is a turn-based, hex-board strategy game (Catan is the design reference) presented as a living 2.5D diorama with Civilization VI–inspired lighting and camera. v1 is single-player (1 human vs 3 bots) on Windows; the architecture is platform-agnostic and prepared for mobile and online multiplayer. Start with [.docs/design/00-overview.md](.docs/design/00-overview.md).
 
 ## Architecture (must follow)
 

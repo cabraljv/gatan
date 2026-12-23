@@ -272,14 +272,14 @@ namespace Camitan.Presentation.UI
 
             for (var seat = 0; seat < MatchOptions.RivalCount; seat++)
             {
-                BindText(screen.Q<Label>($"rival{seat}Name"), CommonTextKeys.PlayerBot, seat + 1);
+                BindText(screen.Q<Label>($"rival{seat}Name"), CommonTextKeys.PlayerBot, HudSeats.FriendlyName(seat + 1));
                 var row = screen.Q<VisualElement>($"rival{seat}Styles");
                 if (row == null) continue;
                 row.Clear();
                 foreach (var style in RivalStyles)
                 {
                     var button = new Button { name = $"rival{seat}Style{style}" };
-                    button.AddToClassList("cm-button");
+                    button.AddToClassList("cm-pill");
                     button.AddToClassList("menu-choice");
                     row.Add(button);
                     var rivalSeat = seat;
@@ -351,6 +351,8 @@ namespace Camitan.Presentation.UI
             BindText(screen.Q<Label>("speedTwoLabel"), MenuTextKeys.OptionsSpeedTwo);
             BindText(screen.Q<Label>("qualityHeading"), MenuTextKeys.OptionsQuality);
             BindText(screen.Q<Label>("fullscreenHeading"), MenuTextKeys.OptionsFullscreen);
+            BindText(screen.Q<Label>("actionCameraHeading"), MenuTextKeys.OptionsActionCamera);
+            BindText(screen.Q<Label>("soundHeading"), MenuTextKeys.OptionsSound);
 
             WireButton(screen, "languageEnglishButton", CommonTextKeys.LanguageEnglishName,
                 () => ChangeSettings(settings => settings.LocaleCode = GameSettings.EnglishLocale));
@@ -364,6 +366,10 @@ namespace Camitan.Presentation.UI
                 () => ChangeSettings(settings => settings.QualityLevel = GameSettings.ResolveQualityLevel(QualityTier.Mobile, QualitySettings.names)));
             WireButton(screen, "fullscreenOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.Fullscreen = true));
             WireButton(screen, "fullscreenOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.Fullscreen = false));
+            WireButton(screen, "actionCameraOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.ActionCamera = true));
+            WireButton(screen, "actionCameraOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.ActionCamera = false));
+            WireButton(screen, "soundOnButton", CommonTextKeys.On, () => ChangeSettings(settings => settings.Sound = true));
+            WireButton(screen, "soundOffButton", CommonTextKeys.Off, () => ChangeSettings(settings => settings.Sound = false));
             WireButton(screen, "optionsBackButton", CommonTextKeys.Back, Back);
             RefreshOptions();
         }
@@ -391,6 +397,10 @@ namespace Camitan.Presentation.UI
             screen.Q<Button>("qualityMobileButton")?.EnableInClassList(SelectedClass, tier == QualityTier.Mobile);
             screen.Q<Button>("fullscreenOnButton")?.EnableInClassList(SelectedClass, _settings.Fullscreen);
             screen.Q<Button>("fullscreenOffButton")?.EnableInClassList(SelectedClass, !_settings.Fullscreen);
+            screen.Q<Button>("actionCameraOnButton")?.EnableInClassList(SelectedClass, _settings.ActionCamera);
+            screen.Q<Button>("actionCameraOffButton")?.EnableInClassList(SelectedClass, !_settings.ActionCamera);
+            screen.Q<Button>("soundOnButton")?.EnableInClassList(SelectedClass, _settings.Sound);
+            screen.Q<Button>("soundOffButton")?.EnableInClassList(SelectedClass, !_settings.Sound);
         }
 
         // ---- helpers ----

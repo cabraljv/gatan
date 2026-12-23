@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Gatan UI art</title>
+<script>
+// Draws every "Patada" UI texture with Canvas 2D and posts the PNGs back to build.py.
+const INK = '#1E1533', WHITE = '#FFFFFF', PINK = '#FF6D9A', YELLOW = '#FFCB2E', PAW = '#F5B90F', OFF = '#B9AFCB';
+const SEATS = ['#CC332E', '#2E66CC', '#F2C22E', '#42A861'];
+const HEAD = 'M10 68 L19 53 L20 8 L48 25 L72 25 L100 8 L101 53 L110 68 L85 111 L35 111 Z'; // a hexagon that is also a cat head
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function canvas(w, h, scale) {
+  const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+  const x = c.getContext('2d'); x.scale(scale, scale); x.lineJoin = x.lineCap = 'round'; x.imageSmoothingQuality = 'high'; return [c, x];
+}
+const post = (c, name) => new Promise(ok => c.toBlob(b => fetch('/out/' + name + '.png', { method: 'POST', body: b }).then(ok), 'image/png'));
+const paint = (x, path, fill, stroke, width) => { if (stroke) { x.strokeStyle = stroke; x.lineWidth = width; x.stroke(path); } if (fill) { x.fillStyle = fill; x.fill(path); } };
+const moved = (x, dx, dy, draw) => { x.save(); x.translate(dx, dy); draw(); x.restore(); };
+
+function catHead(atlas, seat) {
+  const [c, x] = canvas(148, 140, 4); x.translate(14, 10);
+  const path = new Path2D(HEAD), half = atlas.width / 2;
+  moved(x, 0, 3, () => paint(x, path, INK, INK, 28));
+  paint(x, path, WHITE, WHITE, 18);
+  paint(x, path, SEATS[seat], SEATS[seat], 8);
+  x.save(); x.clip(path); x.drawImage(atlas, (seat % 2) * half, (seat >> 1) * half, half, half, -3, 0, 126, 126); x.restore();
+  return c;
+}
+
+const PAD = 'M150 12 C212 12 240 62 268 110 C300 166 274 224 216 224 C188 224 176 212 150 212 C124 212 112 224 84 224 C26 224 0 166 32 110 C60 62 88 12 150 12 Z';
+function pawPad(color) {
+  const [c, x] = canvas(340, 280, 2); x.translate(20, 16);
+  const path = new Path2D(PAD);
+  moved(x, 0, 7, () => paint(x, path, INK, INK, 24));
+  paint(x, path, WHITE, WHITE, 14); paint(x, path, color);
+  x.globalAlpha = .7; x.strokeStyle = WHITE; x.lineWidth = 10; x.stroke(new Path2D('M66 108 Q88 58 122 42'));
+  return c;
+}
+
+function logo() {
+  const [c, x] = canvas(880, 300, 2); x.translate(26, 0);
+  const letters = [['G', 96, -4], ['a', 256, 3], ['t', 378, -3], ['a', 498, 4], ['n', 652, -2]];
+  const ears = new Path2D('M22 104 L30 28 L84 74 Z M104 72 L160 26 L166 104 Z');
+  const tail = new Path2D('M718 232 C800 246 826 176 788 142 C766 124 742 146 758 166');
+  x.font = '224px "Titan One"'; x.textAlign = 'center';
+  const letter = ([ch, lx, r], fill, width) => {
+    x.save(); x.translate(lx, 190); x.rotate(r * Math.PI / 180); x.translate(-lx, -190);
+    if (width) { x.strokeStyle = fill; x.lineWidth = width; x.strokeText(ch, lx, 250); }
+    x.fillStyle = fill; x.fillText(ch, lx, 250); x.restore();
+  };
+  moved(x, 0, 9, () => { paint(x, ears, INK, INK, 46); paint(x, tail, null, INK, 66); letters.forEach(l => letter(l, INK, 46)); });
+  paint(x, tail, null, WHITE, 44); paint(x, tail, null, PINK, 22);
+  paint(x, ears, WHITE, WHITE, 22); paint(x, ears, PINK, PINK, 4);
+  [...letters].reverse().forEach(l => { letter(l, WHITE, 22); letter(l, PINK, 0); });
+  return c;
+}
+
+const TILE = 216;
+function paw(x, cx, cy) {
+  x.fillStyle = PAW;
+  for (const [ex, ey, rx, ry] of [[0, 14, 21, 17], [-28, -3, 8, 10.500], [-10.500, -19, 8, 11], [10.500, -19, 8, 11], [28, -3, 8, 10.500]]) {
+    x.beginPath(); x.ellipse(cx + ex, cy + ey, rx, ry, 0, 0, 7); x.fill();
+  }
+}
+function pawTile() {
+  const [c, x] = canvas(TILE, TILE, 1); x.fillStyle = YELLOW; x.fillRect(0, 0, TILE, TILE); paw(x, TILE / 2, TILE / 2); return c;
+}
+// A 1080 square of the paw background with a cat-shaped hole: the live board shows through it.
+function menuWindow() {
+  const size = TILE * 5, [c, x] = canvas(size, size, 1.5), path = new Path2D(HEAD), k = 8.600;
+  x.fillStyle = YELLOW; x.fillRect(0, 0, size, size);
+  const place = draw => { x.save(); x.translate(size / 2 - 60 * k, size / 2 - 61 * k); x.scale(k, k); draw(); x.restore(); };
+  const probe = canvas(size, size, 1)[1]; probe.translate(size / 2 - 60 * k, size / 2 - 61 * k); probe.scale(k, k); probe.lineWidth = 22;
+  for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) {
+    const px = (q + .5) * TILE, py = (r + .5) * TILE;
+    if (!probe.isPointInPath(path, px, py) && !probe.isPointInStroke(path, px, py)) paw(x, px, py);
+  }
+  place(() => { moved(x, 0, 1, () => paint(x, path, INK, INK, 9)); paint(x, path, WHITE, WHITE, 5.500); });
+  x.globalCompositeOperation = 'destination-out'; place(() => paint(x, path, '#000'));
+  return c;
+}
+
+const GLYPHS = {
+  Menu: 'M5 8h22M5 16h22M5 24h22', Skip: '!M6 7l9 9-9 9zM17 7l9 9-9 9z', Log: 'M7 5h18v22H7zM11 11h10M11 16h10M11 21h6',
+  Close: 'M8 8l16 16M24 8L8 24', Swap: 'M5 11h20M20 5l6 6-6 6M27 22H7M12 16l-6 6 6 6', Cards: 'M5 11h14v17H5zM11 5h15v18',
+  Road: 'M8 27L13 5M24 27L19 5M16 6v4M16 14v4M16 22v4', Guard: 'M16 4l10 4v8c0 6-4.500 10-10 12C10.500 26 6 22 6 16V8z',
+  Plus: 'M16 7v18M7 16h18', Minus: 'M7 16h18', Check: 'M6 17l7 7L26 9', Pause: 'M11 7v18M21 7v18', Resume: '!M9 6l17 10L9 26z',
+  Trophy: 'M10 5h12v8a6 6 0 01-12 0zM10 8H5c0 5 2 7 5 7M22 8h5c0 5-2 7-5 7M16 19v6M10 27h12'
+};
+function glyph(d) {
+  const [c, x] = canvas(32, 32, 4), solid = d[0] === '!', path = new Path2D(solid ? d.slice(1) : d);
+  paint(x, path, solid ? WHITE : null, WHITE, 3); return c;
+}
+
+function bubbleTail() {
+  const [c, x] = canvas(50, 40, 2);
+  paint(x, new Path2D('M4 4 L20 34 L42 4'), WHITE, INK, 5); x.fillStyle = WHITE; x.fillRect(0, 0, 50, 5); return c;
+}
+
+(async () => {
+  const font = new FontFace('Titan One', 'url(/fonts/TitanOne-Regular.ttf)'); await font.load(); document.fonts.add(font);
+  const atlas = await load('/cat-portraits.png');
+  const jobs = [['Gatan_Logo', logo()], ['Paw_Pad', pawPad(PINK)], ['Paw_PadOff', pawPad(OFF)], ['Paw_Tile', pawTile()],
+    ['Menu_Window', menuWindow()], ['Bubble_Tail', bubbleTail()]];
+  SEATS.forEach((_, seat) => jobs.push(['Cat_' + seat, catHead(atlas, seat)]));
+  for (const [name, d] of Object.entries(GLYPHS)) jobs.push(['Glyph_' + name, glyph(d)]);
+  for (const [name, c] of jobs) { document.body.append(c); await post(c, name); }
+  await fetch('/done', { method: 'POST', body: '' });
+})().catch(e => fetch('/fail', { method: 'POST', body: String(e) }));
+</script>
+<body style="background:#5a8a90">

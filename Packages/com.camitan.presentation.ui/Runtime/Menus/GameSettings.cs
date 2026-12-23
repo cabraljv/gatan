@@ -61,6 +61,9 @@ namespace Camitan.Presentation.UI
         internal const string QualityLevelKey = "camitan.settings.qualityLevel";
         internal const string FullscreenKey = "camitan.settings.fullscreen";
 
+        internal const string ActionCameraKey = "camitan.settings.actionCamera";
+        internal const string SoundKey = "camitan.settings.sound";
+
         private string _localeCode = EnglishLocale;
         private int _animationSpeed = 1;
 
@@ -83,6 +86,12 @@ namespace Camitan.Presentation.UI
 
         public bool Fullscreen { get; set; } = true;
 
+        /// <summary>The camera travels to what every player does on the board.</summary>
+        public bool ActionCamera { get; set; } = true;
+
+        /// <summary>Sound effects and sea ambience.</summary>
+        public bool Sound { get; set; } = true;
+
         public static bool IsSupportedLocale(string? code) => code == EnglishLocale || code == PortugueseLocale;
 
         public GameSettings Clone() => new GameSettings
@@ -90,7 +99,9 @@ namespace Camitan.Presentation.UI
             LocaleCode = LocaleCode,
             AnimationSpeed = AnimationSpeed,
             QualityLevel = QualityLevel,
-            Fullscreen = Fullscreen
+            Fullscreen = Fullscreen,
+            ActionCamera = ActionCamera,
+            Sound = Sound
         };
 
         /// <summary>Reads saved settings; missing or invalid values keep their defaults.</summary>
@@ -102,6 +113,8 @@ namespace Camitan.Presentation.UI
             if (store.TryGetInt(AnimationSpeedKey, out var speed)) settings.AnimationSpeed = speed;
             if (store.TryGetInt(QualityLevelKey, out var quality) && quality >= 0) settings.QualityLevel = quality;
             if (store.TryGetInt(FullscreenKey, out var fullscreen)) settings.Fullscreen = fullscreen != 0;
+            if (store.TryGetInt(ActionCameraKey, out var actionCamera)) settings.ActionCamera = actionCamera != 0;
+            if (store.TryGetInt(SoundKey, out var sound)) settings.Sound = sound != 0;
             return settings;
         }
 
@@ -112,6 +125,8 @@ namespace Camitan.Presentation.UI
             store.SetInt(AnimationSpeedKey, AnimationSpeed);
             store.SetInt(QualityLevelKey, QualityLevel);
             store.SetInt(FullscreenKey, Fullscreen ? 1 : 0);
+            store.SetInt(ActionCameraKey, ActionCamera ? 1 : 0);
+            store.SetInt(SoundKey, Sound ? 1 : 0);
             store.Flush();
         }
 

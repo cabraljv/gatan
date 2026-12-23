@@ -2,7 +2,7 @@
 
 - Status: Accepted v1 (implementation spec)
 
-Complete, playable UI for v1 (1 human vs 3 rivals): main menu, new game setup, options, in-match HUD, pause, and game over. Built with UI Toolkit, localized (EN, PT-BR), touch-friendly (≥ 44 px targets, no hover-only interaction), and styled with the icons in `com.camitan.content/Textures/UI` (see `art/ui/README.md`).
+Complete, playable UI for v1 (1 human vs 3 rivals): main menu, new game setup, options, in-match HUD, pause, and game over. Built with UI Toolkit, localized (EN, PT-BR), touch-friendly (≥ 44 px targets, no hover-only interaction), and styled in the "Patada" direction (ADR 0018, `art/ui/README.md`).
 
 ## Flow
 
@@ -25,7 +25,7 @@ stateDiagram-v2
   MainMenu --> [*]: Quit
 ```
 
-The board stays visible behind every screen: the main menu shows an idle demo board with a slowly orbiting camera.
+The main menu shows an idle demo board with a slowly orbiting camera through a cat-shaped window; new game and options cover it with the paw wallpaper.
 
 ## Screens
 
@@ -33,12 +33,12 @@ The board stays visible behind every screen: the main menu shows an idle demo bo
 |---|---|
 | Main menu | Logo, Continue (only when a save exists), New game, Options, Quit |
 | New game | Board (Starter / Balanced random), seed (random by default, editable), victory point target (8–12, default 10), style per rival seat (Balanced, Builder, Merchant, Warlord), Start, Back |
-| Options | Language (English / Português), default animation speed (1× / 2×), quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
+| Options | Language (English / Português), default animation speed (1× / 2×), action camera, sound, quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
 | HUD: players | One card per seat: color, name ("You" / "Rival n"), public VP, hand size, development card count, guards played, road length, badges (longest road, largest guard), active-turn highlight |
-| HUD: hand | Resource cards with icons and counts; development cards held (new ones marked "next turn") with play buttons when legal |
+| HUD: hand | Resource cards with icons and counts; a pile button opens the development cards held (new ones marked "next turn") with play buttons when legal |
 | HUD: actions | Roll dice, end turn, build bar (road, village, town, development card) with costs and disabled state, trade button |
-| HUD: prompt | Top-center banner telling the player what to do now (setup step, roll, choose a crossing, discard, move the bandit…) |
-| HUD: dice | Last roll (two dice and total) |
+| HUD: prompt | Speech bubble of the player's own cat telling the player what to do now (setup step, roll, choose a crossing, discard, move the bandit…) |
+| HUD: dice | Last roll (two dice and total), shown once the 3D dice rest |
 | HUD: log | Collapsible feed of localized domain events |
 | HUD: controls | Menu (pause), animation pause/resume, 1×, 2×, skip |
 | Modals | Trade (maritime and domestic), discard picker, bandit victim picker, bountiful year and monopoly pickers, incoming domestic trade offer |
@@ -59,7 +59,7 @@ In the main phase nothing is highlighted until the player picks an action. Choos
 
 - `MenuController` (`Runtime/Menus/`): `Initialize(UIDocument, GameSettings, bool hasSavedMatch)`, `ShowMainMenu(bool hasSavedMatch)`, `ShowOptions()`, `HideAll()`, `IsVisible`; events `StartMatchRequested(MatchOptions)`, `ContinueRequested`, `QuitRequested`, `SettingsApplied(GameSettings)`, `OptionsClosed`.
 - `MatchOptions`: `Board` (`BoardKind.Starter|BalancedRandom`), `Seed` (`ulong`), `VictoryPointTarget` (`int`), `Rivals` (3 × `RivalStyle.Balanced|Builder|Merchant|Warlord`).
-- `GameSettings`: `LocaleCode`, `AnimationSpeed` (1 or 2), `QualityLevel`, `Fullscreen`; `Load(ISettingsStore)`, `Save(ISettingsStore)`, `Apply()` (locale, quality, fullscreen). `PlayerPrefsSettingsStore` implements `ISettingsStore`.
+- `GameSettings`: `LocaleCode`, `AnimationSpeed` (1 or 2), `QualityLevel`, `Fullscreen`, `ActionCamera`, `Sound`; `Load(ISettingsStore)`, `Save(ISettingsStore)`, `Apply()` (locale, quality, fullscreen). `PlayerPrefsSettingsStore` implements `ISettingsStore`.
 - `GameHudController` (`Runtime/Hud/`): keeps `Initialize`, `Refresh`, `CurrentModel`, `TrySubmitVertexTarget/EdgeTarget/HexTarget`, `EventsSubmitted`, `LegalCommandsUpdated`, `SaveRequested`, `AnimationPauseRequested`, `AnimationSpeedRequested`, `AnimationSkipRequested`; adds `ConfigureSeats(IReadOnlyList<SeatInfo>)`, `AppendEvents(IReadOnlyList<GameEvent>)` (log and dice for bot turns), `CancelBuildMode()`, `ShowPauseMenu(bool)`, and events `OptionsRequested`, `MainMenuRequested`, `QuitRequested`, `RematchRequested`.
 - `SeatInfo`: `Player` (`PlayerId`), `IsHuman`, `RivalStyle?`.
 - Each feature owns its keys (`*TextKeys`) and default strings (`*Strings` → `UiStringSet`), registered in `UiStringCatalog`. Shared keys live in `CommonTextKeys`/`CommonStrings`. The editor bootstrapper installs the merged sets into the `Camitan UI` table.

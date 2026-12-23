@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: d67fbfc180a9e1946bbbbd5614c449c4
+guid: 0eb8ee5304c5c17438f47f568c56c7cb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6070629600921120049
-    second: CamitanLogo_0
+      213: -7032711454412898257
+    second: Glyph_Swap_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 2
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CamitanLogo_0
+      name: Glyph_Swap_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1536
-        height: 1024
+        width: 128
+        height: 128
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fc21022aa8ac0cba0800000000000000
-      internalID: -6070629600921120049
+      spriteID: f2006ef613ac66e90800000000000000
+      internalID: -7032711454412898257
       vertices: []
       indices: 
       edges: []

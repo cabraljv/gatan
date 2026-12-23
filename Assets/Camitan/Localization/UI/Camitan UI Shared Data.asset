@@ -935,6 +935,62 @@ MonoBehaviour:
     m_Key: hud.production.tileGain
     m_Metadata:
       m_Items: []
+  - m_Id: 289772895207424
+    m_Key: hud.incoming.from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676416
+    m_Key: hud.incoming.receive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289772991676417
+    m_Key: hud.incoming.give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700263378944
+    m_Key: victoryPoints.unit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847936
+    m_Key: hud.action.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847937
+    m_Key: hud.action.cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847938
+    m_Key: hud.trade.with
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847939
+    m_Key: hud.trade.bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847940
+    m_Key: hud.trade.proposeTo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847941
+    m_Key: hud.trade.bankConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24923700359847942
+    m_Key: hud.trade.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24925617337131008
+    m_Key: hud.action.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896140242944
+    m_Key: menu.options.actionCamera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24927896228323328
+    m_Key: menu.options.sound
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
