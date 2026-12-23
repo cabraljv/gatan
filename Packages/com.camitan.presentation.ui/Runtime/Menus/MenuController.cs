@@ -8,14 +8,15 @@ using UnityEngine.UIElements;
 namespace Camitan.Presentation.UI
 {
     /// <summary>
-    /// Main menu, new game, and options screens (UI Toolkit). Raises intents only; the app composition root
+    /// Main menu, new game, online, and options screens (UI Toolkit). Raises intents only; the app composition root
     /// owns the flow (starting matches, loading saves, quitting). Options persist and apply on every change.
     /// </summary>
-    public sealed class MenuController : MonoBehaviour
+    public sealed partial class MenuController : MonoBehaviour
     {
         public const string MainMenuAssetPath = "Packages/com.camitan.presentation.ui/Runtime/Menus/MainMenu.uxml";
         public const string NewGameAssetPath = "Packages/com.camitan.presentation.ui/Runtime/Menus/NewGame.uxml";
         public const string OptionsAssetPath = "Packages/com.camitan.presentation.ui/Runtime/Menus/Options.uxml";
+        public const string OnlineAssetPath = "Packages/com.camitan.presentation.ui/Runtime/Menus/Online.uxml";
 
         private const string TableName = UiStringCatalog.TableName;
         private const string SelectedClass = "cm-button--selected";
@@ -24,6 +25,7 @@ namespace Camitan.Presentation.UI
         [SerializeField] private VisualTreeAsset? _mainMenuAsset;
         [SerializeField] private VisualTreeAsset? _newGameAsset;
         [SerializeField] private VisualTreeAsset? _optionsAsset;
+        [SerializeField] private VisualTreeAsset? _onlineAsset;
 
         private readonly Dictionary<Button, Action> _buttonActions = new Dictionary<Button, Action>();
         private readonly Dictionary<TextElement, (LocalizedString String, LocalizedString.ChangeHandler Handler)> _bindings =
@@ -33,13 +35,14 @@ namespace Camitan.Presentation.UI
         private VisualElement? _mainScreen;
         private VisualElement? _newGameScreen;
         private VisualElement? _optionsScreen;
+        private VisualElement? _onlineScreen;
         private GameSettings _settings = new GameSettings();
         private MatchOptions _pendingOptions = new MatchOptions();
         private bool _hasSavedMatch;
         private bool _optionsFromMainMenu;
 
-        /// <summary>UXML package paths (main menu, new game, options) for editor tooling to load with AssetDatabase.</summary>
-        public static IReadOnlyList<string> DefaultAssetPaths { get; } = new[] { MainMenuAssetPath, NewGameAssetPath, OptionsAssetPath };
+        /// <summary>UXML package paths (main menu, new game, options, online) for editor tooling to load with AssetDatabase.</summary>
+        public static IReadOnlyList<string> DefaultAssetPaths { get; } = new[] { MainMenuAssetPath, NewGameAssetPath, OptionsAssetPath, OnlineAssetPath };
 
         public event Action<MatchOptions>? StartMatchRequested;
         public event Action? ContinueRequested;
@@ -64,11 +67,12 @@ namespace Camitan.Presentation.UI
         internal Action<TextElement, string, object[]>? TextBinder { get; set; }
 
         /// <summary>Assigns the screen templates (the app scene generator calls this, or sets the serialized fields).</summary>
-        public void SetAssets(VisualTreeAsset mainMenu, VisualTreeAsset newGame, VisualTreeAsset options)
+        public void SetAssets(VisualTreeAsset mainMenu, VisualTreeAsset newGame, VisualTreeAsset options, VisualTreeAsset online)
         {
             _mainMenuAsset = mainMenu;
             _newGameAsset = newGame;
             _optionsAsset = options;
+            _onlineAsset = online;
         }
 
         /// <summary>Builds the screens inside <paramref name="document"/> and shows the main menu.</summary>
@@ -98,9 +102,11 @@ namespace Camitan.Presentation.UI
             _mainScreen = AddScreen(LoadAsset(_mainMenuAsset, MainMenuAssetPath));
             _newGameScreen = AddScreen(LoadAsset(_newGameAsset, NewGameAssetPath));
             _optionsScreen = AddScreen(LoadAsset(_optionsAsset, OptionsAssetPath));
+            _onlineScreen = AddScreen(LoadAsset(_onlineAsset, OnlineAssetPath));
             BindMainMenu(_mainScreen);
             BindNewGame(_newGameScreen);
             BindOptions(_optionsScreen);
+            BindOnline(_onlineScreen);
             ShowMainMenu(hasSavedMatch);
         }
 
@@ -137,6 +143,9 @@ namespace Camitan.Presentation.UI
             {
                 case MenuScreen.NewGame:
                     ShowMainMenu(_hasSavedMatch);
+                    break;
+                case MenuScreen.Online:
+                    BackFromOnline();
                     break;
                 case MenuScreen.Options when _optionsFromMainMenu:
                     ShowMainMenu(_hasSavedMatch);
@@ -198,11 +207,14 @@ namespace Camitan.Presentation.UI
             SetDisplayed(_mainScreen, screen == MenuScreen.Main);
             SetDisplayed(_newGameScreen, screen == MenuScreen.NewGame);
             SetDisplayed(_optionsScreen, screen == MenuScreen.Options);
-            var focus = screen switch
+            SetDisplayed(_onlineScreen, screen == MenuScreen.Online);
+            VisualElement? focus = screen switch
             {
-                MenuScreen.Main => _hasSavedMatch ? _mainScreen?.Q<Button>("continueButton") : _mainScreen?.Q<Button>("newGameButton"),
+                MenuScreen.Main => _hasSavedMatch ? _mainScreen?.Q<Button>("continueButton") : _mainScreen?.Q<Button>("onlineButton"),
                 MenuScreen.NewGame => _newGameScreen?.Q<Button>("startButton"),
                 MenuScreen.Options => _optionsScreen?.Q<Button>("optionsBackButton"),
+                // No default in the queue: a repeated Enter must not leave it.
+                MenuScreen.Online => IsQueueShown ? null : _onlineScreen?.Q<TextField>("nicknameField"),
                 _ => null
             };
             focus?.Focus();
@@ -232,6 +244,7 @@ namespace Camitan.Presentation.UI
         private void BindMainMenu(VisualElement screen)
         {
             WireButton(screen, "continueButton", MenuTextKeys.MainContinue, () => ContinueRequested?.Invoke());
+            WireButton(screen, "onlineButton", MenuTextKeys.MainOnline, () => ShowOnlineEntry());
             WireButton(screen, "newGameButton", MenuTextKeys.MainNewGame, OpenNewGame);
             WireButton(screen, "optionsButton", MenuTextKeys.MainOptions, () =>
             {
@@ -239,6 +252,7 @@ namespace Camitan.Presentation.UI
                 Show(MenuScreen.Options);
             });
             WireButton(screen, "quitButton", MenuTextKeys.MainQuit, () => QuitRequested?.Invoke());
+            SetDisplayed(screen.Q<Button>("quitButton"), PlatformFeatures.CanQuit);
             BindText(screen.Q<Label>("footerLabel"), MenuTextKeys.MainFooter, Application.version);
         }
 
@@ -439,7 +453,13 @@ namespace Camitan.Presentation.UI
             }
             if (_bindings.TryGetValue(element, out var previous))
             {
-                if (previous.String.TableEntryReference.Key == key) return;
+                if (previous.String.TableEntryReference.Key == key)
+                {
+                    if (arguments.Length == 0) return;
+                    previous.String.Arguments = arguments;
+                    previous.String.RefreshString();
+                    return;
+                }
                 previous.String.StringChanged -= previous.Handler;
             }
             var localized = new LocalizedString(TableName, key);
@@ -455,6 +475,7 @@ namespace Camitan.Presentation.UI
         None,
         Main,
         NewGame,
-        Options
+        Options,
+        Online
     }
 }

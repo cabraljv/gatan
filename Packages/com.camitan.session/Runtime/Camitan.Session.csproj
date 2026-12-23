@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Camitan.Session</AssemblyName>
+    <RootNamespace>Camitan.Session</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../com.camitan.bots/Runtime/Camitan.Bots.csproj" />
+    <ProjectReference Include="../../com.camitan.game/Runtime/Camitan.Game.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

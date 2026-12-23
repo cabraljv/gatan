@@ -20,6 +20,7 @@ One file per module: `<module>.md` (e.g. `game.md` for `com.camitan.game`). Each
 | `com.camitan.content` | [content.md](content.md) | Diorama models, theme, and HUD image assets (M8, in progress) |
 | `com.camitan.presentation.board` | [presentation-board.md](presentation-board.md) | Themed rendering (M8, in progress) |
 | `com.camitan.presentation.ui` | [presentation.ui.md](presentation.ui.md) | "Patada" HUD and menus |
+| `com.camitan.online` | [online.md](online.md) | Protocol, client, and remote session |
 | `com.camitan.presentation.audio` | [presentation-audio.md](presentation-audio.md) | Effects and sea ambience |
 
 See [../architecture/layers-and-modules.md](../architecture/layers-and-modules.md) for the catalog and dependency rules.

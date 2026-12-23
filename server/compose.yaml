@@ -1,0 +1,20 @@
+# Homelab deployment: docker compose -f server/compose.yaml up -d --build
+services:
+  gatan:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: gatan
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      Game__TurnSeconds: 60
+      Game__QueueFillSeconds: 30
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

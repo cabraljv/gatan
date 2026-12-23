@@ -19,6 +19,7 @@ namespace Camitan.Presentation.Audio
                 case DiceRolledEvent _: return SoundCue.Dice;
                 case MaritimeTradeCompletedEvent _: return SoundCue.Trade;
                 case DomesticTradeResolvedEvent resolved: return resolved.Accepted ? SoundCue.Trade : SoundCue.None;
+                case OpenTradeClosedEvent closed: return closed.Partner.HasValue ? SoundCue.Trade : SoundCue.None;
                 case DevelopmentCardPurchasedEvent _:
                 case DevelopmentCardPlayedEvent _: return SoundCue.Card;
                 case BanditMovedEvent _: return SoundCue.Bandit;

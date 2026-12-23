@@ -145,7 +145,7 @@ namespace Camitan.App.Editor
             menuDocumentSerialized.FindProperty("m_PanelSettings").objectReferenceValue = panelSettings;
             menuDocumentSerialized.ApplyModifiedPropertiesWithoutUndo();
             var menus = menuObject.AddComponent<MenuController>();
-            menus.SetAssets(menuTrees[0], menuTrees[1], menuTrees[2]);
+            menus.SetAssets(menuTrees[0], menuTrees[1], menuTrees[2], menuTrees[3]);
             EditorUtility.SetDirty(menus);
 
             var app = hudObject.AddComponent<SampleMatchApp>();

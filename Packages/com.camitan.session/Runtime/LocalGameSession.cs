@@ -57,6 +57,7 @@ namespace Camitan.Session
                 _engine.State.GetPlayedKnightCount(entry.Id),
                 entry.DevelopmentCards.Count)).ToArray();
             var ownResources = _engine.State.GetPlayer(player).Resources;
+            var open = _engine.State.PendingOpenTrade;
             return new PlayerView(
                 player,
                 _engine.State.Board,
@@ -68,7 +69,7 @@ namespace Camitan.Session
                 publicPlayers,
                 ownResources,
                 _engine.State.BankCards,
-                _engine.State.PendingDomesticTrade,
+                open != null && open.IsWaitingFor(player) ? open.For(player) : _engine.State.PendingDomesticTrade,
                 _engine.State.Board.BanditPosition,
                 _engine.State.LongestRoadHolder,
                 _engine.State.LargestArmyHolder,
@@ -76,7 +77,8 @@ namespace Camitan.Session
                 _engine.State.GetVictoryPoints(player),
                 CountCards(_engine.State.GetPlayer(player).DevelopmentCards),
                 CountCards(_engine.State.GetNewDevelopmentCards(player)),
-                _engine.State.RulesConfig);
+                _engine.State.RulesConfig,
+                open);
         }
 
         private static IReadOnlyDictionary<DevelopmentCardType, int> CountCards(IEnumerable<DevelopmentCardType> cards)
@@ -96,6 +98,9 @@ namespace Camitan.Session
             if (_engine.State.Phase == GamePhase.Discarding) return _engine.State.CurrentDiscardPlayer;
             if (_engine.State.Phase == GamePhase.AwaitingTradeResponse && _engine.State.PendingDomesticTrade != null)
                 return _engine.State.PendingDomesticTrade.Target;
+            // Answers to an offer to everyone may come in any order; the first open one stands for all of them.
+            if (_engine.State.Phase == GamePhase.AwaitingTradeResponse && _engine.State.PendingOpenTrade != null)
+                return _engine.State.PendingOpenTrade.Answers.First(answer => !answer.Accepted.HasValue).Player;
             return _engine.State.ActivePlayerId;
         }
 

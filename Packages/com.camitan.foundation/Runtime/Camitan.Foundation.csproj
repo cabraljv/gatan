@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Camitan.Foundation</AssemblyName>
+    <RootNamespace>Camitan.Foundation</RootNamespace>
+  </PropertyGroup>
+</Project>

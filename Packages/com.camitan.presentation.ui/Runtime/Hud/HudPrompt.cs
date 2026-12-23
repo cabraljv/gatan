@@ -25,6 +25,8 @@ namespace Camitan.Presentation.UI
             if (model.LegalDiscards.Count > 0) return new HudText(GameHudTextKeys.PromptDiscard, model.RequiredDiscard);
             if (model.LegalBanditMoves.Count > 0)
                 return new HudText(choosingVictim ? GameHudTextKeys.PromptChooseVictim : GameHudTextKeys.PromptMoveBandit);
+            if (model.LegalOpenTradeClosings.Count > 0)
+                return new HudText(model.Phase == GamePhase.ChoosingTradePartner ? GameHudTextKeys.PromptOpenTradeChoose : GameHudTextKeys.PromptOpenTradeWait);
             if (model.LegalDomesticTradeResponses.Count > 0 && model.PendingDomesticTrade != null)
                 return new HudText(GameHudTextKeys.PromptTradeOffer, seats.NameOf(model.PendingDomesticTrade.Proposer));
             if (model.Phase == GamePhase.PlayingRoadBuilding) return new HudText(GameHudTextKeys.PromptRoadCrew);

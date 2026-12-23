@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <!-- The container ships the current .NET LTS runtime; the project targets the SDK this repository already uses. -->
+    <RollForward>Major</RollForward>
+    <LangVersion>13.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Camitan.Server</AssemblyName>
+    <RootNamespace>Camitan.Server</RootNamespace>
+    <!-- A home server runs this next to other things; one heap is plenty for one game loop. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Packages/com.camitan.online/Runtime/Camitan.Online.csproj" />
+    <InternalsVisibleTo Include="Camitan.Server.Tests" />
+  </ItemGroup>
+</Project>

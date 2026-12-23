@@ -15,7 +15,8 @@
 !.vscode/extensions.json
 !.vscode/settings.json
 
-*.csproj
+# Unity generates project files in the root; the modules, tools, and server have hand-written ones.
+/*.csproj
 *.sln
 *.suo
 *.user

@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="../Theme/CamitanTheme.uss" />
+  <ui:Style src="Menus.uss" />
+  <ui:VisualElement name="onlineScreen" class="cm-root menu-screen menu-dialog-screen cm-paws">
+    <ui:VisualElement class="cm-modal menu-dialog menu-online">
+      <ui:Label name="onlineTitle" class="cm-title menu-dialog__title" />
+
+      <!-- Who are you? -->
+      <ui:VisualElement name="onlineEntry">
+        <ui:VisualElement class="menu-online__entry">
+          <ui:VisualElement class="cm-cat cat--0 menu-online__portrait" />
+          <ui:VisualElement class="menu-online__form">
+            <ui:Label name="nicknameHeading" class="cm-heading menu-heading" />
+            <ui:TextField name="nicknameField" class="menu-seed__field menu-online__field" max-length="16" />
+            <ui:Label name="nicknameHint" class="cm-muted menu-hint" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="onlineError" class="menu-online__error cm-hidden" />
+        <ui:VisualElement class="menu-dialog__footer">
+          <ui:Button name="onlineBackButton" class="cm-button menu-dialog__back" />
+          <ui:Button name="joinQueueButton" class="cm-button cm-button--primary menu-dialog__go" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <!-- One cat per seat fills up while the queue moves -->
+      <ui:VisualElement name="onlineQueue" class="cm-hidden">
+        <ui:Label name="queueStatus" class="cm-heading menu-online__status" />
+        <ui:VisualElement name="queueSeats" class="menu-online__seats" />
+        <ui:Label name="queueHint" class="cm-muted menu-online__hint" />
+        <ui:VisualElement class="menu-dialog__footer">
+          <ui:Button name="leaveQueueButton" class="cm-button menu-dialog__back" />
+          <ui:Button name="startWithBotsButton" class="cm-button menu-dialog__go" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

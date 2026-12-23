@@ -1,0 +1,13 @@
+# Only what the image needs; the Unity project is gigabytes.
+**
+!Directory.Build.props
+!Packages/com.camitan.foundation/Runtime
+!Packages/com.camitan.game/Runtime
+!Packages/com.camitan.bots/Runtime
+!Packages/com.camitan.session/Runtime
+!Packages/com.camitan.online/Runtime
+!server/Camitan.Server
+!Builds/Web
+**/bin
+**/obj
+**/*.meta

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#ffcb2e">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 8l24 16h24L86 8l6 46-20 34H28L8 54z' fill='%23ff6d9a' stroke='%231e1533' stroke-width='8' stroke-linejoin='round'/><circle cx='34' cy='52' r='6' fill='%231e1533'/><circle cx='66' cy='52' r='6' fill='%231e1533'/></svg>">
+  <style>
+    :root { --ink: #1e1533; --yellow: #ffcb2e; --pink: #ff6d9a; --white: #fff; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; background: var(--yellow); color: var(--ink); font: 700 18px/1.4 "Nunito", "Segoe UI", system-ui, sans-serif; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: var(--yellow); }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; background: var(--yellow); transition: opacity .35s ease; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #cat { width: min(42vw, 190px); animation: bob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    #track { width: min(74vw, 420px); height: 38px; padding: 4px; background: var(--white); border: 5px solid var(--ink); border-bottom-width: 10px; border-radius: 22px; }
+    #bar { width: 0; height: 100%; background: var(--pink); border-radius: 12px; transition: width .2s ease-out; }
+    #status { max-width: 34ch; min-height: 1.4em; margin: 0; text-align: center; }
+    @keyframes bob { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.94) scaleX(1.03); } }
+    @media (prefers-reduced-motion: reduce) { #cat { animation: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+  <div id="loading" role="status">
+    <svg id="cat" viewBox="0 0 200 190" aria-hidden="true">
+      <path d="M26 14l46 30h56l46-30 12 88-40 74H54L14 102z" fill="#ff6d9a" stroke="#1e1533" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="70" cy="98" r="10" fill="#1e1533"/><circle cx="130" cy="98" r="10" fill="#1e1533"/>
+      <path d="M100 116v10m0 0c-6 12-20 10-22 2m22-2c6 12 20 10 22 2" fill="none" stroke="#1e1533" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div id="track"><div id="bar"></div></div>
+    <p id="status"></p>
+  </div>
+  <script>
+    (function () {
+      var portuguese = (navigator.language || "pt").toLowerCase().indexOf("pt") === 0;
+      var text = portuguese
+        ? { loading: "Acordando os gatos…", failed: "O jogo não carregou. Recarregue a página ou use um navegador atualizado.", webgl: "Este navegador não tem WebGL 2, que o jogo precisa para desenhar a ilha." }
+        : { loading: "Waking up the cats…", failed: "The game did not load. Reload the page or use an up-to-date browser.", webgl: "This browser has no WebGL 2, which the game needs to draw the island." };
+      var canvas = document.getElementById("game");
+      var loading = document.getElementById("loading");
+      var bar = document.getElementById("bar");
+      var status = document.getElementById("status");
+      status.textContent = text.loading;
+
+      if (!document.createElement("canvas").getContext("webgl2")) { status.textContent = text.webgl; return; }
+
+      var config = {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Sharp on phones without drawing three times the pixels.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: function (message, type) { (type === "error" ? console.error : console.warn)(message); }
+      };
+      canvas.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+
+      var script = document.createElement("script");
+      script.src = "Build/{{{ LOADER_FILENAME }}}";
+      script.onerror = function () { status.textContent = text.failed; };
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) { bar.style.width = Math.round(progress * 100) + "%"; })
+          .then(function (instance) {
+            window.gatan = instance;
+            loading.classList.add("done");
+            canvas.focus();
+          })
+          .catch(function (error) { console.error(error); status.textContent = text.failed; });
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

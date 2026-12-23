@@ -13,6 +13,10 @@ stateDiagram-v2
   NewGame --> MainMenu: Back
   NewGame --> Match: Start
   MainMenu --> Match: Continue (saved match)
+  MainMenu --> Nickname: Play online
+  Nickname --> Queue: Find a match
+  Queue --> Nickname: Leave
+  Queue --> Match: four people, or bots
   MainMenu --> Options
   Options --> MainMenu: Back
   Match --> Pause: Menu button / Esc
@@ -33,6 +37,7 @@ The main menu shows an idle demo board with a slowly orbiting camera through a c
 |---|---|
 | Main menu | Logo, Continue (only when a save exists), New game, Options, Quit |
 | New game | Board (Starter / Balanced random), seed (random by default, editable), victory point target (8–12, default 10), style per rival seat (Balanced, Builder, Merchant, Warlord), Start, Back |
+| Online | Nickname (remembered), then the queue: one cat per seat, time until bots fill in, a vote to start with bots, Leave |
 | Options | Language (Português by default / English), default animation speed (1× / 2×), action camera (everyone / only me / nobody), sound, quality (PC / Mobile tier), fullscreen, Back. Saved in `PlayerPrefs` and applied immediately |
 | HUD: players | One card per seat: color, name ("You" / "Rival n"), public VP, hand size, development card count, guards played, road length, badges (longest road, largest guard), active-turn highlight |
 | HUD: hand | Resource cards with icons and counts; a pile button opens the development cards held (new ones marked "next turn") with play buttons when legal |

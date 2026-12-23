@@ -35,7 +35,7 @@ namespace Camitan.Presentation.UI.Tests
         [Test]
         public void DefaultAssetPaths_LoadAsVisualTreeAssets()
         {
-            Assert.That(MenuController.DefaultAssetPaths.Count, Is.EqualTo(3));
+            Assert.That(MenuController.DefaultAssetPaths.Count, Is.EqualTo(4));
             foreach (var path in MenuController.DefaultAssetPaths)
                 Assert.That(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path), Is.Not.Null, path);
         }
@@ -228,6 +228,62 @@ namespace Camitan.Presentation.UI.Tests
             foreach (var key in _boundKeys.Values)
                 Assert.That(english.ContainsKey(key), Is.True, key);
         }
+
+        [Test]
+        public void Online_AsksForANicknameAndReportsWhyTheLastAttemptFailed()
+        {
+            _menu.InitializeCore(_parent, new GameSettings(), false);
+            string requested = null;
+            _menu.QueueRequested += nickname => requested = nickname;
+            _menu.Nickname = "Bia";
+
+            _menu.Click("onlineButton");
+            Assert.That(_menu.CurrentScreen, Is.EqualTo(MenuScreen.Online));
+            Assert.That(Named("onlineError").ClassListContains("cm-hidden"), Is.True);
+            _menu.Click("joinQueueButton");
+            Assert.That(requested, Is.EqualTo("Bia"));
+
+            _menu.ShowOnlineEntry(MenuTextKeys.OnlineErrorNickname);
+            Assert.That(Named("onlineError").ClassListContains("cm-hidden"), Is.False);
+            Assert.That(_boundKeys[(Label)Named("onlineError")], Is.EqualTo(MenuTextKeys.OnlineErrorNickname));
+            _menu.Click("onlineBackButton");
+            Assert.That(_menu.CurrentScreen, Is.EqualTo(MenuScreen.Main));
+        }
+
+        [Test]
+        public void Online_QueueFillsSeatsTogglesBotsAndStepsBackToTheNickname()
+        {
+            _menu.InitializeCore(_parent, new GameSettings(), false);
+            var votes = new List<bool>();
+            var left = 0;
+            _menu.StartWithBotsRequested += votes.Add;
+            _menu.QueueLeft += () => left++;
+
+            _menu.ShowOnlineQueue(new OnlineMenuState());
+            Assert.That(_boundKeys[(Label)Named("queueStatus")], Is.EqualTo(MenuTextKeys.OnlineConnecting));
+            Assert.That(ButtonNamed("startWithBotsButton").enabledSelf, Is.False);
+
+            _menu.ShowOnlineQueue(new OnlineMenuState { IsQueued = true, Players = new[] { "Bia", "Leo" }, SecondsUntilBots = 12 });
+            var seats = Named("queueSeats");
+            Assert.That(seats.childCount, Is.EqualTo(4));
+            Assert.That(seats.Query(className: "menu-online__seat--open").ToList(), Has.Count.EqualTo(2));
+            Assert.That(_boundKeys[(Label)Named("queueHint")], Is.EqualTo(MenuTextKeys.OnlineBotsIn));
+
+            _menu.Click("startWithBotsButton");
+            _menu.ShowOnlineQueue(new OnlineMenuState { IsQueued = true, Players = new[] { "Bia", "Leo" }, WantsBots = true, BotVotes = 1 });
+            Assert.That(_boundKeys[(Label)Named("queueHint")], Is.EqualTo(MenuTextKeys.OnlineBotVotes));
+            _menu.Click("startWithBotsButton");
+            Assert.That(votes, Is.EqualTo(new[] { true, false }));
+
+            _menu.Click("leaveQueueButton");
+            Assert.That(left, Is.EqualTo(1));
+            Assert.That(_menu.CurrentScreen, Is.EqualTo(MenuScreen.Online));
+            Assert.That(Named("onlineEntry").ClassListContains("cm-hidden"), Is.False);
+            _menu.Back();
+            Assert.That(_menu.CurrentScreen, Is.EqualTo(MenuScreen.Main));
+        }
+
+        private VisualElement Named(string name) => _menu.Root.Q<VisualElement>(name);
 
         private Button ButtonNamed(string name)
         {

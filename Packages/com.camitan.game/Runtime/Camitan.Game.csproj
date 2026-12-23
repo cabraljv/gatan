@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Camitan.Game</AssemblyName>
+    <RootNamespace>Camitan.Game</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../com.camitan.foundation/Runtime/Camitan.Foundation.csproj" />
+  </ItemGroup>
+</Project>

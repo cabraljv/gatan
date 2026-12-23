@@ -176,6 +176,37 @@ namespace Camitan.Game.Rules
             (int)RequestedResource) * 397 ^ RequestedAmount));
     }
 
+    /// <summary>Offers a trade to every other player at once; they answer with <see cref="RespondDomesticTradeCommand"/>.</summary>
+    public sealed class ProposeOpenTradeCommand : GameCommand, IEquatable<ProposeOpenTradeCommand>
+    {
+        public ProposeOpenTradeCommand(PlayerId playerId, ResourceType offeredResource, int offeredAmount,
+            ResourceType requestedResource, int requestedAmount) : base(playerId)
+        {
+            OfferedResource = offeredResource; OfferedAmount = offeredAmount;
+            RequestedResource = requestedResource; RequestedAmount = requestedAmount;
+        }
+        public ResourceType OfferedResource { get; }
+        public int OfferedAmount { get; }
+        public ResourceType RequestedResource { get; }
+        public int RequestedAmount { get; }
+        public bool Equals(ProposeOpenTradeCommand? other) => other != null && PlayerId == other.PlayerId &&
+            OfferedResource == other.OfferedResource && OfferedAmount == other.OfferedAmount &&
+            RequestedResource == other.RequestedResource && RequestedAmount == other.RequestedAmount;
+        public override bool Equals(object? obj) => Equals(obj as ProposeOpenTradeCommand);
+        public override int GetHashCode() => unchecked((((PlayerId.GetHashCode() * 397 ^ (int)OfferedResource) * 397 ^ OfferedAmount) * 397 ^
+            (int)RequestedResource) * 397 ^ RequestedAmount);
+    }
+
+    /// <summary>Closes an offer to everyone: trades with one player who accepted, or withdraws it when there is no partner.</summary>
+    public sealed class CloseOpenTradeCommand : GameCommand, IEquatable<CloseOpenTradeCommand>
+    {
+        public CloseOpenTradeCommand(PlayerId playerId, PlayerId? partner) : base(playerId) => Partner = partner;
+        public PlayerId? Partner { get; }
+        public bool Equals(CloseOpenTradeCommand? other) => other != null && PlayerId == other.PlayerId && Partner == other.Partner;
+        public override bool Equals(object? obj) => Equals(obj as CloseOpenTradeCommand);
+        public override int GetHashCode() => unchecked(PlayerId.GetHashCode() * 397 ^ Partner.GetHashCode());
+    }
+
     public sealed class RespondDomesticTradeCommand : GameCommand, IEquatable<RespondDomesticTradeCommand>
     {
         public RespondDomesticTradeCommand(PlayerId playerId, bool accept) : base(playerId) => Accept = accept;

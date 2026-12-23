@@ -1,0 +1,19 @@
+{
+  "name": "Camitan.Online",
+  "rootNamespace": "Camitan.Online",
+  "references": [
+    "Camitan.Foundation",
+    "Camitan.Game",
+    "Camitan.Session",
+    "Newtonsoft.Json"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

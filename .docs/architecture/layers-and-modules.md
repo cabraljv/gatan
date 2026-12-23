@@ -15,12 +15,15 @@ graph TD
   App --> PUI
   App --> PAudio
   App --> Session
+  App --> Online
   PBoard["presentation.board<br/>board view, camera, input, animation queue"] --> Session
   PBoard --> Content["content<br/>visual themes, prefabs, generated art"]
   PAudio["presentation.audio<br/>sound cues, voices, ambience"] --> Game
   PAudio --> Content
   PUI["presentation.ui<br/>UI Toolkit screens, localization"] --> Session
   PUI --> Content
+  Online["online<br/>protocol, client, remote session"] --> Session
+  Server["server/Camitan.Server<br/>ASP.NET Core, not in Unity"] --> Online
   Session["session<br/>IGameSession, view projection, save/replay"] --> Game
   Session --> Bots
   Bots["bots<br/>heuristic, ISMCTS, opponent model"] --> Game
@@ -36,6 +39,7 @@ graph TD
 | `com.camitan.game` | Pure | Game state, commands, events, rule handlers, `GetLegalCommands`, `PlayerView` contract, `RulesConfig`, board layouts and generators | foundation |
 | `com.camitan.bots` | Pure | `IBotStrategy`, heuristic engine, ISMCTS, opponent model, personalities | foundation, game |
 | `com.camitan.session` | Pure | `IGameSession`, `LocalGameSession`, bot scheduling, viewer-scoped `PlayerView` projection, save/load (replay), serialization | foundation, game, bots |
+| `com.camitan.online` | Pure | Online protocol, `OnlineClient`, `RemoteGameSession`, WebSocket transports | foundation, game, session |
 | `com.camitan.content` | Unity | Visual Theme assets, prefabs, materials, imported generated art | — (data only) |
 | `com.camitan.presentation.board` | Unity | Procedural board meshes, camera rig, input action maps, legal-move highlighting, event → sequence presenters, animation queue | session, game (read-only contracts), content |
 | `com.camitan.presentation.ui` | Unity | UI Toolkit screens (main menu, new game, options, HUD, trade and card flows, pause, game over), theme, localization tables | session, game (read-only contracts), content (icon textures) |
@@ -52,6 +56,7 @@ graph TD
 - `game` → `bots` or `session`.
 - `presentation.*` → `bots` (the presentation never talks to bots directly; it goes through the session).
 - `presentation.board`, `presentation.ui`, and `presentation.audio` → each other (they coordinate through session events or App-level wiring).
+- `online` → `bots`, `content`, or `presentation.*`; `presentation.*` and every lower layer → `online` (the app connects them).
 - Any module → `App`.
 
 ## Extension points

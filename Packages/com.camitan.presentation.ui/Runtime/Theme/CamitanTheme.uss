@@ -52,7 +52,7 @@ Label { margin: 0; padding: 0; }
 .cm-button:disabled { opacity: 0.45; scale: 1 1; }
 .cm-button--primary { background-color: var(--cm-pink); }
 .cm-button--primary:focus { background-color: rgb(255, 133, 171); }
-.cm-button--selected { background-color: var(--cm-yellow); }
+.cm-button--selected, .cm-button--selected:focus { background-color: var(--cm-yellow); }
 .cm-round { width: 68px; height: 68px; padding: 0; margin: 0; align-items: center; justify-content: center; background-color: var(--cm-yellow); border-width: 5px; border-bottom-width: 9px; border-color: var(--cm-ink); border-radius: 34px; transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
 .cm-round:hover { scale: 1.08 1.08; }
 .cm-round:active { scale: 0.92 0.92; }

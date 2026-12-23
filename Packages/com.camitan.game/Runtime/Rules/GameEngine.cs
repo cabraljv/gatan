@@ -51,6 +51,7 @@ namespace Camitan.Game.Rules
                 return player == State.ActivePlayerId ? GetLegalBanditMoves(player) : Array.Empty<GameCommand>();
             if (State.Phase == GamePhase.AwaitingTradeResponse)
                 return GetLegalTradeResponses(player);
+            if (State.Phase == GamePhase.ChoosingTradePartner) return GetLegalTradeClosings(player);
             if (State.Phase == GamePhase.PlayingRoadBuilding)
                 return player == State.ActivePlayerId ? GetLegalFreeRoadCommands(player) : Array.Empty<GameCommand>();
 
@@ -87,6 +88,8 @@ namespace Camitan.Game.Rules
             else if (command is PlayYearOfPlentyCommand plenty) result = PlayYearOfPlenty(plenty);
             else if (command is PlayMonopolyCommand monopoly) result = PlayMonopoly(monopoly);
             else if (command is ProposeDomesticTradeCommand proposeTrade) result = ProposeDomesticTrade(proposeTrade);
+            else if (command is ProposeOpenTradeCommand openTrade) result = ProposeOpenTrade(openTrade);
+            else if (command is CloseOpenTradeCommand closeTrade) result = CloseOpenTrade(closeTrade);
             else if (command is RespondDomesticTradeCommand respondTrade) result = RespondDomesticTrade(respondTrade);
             else return Result<IReadOnlyList<GameEvent>>.Failure("The command type is not supported.");
 
@@ -131,17 +134,31 @@ namespace Camitan.Game.Rules
                     if (give != receive && CanMaritimeTrade(player, give, receive, out _))
                         commands.Add(new MaritimeTradeCommand(player, give, receive));
             AddDomesticTradeCommands(player, commands);
+            AddOpenTradeCommands(player, commands);
             AddPlayableDevelopmentCommands(player, commands);
             return Array.AsReadOnly(commands.ToArray());
         }
 
         private IReadOnlyList<GameCommand> GetLegalTradeResponses(PlayerId player)
         {
-            var offer = State.PendingDomesticTrade;
+            var open = State.PendingOpenTrade;
+            if (open != null && open.Proposer == player) return GetLegalTradeClosings(player);
+            var offer = open != null && open.IsWaitingFor(player) ? open.For(player) : State.PendingDomesticTrade;
             if (offer == null || offer.Target != player) return Array.Empty<GameCommand>();
             var commands = new List<GameCommand> { new RespondDomesticTradeCommand(player, false) };
             if (State.GetPlayer(player).GetResourceCount(offer.RequestedResource) >= offer.RequestedAmount)
                 commands.Add(new RespondDomesticTradeCommand(player, true));
+            return Array.AsReadOnly(commands.ToArray());
+        }
+
+        /// <summary>The proposer may settle with anyone who accepted so far, or withdraw the offer.</summary>
+        private IReadOnlyList<GameCommand> GetLegalTradeClosings(PlayerId player)
+        {
+            var open = State.PendingOpenTrade;
+            if (open == null || open.Proposer != player) return Array.Empty<GameCommand>();
+            var commands = new List<GameCommand> { new CloseOpenTradeCommand(player, null) };
+            foreach (var answer in open.Answers)
+                if (answer.Accepted == true) commands.Add(new CloseOpenTradeCommand(player, answer.Player));
             return Array.AsReadOnly(commands.ToArray());
         }
 
@@ -161,6 +178,21 @@ namespace Camitan.Game.Rules
                                 commands.Add(new ProposeDomesticTradeCommand(player, target.Id, offered, offeredAmount, requested, requestedAmount));
                         }
             }
+        }
+
+        /// <summary>An offer to everyone may ask for as many cards as the largest public hand holds; smaller hands decline.</summary>
+        private void AddOpenTradeCommands(PlayerId player, List<GameCommand> commands)
+        {
+            var others = State.Players.Where(candidate => candidate.Id != player).ToArray();
+            if (others.Length < 2) return;
+            var proposer = State.GetPlayer(player);
+            var largestHand = others.Max(other => other.Resources.Values.Sum());
+            foreach (var offered in GameResources.All)
+                for (var offeredAmount = 1; offeredAmount <= proposer.GetResourceCount(offered); offeredAmount++)
+                    foreach (var requested in GameResources.All)
+                        if (requested != offered)
+                            for (var requestedAmount = 1; requestedAmount <= largestHand; requestedAmount++)
+                                commands.Add(new ProposeOpenTradeCommand(player, offered, offeredAmount, requested, requestedAmount));
         }
 
         private void AddPlayableDevelopmentCommands(PlayerId player, List<GameCommand> commands)
@@ -604,18 +636,56 @@ namespace Camitan.Game.Rules
 
         private Result<IReadOnlyList<GameEvent>> RespondDomesticTrade(RespondDomesticTradeCommand command)
         {
+            if (State.PendingOpenTrade != null) return AnswerOpenTrade(State.PendingOpenTrade, command);
             var offer = State.PendingDomesticTrade!;
-            if (command.Accept)
-            {
-                State.RemoveResource(offer.Proposer, offer.OfferedResource, offer.OfferedAmount);
-                State.AddResource(offer.Target, offer.OfferedResource, offer.OfferedAmount);
-                State.RemoveResource(offer.Target, offer.RequestedResource, offer.RequestedAmount);
-                State.AddResource(offer.Proposer, offer.RequestedResource, offer.RequestedAmount);
-            }
+            if (command.Accept) ExchangeCards(offer);
             State.CompleteDomesticTrade();
             var events = new List<GameEvent> { new DomesticTradeResolvedEvent(offer, command.Accept) };
             if (command.Accept) events.Add(new DomesticTradeCompletedEvent(offer));
             return Success(events);
+        }
+
+        private Result<IReadOnlyList<GameEvent>> ProposeOpenTrade(ProposeOpenTradeCommand command)
+        {
+            var offer = new OpenTradeOffer(command.PlayerId, command.OfferedResource, command.OfferedAmount, command.RequestedResource,
+                command.RequestedAmount, State.SeatOrder.Where(player => player != command.PlayerId));
+            State.SetOpenTrade(offer);
+            return Success(new GameEvent[] { new OpenTradeProposedEvent(offer) });
+        }
+
+        private Result<IReadOnlyList<GameEvent>> AnswerOpenTrade(OpenTradeOffer offer, RespondDomesticTradeCommand command)
+        {
+            var answered = offer.WithAnswer(command.PlayerId, command.Accept);
+            State.SetOpenTrade(answered);
+            var events = new List<GameEvent> { new OpenTradeAnsweredEvent(command.PlayerId, command.Accept) };
+            if (answered.Answers.All(answer => answer.Accepted == false))
+            {
+                State.CloseOpenTrade();
+                events.Add(new OpenTradeClosedEvent(offer.Proposer, null, true));
+            }
+            return Success(events);
+        }
+
+        private Result<IReadOnlyList<GameEvent>> CloseOpenTrade(CloseOpenTradeCommand command)
+        {
+            var open = State.PendingOpenTrade!;
+            State.CloseOpenTrade();
+            var events = new List<GameEvent> { new OpenTradeClosedEvent(open.Proposer, command.Partner, false) };
+            if (command.Partner.HasValue)
+            {
+                var offer = open.For(command.Partner.Value);
+                ExchangeCards(offer);
+                events.Add(new DomesticTradeCompletedEvent(offer));
+            }
+            return Success(events);
+        }
+
+        private void ExchangeCards(DomesticTradeOffer offer)
+        {
+            State.RemoveResource(offer.Proposer, offer.OfferedResource, offer.OfferedAmount);
+            State.AddResource(offer.Target, offer.OfferedResource, offer.OfferedAmount);
+            State.RemoveResource(offer.Target, offer.RequestedResource, offer.RequestedAmount);
+            State.AddResource(offer.Proposer, offer.RequestedResource, offer.RequestedAmount);
         }
 
         private Result<IReadOnlyList<GameEvent>> BuildRoad(BuildRoadCommand command)

@@ -71,9 +71,7 @@ namespace Camitan.Session
                 return Result<BotCommandResult>.Success(new BotCommandResult(false, true, null, null, Array.Empty<GameEvent>()));
 
             var player = view.CurrentPlayerId;
-            if (view.Phase == GamePhase.AwaitingTradeResponse && view.PendingDomesticTrade != null)
-                player = view.PendingDomesticTrade.Target;
-            else if (view.Phase == GamePhase.Discarding)
+            if (view.Phase == GamePhase.Discarding)
             {
                 var pendingDiscarders = view.Players.Select(entry => entry.Id)
                     .Where(candidate => _session.GetLegalCommands(candidate).Count > 0).ToArray();
@@ -81,12 +79,18 @@ namespace Camitan.Session
                     return Result<BotCommandResult>.Failure("The active discard phase must expose commands for exactly one player.");
                 player = pendingDiscarders[0];
             }
+            return ExecuteCommandFor(player);
+        }
+
+        /// <summary>Executes one command for a seat that may act now, for phases in which several players answer at once.</summary>
+        public Result<BotCommandResult> ExecuteCommandFor(PlayerId player)
+        {
             if (!_seats.TryGetValue(player, out var seat))
                 return Result<BotCommandResult>.Success(new BotCommandResult(false, false, player, null, Array.Empty<GameEvent>()));
 
             var legalCommands = _session.GetLegalCommands(player);
             if (_playersWhoProposedThisTurn.Contains(player))
-                legalCommands = Array.AsReadOnly(legalCommands.Where(command => !(command is ProposeDomesticTradeCommand)).ToArray());
+                legalCommands = Array.AsReadOnly(legalCommands.Where(command => !IsProposal(command)).ToArray());
             if (legalCommands.Count == 0)
                 return Result<BotCommandResult>.Failure($"Bot player {player} has no legal command while the game is active.");
 
@@ -97,11 +101,13 @@ namespace Camitan.Session
             var applied = _session.SubmitCommand(command);
             if (applied.IsFailure) return Result<BotCommandResult>.Failure(applied.Error);
 
-            if (command is ProposeDomesticTradeCommand) _playersWhoProposedThisTurn.Add(player);
+            if (IsProposal(command)) _playersWhoProposedThisTurn.Add(player);
             if (command is EndTurnCommand) _playersWhoProposedThisTurn.Remove(player);
 
             var gameOver = _session.GetPlayerView(_viewSeat).Phase == GamePhase.GameOver;
             return Result<BotCommandResult>.Success(new BotCommandResult(true, gameOver, player, command, applied.Value));
         }
+
+        private static bool IsProposal(GameCommand command) => command is ProposeDomesticTradeCommand || command is ProposeOpenTradeCommand;
     }
 }

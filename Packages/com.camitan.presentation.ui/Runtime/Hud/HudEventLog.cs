@@ -85,16 +85,16 @@ namespace Camitan.Presentation.UI
                 case SettlementBuiltEvent e: return Line(e.PlayerId, GameHudTextKeys.LogVillageBuilt);
                 case CityBuiltEvent e: return Line(e.PlayerId, GameHudTextKeys.LogTownBuilt);
                 case DevelopmentCardPurchasedEvent e:
-                    return seats.IsHuman(e.PlayerId)
-                        ? Line(e.PlayerId, GameHudTextKeys.LogCardBoughtOwn, Card(e.Card))
+                    return seats.IsHuman(e.PlayerId) && e.Card.HasValue
+                        ? Line(e.PlayerId, GameHudTextKeys.LogCardBoughtOwn, Card(e.Card.Value))
                         : Line(e.PlayerId, GameHudTextKeys.LogCardBought);
                 case DevelopmentCardPlayedEvent e: return Line(e.PlayerId, GameHudTextKeys.LogCardPlayed, Card(e.Card));
                 case MaritimeTradeCompletedEvent e: return Line(e.PlayerId, GameHudTextKeys.LogMaritimeTrade, e.Ratio, Resource(e.Give), Resource(e.Receive));
                 case ResourcesDiscardedEvent e: return Line(e.PlayerId, GameHudTextKeys.LogDiscarded, Amounts(e.Resources));
                 case BanditMovedEvent e: return Line(e.PlayerId, GameHudTextKeys.LogBanditMoved);
                 case ResourceStolenEvent e:
-                    return seats.IsHuman(e.Thief) || seats.IsHuman(e.Victim)
-                        ? Line(e.Thief, GameHudTextKeys.LogStoleResource, seats.NameOf(e.Victim), Resource(e.Resource))
+                    return (seats.IsHuman(e.Thief) || seats.IsHuman(e.Victim)) && e.Resource.HasValue
+                        ? Line(e.Thief, GameHudTextKeys.LogStoleResource, seats.NameOf(e.Victim), Resource(e.Resource.Value))
                         : Line(e.Thief, GameHudTextKeys.LogStole, seats.NameOf(e.Victim));
                 case ResourcesTakenEvent e: return Line(e.PlayerId, GameHudTextKeys.LogBountifulYear, Grants(e.Grants));
                 case ResourceMonopolizedEvent e: return Line(e.PlayerId, GameHudTextKeys.LogMonopoly, e.Amount, Resource(e.Resource));
@@ -104,6 +104,14 @@ namespace Camitan.Presentation.UI
                         seats.NameOf(e.Offer.Target), e.Offer.RequestedAmount, Resource(e.Offer.RequestedResource));
                 case DomesticTradeResolvedEvent e:
                     return Line(e.Offer.Target, e.Accepted ? GameHudTextKeys.LogTradeAccepted : GameHudTextKeys.LogTradeDeclined);
+                case OpenTradeProposedEvent e:
+                    return Line(e.Offer.Proposer, GameHudTextKeys.LogOpenTradeProposed, e.Offer.OfferedAmount, Resource(e.Offer.OfferedResource),
+                        e.Offer.RequestedAmount, Resource(e.Offer.RequestedResource));
+                case OpenTradeAnsweredEvent e:
+                    return Line(e.PlayerId, e.Accepted ? GameHudTextKeys.LogTradeAccepted : GameHudTextKeys.LogTradeDeclined);
+                case OpenTradeClosedEvent e:
+                    return e.Partner.HasValue ? Line(e.Proposer, GameHudTextKeys.LogOpenTradeDone, seats.NameOf(e.Partner.Value))
+                        : Line(e.Proposer, e.NobodyAccepted ? GameHudTextKeys.LogOpenTradeNobody : GameHudTextKeys.LogOpenTradeWithdrawn);
                 case TurnEndedEvent e: return Line(e.NextPlayer, GameHudTextKeys.LogTurnStarted);
                 case GameWonEvent e: return Line(e.PlayerId, GameHudTextKeys.LogWon, e.VictoryPoints);
                 default: return null;

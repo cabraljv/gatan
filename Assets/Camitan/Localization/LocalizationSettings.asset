@@ -38,8 +38,9 @@ MonoBehaviour:
       data:
         m_CommandLineArgument: -language=
     - rid: 5683611245254279169
-      type: {class: SystemLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
-      data: 
+      type: {class: PlayerPrefLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
+      data:
+        m_PlayerPreferenceKey: camitan.settings.locale
     - rid: 5683611245254279170
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:

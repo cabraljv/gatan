@@ -1,0 +1,14 @@
+{
+  "name": "com.camitan.online",
+  "version": "0.1.0",
+  "displayName": "Camitan Online",
+  "description": "Online protocol, client connection, and server-backed game session.",
+  "unity": "6000.0",
+  "author": { "name": "Camitan" },
+  "dependencies": {
+    "com.camitan.foundation": "0.1.0",
+    "com.camitan.game": "0.1.0",
+    "com.camitan.session": "0.1.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  }
+}

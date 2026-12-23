@@ -313,6 +313,7 @@ namespace Camitan.Presentation.UI
             CurrentModel = null;
             HighlightedCommands = Array.Empty<GameCommand>();
             ShowPauseMenu(false);
+            ResetOnlineState();
         }
 
         private HudSeats Seats(GameHudModel model) =>
@@ -340,7 +341,7 @@ namespace Camitan.Presentation.UI
             if (command is BuildRoadCommand || command is BuildSettlementCommand || command is UpgradeSettlementToCityCommand)
                 _mode = HudBuildMode.None;
             if (command is MoveBanditCommand) _victimHex = null;
-            if (command is PlayYearOfPlentyCommand || command is PlayMonopolyCommand) _userModal = HudModalKind.None;
+            if (command is PlayYearOfPlentyCommand || command is PlayMonopolyCommand || command is ProposeOpenTradeCommand) _userModal = HudModalKind.None;
             RecordEvents(result.Value);
             EventsSubmitted?.Invoke(result.Value);
             Refresh();
@@ -394,6 +395,7 @@ namespace Camitan.Presentation.UI
             {
                 // Localization not initialized (e.g. edit mode); use defaults below.
             }
+            // A browser loads the tables in the background, so the first lookups after a language change land here too.
             _fallbackStrings ??= UiStringCatalog.MergedPortuguese();
             return _fallbackStrings.TryGetValue(key, out var fallback) ? fallback : key;
         }

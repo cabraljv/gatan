@@ -95,13 +95,16 @@ static string FindModule(string root, string path)
     return end < 0 ? normalized[start..] : normalized[start..end];
 }
 
-static bool IsPure(string module) => module is "foundation" or "game" or "bots" or "session";
+static bool IsPure(string module) => module is "foundation" or "game" or "bots" or "session" or "online";
 
 static bool IsForbidden(string from, string to)
 {
     if (to == "App" && from != "App.Tests") return true;
     if (from == "game" && to is "bots" or "session") return true;
     if (from == "bots" && to is "session" or "presentation.board" or "presentation.ui" or "presentation.audio") return true;
+    if (from is "foundation" or "game" or "bots" or "session" && to == "online") return true;
+    if (from == "online" && to is "bots" or "presentation.board" or "presentation.ui" or "presentation.audio" or "content") return true;
+    if (from.StartsWith("presentation.", StringComparison.Ordinal) && to == "online") return true;
     if (from == "session" && to is "presentation.board" or "presentation.ui" or "presentation.audio" or "content" or "App") return true;
     if (from == "presentation.board" && to is "bots" or "presentation.ui" or "presentation.audio") return true;
     if (from == "presentation.ui" && to is "bots" or "presentation.board" or "presentation.audio") return true;

@@ -38,6 +38,7 @@ namespace Camitan.Presentation.UI
             LongestRoadHolder = view.LongestRoadHolder;
             LargestGuardHolder = view.LargestArmyHolder;
             PendingDomesticTrade = view.PendingDomesticTrade;
+            PendingOpenTrade = view.PendingOpenTrade;
             BanditPosition = view.BanditPosition;
             Resources = view.OwnResources;
             BankCards = view.BankCards;
@@ -60,6 +61,8 @@ namespace Camitan.Presentation.UI
             LegalYearOfPlentyCards = Array.AsReadOnly(commands.OfType<PlayYearOfPlentyCommand>().ToArray());
             LegalMonopolyCards = Array.AsReadOnly(commands.OfType<PlayMonopolyCommand>().ToArray());
             LegalDomesticTradeProposals = Array.AsReadOnly(commands.OfType<ProposeDomesticTradeCommand>().ToArray());
+            LegalOpenTradeProposals = Array.AsReadOnly(commands.OfType<ProposeOpenTradeCommand>().ToArray());
+            LegalOpenTradeClosings = Array.AsReadOnly(commands.OfType<CloseOpenTradeCommand>().ToArray());
             LegalDomesticTradeResponses = Array.AsReadOnly(commands.OfType<RespondDomesticTradeCommand>().ToArray());
             LegalBanditTargets = Array.AsReadOnly(LegalBanditMoves.Select(command => command.Target).Distinct().ToArray());
             RequiredDiscard = LegalDiscards.Count == 0 ? 0 : LegalDiscards[0].Resources.Values.Sum();
@@ -98,6 +101,7 @@ namespace Camitan.Presentation.UI
         public PlayerId? LongestRoadHolder { get; }
         public PlayerId? LargestGuardHolder { get; }
         public DomesticTradeOffer? PendingDomesticTrade { get; }
+        public OpenTradeOffer? PendingOpenTrade { get; }
         public AxialCoord BanditPosition { get; }
         public IReadOnlyDictionary<ResourceType, int> Resources { get; }
         public IReadOnlyDictionary<ResourceType, int> BankCards { get; }
@@ -125,6 +129,9 @@ namespace Camitan.Presentation.UI
         public IReadOnlyList<PlayMonopolyCommand> LegalMonopolyCards { get; }
         public IReadOnlyList<ProposeDomesticTradeCommand> LegalDomesticTradeProposals { get; }
         public IReadOnlyList<RespondDomesticTradeCommand> LegalDomesticTradeResponses { get; }
+        public IReadOnlyList<ProposeOpenTradeCommand> LegalOpenTradeProposals { get; }
+        /// <summary>Ways to settle the viewer's own offer to everyone: one per rival who accepted, and withdrawing it.</summary>
+        public IReadOnlyList<CloseOpenTradeCommand> LegalOpenTradeClosings { get; }
         public IReadOnlyList<AxialCoord> LegalBanditTargets { get; }
 
         public static GameHudModel Create(PlayerView view, IReadOnlyList<GameCommand> legalCommands)

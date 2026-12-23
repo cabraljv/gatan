@@ -8,6 +8,7 @@ Development is **test-driven** (red → green → refactor). The tooling is buil
 |---|---|---|---|---|
 | 1. Unit | `dotnet test` + NUnit + Coverlet | Pure modules: foundation, game, bots, session | Seconds | Every change; pre-commit |
 | 2. Simulation / fuzz | `tools/Camitan.Simulator` | Full seeded matches bot vs bot, checking invariants | Seconds (short batch) to minutes (long) | Short batch pre-commit; long batch on demand |
+| Server | `server/Camitan.Server.Tests` | Queue, matches, and clocks with real clients in memory and simulated time; one pass over real sockets | Seconds | With layers 1 and 2 |
 | 3. Unity integration | Unity Test Framework (EditMode) via the Unity CLI in batchmode | Unity adapters: event → presenter, input → command, theme resolution | ~1 min (editor startup) | `scripts/test --full`; before merging presentation work |
 | Live inspection | Unity MCP connected to an open Editor | Hierarchy, console errors, running C# in the editor | Interactive | During presentation work |
 

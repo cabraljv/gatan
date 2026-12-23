@@ -7,6 +7,7 @@
       <ui:VisualElement name="mainLogo" class="logo menu-logo" picking-mode="Ignore" />
       <ui:VisualElement name="mainButtons" class="menu-main__stack">
         <ui:Button name="continueButton" class="cm-button cm-button--primary menu-main__button menu-main__button--big" />
+        <ui:Button name="onlineButton" class="cm-button cm-button--primary menu-main__button" />
         <ui:Button name="newGameButton" class="cm-button menu-main__button" />
         <ui:VisualElement class="menu-main__pair">
           <ui:Button name="optionsButton" class="cm-button menu-main__half" />

@@ -98,6 +98,7 @@ This enables variants such as "quick match to 8 VP" and makes tests explicit abo
 | R-TRD-03 | Maritime trade: 4:1 with the bank, 3:1 with a generic harbor, 2:1 of the specific resource with a specific harbor, if the player has a settlement or city on that harbor. |
 | R-TRD-04 | Trading is allowed only after rolling. |
 | R-TRD-05 | Hands are secret: an offer may ask for any resource, up to the target's public hand size. Only a target holding the requested cards can accept. |
+| R-TRD-06 | The active player may offer a trade to everyone at once. The others answer in any order and see each other's answers; the proposer trades with one player who accepted, or withdraws. If everyone declines, the offer closes. |
 
 ## Development cards
 

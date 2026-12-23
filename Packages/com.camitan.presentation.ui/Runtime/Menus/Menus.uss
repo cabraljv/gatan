@@ -46,7 +46,7 @@
 .menu-stepper__value { width: 110px; font-size: 44px; -unity-text-align: middle-center; }
 .menu-seed { flex-direction: row; align-items: center; }
 .menu-seed__field { flex-grow: 1; height: 68px; margin: 0 16px 0 0; }
-.menu-seed__field > .unity-base-text-field__input { height: 68px; padding: 0 22px; border-width: 5px; border-color: var(--cm-lilac-dark); border-radius: 28px; background-color: var(--cm-lilac); color: var(--cm-ink); font-size: 24px; -unity-text-align: middle-left; }
+.menu-seed__field > .unity-base-text-field__input { justify-content: center; height: 68px; padding: 0 22px; border-width: 5px; border-color: var(--cm-lilac-dark); border-radius: 28px; background-color: var(--cm-lilac); color: var(--cm-ink); font-size: 24px; -unity-text-align: middle-left; }
 .menu-seed__field:focus > .unity-base-text-field__input { border-color: var(--cm-ink); }
 .menu-rival { flex-direction: row; align-items: center; margin-bottom: 22px; }
 .menu-rival__cat { width: 126px; height: 119px; margin-right: 18px; }
@@ -64,3 +64,19 @@
 .menu-option__label { flex-shrink: 1; white-space: normal; }
 .menu-option__choices { width: 540px; flex-shrink: 0; }
 .menu-option .menu-choice { font-size: 22px; min-height: 64px; }
+
+/* ---- online ---- */
+.menu-online__entry { flex-direction: row; align-items: center; }
+.menu-online__portrait { width: 212px; height: 200px; margin-right: 34px; }
+.menu-online__form { flex-grow: 1; flex-shrink: 1; }
+.menu-online__field { flex-grow: 0; height: 84px; margin: 0; }
+.menu-online__field > .unity-base-text-field__input { height: 84px; font-size: 34px; }
+.menu-online__error { margin-top: 26px; padding: 14px 24px; border-width: 5px; border-color: var(--cm-ink); border-radius: 24px; background-color: var(--cm-pink); font-size: 22px; -unity-text-align: middle-center; white-space: normal; }
+.menu-online__status { font-size: 30px; -unity-text-align: middle-center; }
+.menu-online__seats { flex-direction: row; justify-content: space-between; margin: 30px 0 22px 0; }
+.menu-online__seat { width: 212px; align-items: center; }
+.menu-online__cat { width: 180px; height: 170px; transition-property: scale, opacity; transition-duration: 0.25s; transition-timing-function: ease-out-back; }
+.menu-online__seat--open .menu-online__cat { opacity: 0.25; scale: 0.86 0.86; }
+.menu-online__name { margin-top: 10px; font-size: 24px; -unity-text-align: middle-center; }
+.menu-online__seat--open .menu-online__name { color: var(--cm-muted); }
+.menu-online__hint { height: 56px; font-size: 21px; -unity-text-align: middle-center; }

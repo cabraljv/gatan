@@ -82,11 +82,16 @@ namespace Camitan.Presentation.UI
             Bind(_root?.Q<Label>("cardPileLabel"), GameHudTextKeys.ActionCards);
             Bind(_root?.Q<Label>("tradeLabel"), GameHudTextKeys.ActionTrade);
             Bind(_root?.Q<Label>("endTurnLabel"), GameHudTextKeys.ActionEndTurn);
-            Bind(_root?.Q<Label>("pauseTitle"), GameHudTextKeys.PauseTitle);
+            Bind(_root?.Q<Label>("pauseTitle"), _online ? GameHudTextKeys.PauseTitleOnline : GameHudTextKeys.PauseTitle);
             Bind(_root?.Q<Button>("resumeButton"), GameHudTextKeys.PauseResume);
             Bind(_root?.Q<Button>("saveButton"), GameHudTextKeys.PauseSave);
             Bind(_root?.Q<Button>("optionsButton"), GameHudTextKeys.PauseOptions);
-            Bind(_root?.Q<Button>("mainMenuButton"), GameHudTextKeys.MainMenu);
+            Bind(_root?.Q<Button>("mainMenuButton"), _online ? GameHudTextKeys.LeaveMatch : GameHudTextKeys.MainMenu);
+            // The server keeps an online match and its clock; there is nothing to save or to hold.
+            _root?.Q<Button>("saveButton")?.EnableInClassList(Hidden, _online);
+            _root?.Q<Button>("animationPauseButton")?.EnableInClassList(Hidden, _online);
+            _root?.Q<Button>("quitButton")?.EnableInClassList(Hidden, !PlatformFeatures.CanQuit);
+            Bind(_root?.Q<Label>("connectionNotice"), GameHudTextKeys.OnlineReconnecting);
             Bind(_root?.Q<Button>("quitButton"), GameHudTextKeys.PauseQuit);
             Tooltip("buildRoadButton", GameHudTextKeys.TooltipBuildRoad);
             Tooltip("buildVillageButton", GameHudTextKeys.TooltipBuildVillage);
@@ -169,6 +174,7 @@ namespace Camitan.Presentation.UI
                 view.Guards.Root.tooltip = Localize(GameHudTextKeys.TooltipGuardsPlayed);
                 view.Road.Root.tooltip = Localize(GameHudTextKeys.TooltipRoadLength);
                 view.SetActive(active == player.Id);
+                view.Root.EnableInClassList("hud-seat--away", _awaySeats.Contains(player.Id));
             }
         }
 

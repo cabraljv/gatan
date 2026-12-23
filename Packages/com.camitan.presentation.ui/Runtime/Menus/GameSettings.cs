@@ -94,7 +94,7 @@ namespace Camitan.Presentation.UI
         /// <summary>QualitySettings level index, or <see cref="UnsetQualityLevel"/>.</summary>
         public int QualityLevel { get; set; } = UnsetQualityLevel;
 
-        public bool Fullscreen { get; set; } = true;
+        public bool Fullscreen { get; set; } = PlatformFeatures.StartsFullscreen;
 
         /// <summary>Whose actions on the board the camera travels to.</summary>
         public ActionCameraMode ActionCamera { get; set; } = ActionCameraMode.Everyone;
@@ -144,11 +144,19 @@ namespace Camitan.Presentation.UI
         /// <summary>Applies locale (Unity Localization), quality level, and fullscreen to the running player.</summary>
         public void Apply()
         {
-            var locale = LocalizationSettings.AvailableLocales?.GetLocale(LocaleCode);
-            if (locale != null && LocalizationSettings.SelectedLocale != locale) LocalizationSettings.SelectedLocale = locale;
+            // A browser cannot wait for the locales to load, so the choice follows once they are there.
+            var ready = LocalizationSettings.InitializationOperation;
+            if (ready.IsDone) SelectLocale();
+            else ready.Completed += _ => SelectLocale();
             if (QualityLevel >= 0 && QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != QualityLevel)
                 QualitySettings.SetQualityLevel(QualityLevel, true);
             if (Screen.fullScreen != Fullscreen) Screen.fullScreen = Fullscreen;
+        }
+
+        private void SelectLocale()
+        {
+            var locale = LocalizationSettings.AvailableLocales?.GetLocale(LocaleCode);
+            if (locale != null && LocalizationSettings.SelectedLocale != locale) LocalizationSettings.SelectedLocale = locale;
         }
 
         /// <summary>

@@ -29,6 +29,10 @@ try {
     }
     if ($testProjects.Count -eq 0) { Write-Host "No module test projects found yet." }
 
+    Write-Host "==> Game server tests"
+    dotnet test (Join-Path $repo "server/Camitan.Server.Tests/Camitan.Server.Tests.csproj") --configuration Release
+    if ($LASTEXITCODE -ne 0) { throw "Game server tests failed." }
+
     Write-Host "==> Architecture checks"
     dotnet run --project (Join-Path $repo "tools/Camitan.ArchTests/Camitan.ArchTests.csproj") --configuration Release -- $repo
     if ($LASTEXITCODE -ne 0) { throw "Architecture checks failed." }

@@ -29,6 +29,17 @@
         "com.camitan.foundation": "0.1.0"
       }
     },
+    "com.camitan.online": {
+      "version": "file:com.camitan.online",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.camitan.foundation": "0.1.0",
+        "com.camitan.game": "0.1.0",
+        "com.camitan.session": "0.1.0",
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
+      }
+    },
     "com.camitan.presentation.audio": {
       "version": "file:com.camitan.presentation.audio",
       "depth": 0,

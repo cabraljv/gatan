@@ -2,15 +2,20 @@
 
 Camitan is a turn-based, hex-board strategy game about producing resources, trading, building, and expanding. The board is a living 2.5D diorama: workers walk out to chop, mine, and herd when the dice are rolled, and buildings rise from the ground as you build. Lighting and camera take inspiration from Civilization VI.
 
-v1 targets single-player (1 human vs 3 adaptive bots) on Windows. The architecture is platform-agnostic and prepared for mobile and online multiplayer.
+It runs in the browser and on Windows, alone against three bots or online with a matchmaking queue.
 
 ## Requirements
 
 - Unity `6000.6.5f1` with the Universal Render Pipeline (URP)
-- .NET SDK 8+ (for pure-module tests and tools)
+- .NET SDK 9 (for the game server, pure-module tests, and tools)
+- Unity's Web Build Support module (for the browser player)
 - Blender (for the art pipeline)
 
 Open this folder from Unity Hub or open the project with the Unity CLI.
+
+## Play online in a browser
+
+`scripts/build-web.ps1` builds the browser player and `server/` hosts it together with the matches. See [Web player and server](.docs/guides/web-and-server.md).
 
 ## Documentation
 

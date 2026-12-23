@@ -7,7 +7,7 @@ using Camitan.Game.Board;
 
 namespace Camitan.Game.Rules
 {
-    public enum GamePhase { Setup, AwaitingRoll, Main, Discarding, AwaitingBanditMove, AwaitingTradeResponse, PlayingRoadBuilding, GameOver }
+    public enum GamePhase { Setup, AwaitingRoll, Main, Discarding, AwaitingBanditMove, AwaitingTradeResponse, PlayingRoadBuilding, GameOver, ChoosingTradePartner }
 
     public sealed class PlayerState
     {
@@ -137,6 +137,7 @@ namespace Camitan.Game.Rules
             PendingSetupVertex = source.PendingSetupVertex;
             HasPendingSetupVertex = source.HasPendingSetupVertex;
             PendingDomesticTrade = source.PendingDomesticTrade;
+            PendingOpenTrade = source.PendingOpenTrade;
         }
 
         public BoardDefinition Board { get; private set; }
@@ -167,6 +168,7 @@ namespace Camitan.Game.Rules
         public BoardVertexId PendingSetupVertex { get; private set; }
         public bool HasPendingSetupVertex { get; private set; }
         public DomesticTradeOffer? PendingDomesticTrade { get; private set; }
+        public OpenTradeOffer? PendingOpenTrade { get; private set; }
 
         public PlayerState GetPlayer(PlayerId id) => _playersById[id];
         internal GameState Clone() => new GameState(this);
@@ -232,6 +234,14 @@ namespace Camitan.Game.Rules
         }
         internal void BeginDomesticTrade(DomesticTradeOffer offer)
         { PendingDomesticTrade = offer; Phase = GamePhase.AwaitingTradeResponse; }
+        /// <summary>Records an offer to everyone; the proposer chooses once nobody is left to answer.</summary>
+        internal void SetOpenTrade(OpenTradeOffer offer)
+        {
+            PendingOpenTrade = offer;
+            Phase = offer.Answers.Any(answer => !answer.Accepted.HasValue) ? GamePhase.AwaitingTradeResponse : GamePhase.ChoosingTradePartner;
+        }
+        internal void CloseOpenTrade()
+        { PendingOpenTrade = null; Phase = GamePhase.Main; }
         internal DomesticTradeOffer CompleteDomesticTrade()
         {
             var offer = PendingDomesticTrade ?? throw new InvalidOperationException("There is no pending domestic trade.");

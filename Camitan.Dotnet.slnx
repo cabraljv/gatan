@@ -12,6 +12,12 @@
   <Folder Name="/Packages/com.camitan.game/Tests~/">
     <Project Path="Packages/com.camitan.game/Tests~/Camitan.Game.Tests.csproj" />
   </Folder>
+  <Folder Name="/Packages/com.camitan.online/" />
+  <Folder Name="/Packages/com.camitan.online/Tests~/">
+    <Project Path="Packages/com.camitan.online/Tests~/Camitan.Online.Tests.csproj" />
+    <Project Path="server/Camitan.Server.Tests/Camitan.Server.Tests.csproj" />
+    <Project Path="server/Camitan.Server/Camitan.Server.csproj" />
+  </Folder>
   <Folder Name="/Packages/com.camitan.session/" />
   <Folder Name="/Packages/com.camitan.session/Tests~/">
     <Project Path="Packages/com.camitan.session/Tests~/Camitan.Session.Tests.csproj" />

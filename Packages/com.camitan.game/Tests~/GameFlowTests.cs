@@ -591,7 +591,7 @@ namespace Camitan.Game.Tests
             GrantResources(engine, player, (ResourceType.Ore, 1), (ResourceType.Wool, 1), (ResourceType.Grain, 1));
             var bought = engine.Apply(new BuyDevelopmentCardCommand(player));
             Assert.That(bought.IsSuccess, Is.True);
-            var card = ((DevelopmentCardPurchasedEvent)bought.Value.Single()).Card;
+            var card = ((DevelopmentCardPurchasedEvent)bought.Value.Single()).Card!.Value;
 
             Assert.That(engine.State.GetPlayer(player).DevelopmentCards, Has.Count.EqualTo(2));
             Assert.That(engine.State.GetNewDevelopmentCards(player), Is.EqualTo(new[] { card }));

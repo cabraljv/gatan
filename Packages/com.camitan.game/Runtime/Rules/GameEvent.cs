@@ -120,9 +120,10 @@ namespace Camitan.Game.Rules
 
     public sealed class DevelopmentCardPurchasedEvent : GameEvent
     {
-        public DevelopmentCardPurchasedEvent(PlayerId playerId, DevelopmentCardType card) { PlayerId = playerId; Card = card; }
+        public DevelopmentCardPurchasedEvent(PlayerId playerId, DevelopmentCardType? card) { PlayerId = playerId; Card = card; }
         public PlayerId PlayerId { get; }
-        public DevelopmentCardType Card { get; }
+        /// <summary>The card drawn; null when the event was scoped to a player who may not see it.</summary>
+        public DevelopmentCardType? Card { get; }
     }
 
     public sealed class MaritimeTradeCompletedEvent : GameEvent
@@ -153,11 +154,12 @@ namespace Camitan.Game.Rules
 
     public sealed class ResourceStolenEvent : GameEvent
     {
-        public ResourceStolenEvent(PlayerId thief, PlayerId victim, ResourceType resource)
+        public ResourceStolenEvent(PlayerId thief, PlayerId victim, ResourceType? resource)
         { Thief = thief; Victim = victim; Resource = resource; }
         public PlayerId Thief { get; }
         public PlayerId Victim { get; }
-        public ResourceType Resource { get; }
+        /// <summary>The card taken; null when the event was scoped to a player who may not see it.</summary>
+        public ResourceType? Resource { get; }
     }
 
     public sealed class DevelopmentCardPlayedEvent : GameEvent
@@ -224,5 +226,75 @@ namespace Camitan.Game.Rules
     {
         public DomesticTradeCompletedEvent(DomesticTradeOffer offer) => Offer = offer;
         public DomesticTradeOffer Offer { get; }
+    }
+
+    /// <summary>One player's answer to an offer made to everyone; null while they have not decided.</summary>
+    public readonly struct TradeAnswer
+    {
+        public TradeAnswer(PlayerId player, bool? accepted) { Player = player; Accepted = accepted; }
+        public PlayerId Player { get; }
+        public bool? Accepted { get; }
+    }
+
+    /// <summary>An offer made to every other player, with their answers so far in seat order.</summary>
+    public sealed class OpenTradeOffer
+    {
+        public OpenTradeOffer(PlayerId proposer, ResourceType offeredResource, int offeredAmount, ResourceType requestedResource, int requestedAmount,
+            IEnumerable<PlayerId> others)
+            : this(proposer, offeredResource, offeredAmount, requestedResource, requestedAmount, others.Select(player => new TradeAnswer(player, null)))
+        {
+        }
+
+        public OpenTradeOffer(PlayerId proposer, ResourceType offeredResource, int offeredAmount, ResourceType requestedResource, int requestedAmount,
+            IEnumerable<TradeAnswer> answers)
+        {
+            Proposer = proposer; OfferedResource = offeredResource; OfferedAmount = offeredAmount;
+            RequestedResource = requestedResource; RequestedAmount = requestedAmount;
+            Answers = Array.AsReadOnly(answers.ToArray());
+        }
+
+        public PlayerId Proposer { get; }
+        public ResourceType OfferedResource { get; }
+        public int OfferedAmount { get; }
+        public ResourceType RequestedResource { get; }
+        public int RequestedAmount { get; }
+        public IReadOnlyList<TradeAnswer> Answers { get; }
+
+        public bool IsWaitingFor(PlayerId player) => Answers.Any(answer => answer.Player == player && !answer.Accepted.HasValue);
+
+        /// <summary>The same offer as one player sees it.</summary>
+        public DomesticTradeOffer For(PlayerId target) =>
+            new DomesticTradeOffer(Proposer, target, OfferedResource, OfferedAmount, RequestedResource, RequestedAmount);
+
+        public OpenTradeOffer WithAnswer(PlayerId player, bool accepted)
+        {
+            if (!IsWaitingFor(player)) throw new ArgumentException("The offer is not waiting for this player.", nameof(player));
+            return new OpenTradeOffer(Proposer, OfferedResource, OfferedAmount, RequestedResource, RequestedAmount,
+                Answers.Select(answer => answer.Player == player ? new TradeAnswer(player, accepted) : answer));
+        }
+    }
+
+    public sealed class OpenTradeProposedEvent : GameEvent
+    {
+        public OpenTradeProposedEvent(OpenTradeOffer offer) => Offer = offer;
+        public OpenTradeOffer Offer { get; }
+    }
+
+    public sealed class OpenTradeAnsweredEvent : GameEvent
+    {
+        public OpenTradeAnsweredEvent(PlayerId playerId, bool accepted) { PlayerId = playerId; Accepted = accepted; }
+        public PlayerId PlayerId { get; }
+        public bool Accepted { get; }
+    }
+
+    /// <summary>The end of an offer to everyone; a <see cref="DomesticTradeCompletedEvent"/> follows when it found a partner.</summary>
+    public sealed class OpenTradeClosedEvent : GameEvent
+    {
+        public OpenTradeClosedEvent(PlayerId proposer, PlayerId? partner, bool nobodyAccepted)
+        { Proposer = proposer; Partner = partner; NobodyAccepted = nobodyAccepted; }
+        public PlayerId Proposer { get; }
+        public PlayerId? Partner { get; }
+        /// <summary>True when every player declined; false when the proposer chose or withdrew.</summary>
+        public bool NobodyAccepted { get; }
     }
 }

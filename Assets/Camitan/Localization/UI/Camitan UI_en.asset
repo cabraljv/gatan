@@ -1018,6 +1018,166 @@ MonoBehaviour:
     m_Localized: 'Camera shows: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 24942867796451328
+    m_Localized: The match goes on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948800
+    m_Localized: Leave match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948801
+    m_Localized: Find another match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948802
+    m_Localized: "Connection lost. Reconnecting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948803
+    m_Localized: '{0} lost the connection'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948804
+    m_Localized: '{0} is back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948805
+    m_Localized: '{0} left. A bot takes over'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948806
+    m_Localized: Play online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948807
+    m_Localized: Play online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948808
+    m_Localized: Your nickname
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948809
+    m_Localized: 2 to 16 letters or numbers. Everyone in the match sees it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948810
+    m_Localized: Find a match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948811
+    m_Localized: "Connecting to the server\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948812
+    m_Localized: "The server is not answering. Trying again\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948813
+    m_Localized: "Returning to your match\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948814
+    m_Localized: 'Looking for players: {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948815
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948816
+    m_Localized: Nobody else around? Start now and bots take the other seats.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948817
+    m_Localized: Bots take the open seats in {0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948818
+    m_Localized: '{0} of {1} want to start with bots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948819
+    m_Localized: Start with bots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948820
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948821
+    m_Localized: Use 2 to 16 letters or numbers, without symbols.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948822
+    m_Localized: The game was updated. Reload to play online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948823
+    m_Localized: You opened the game in another window, and it took over from this one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948824
+    m_Localized: The server is full. Try again in a few minutes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948825
+    m_Localized: The server ended the connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948826
+    m_Localized: Your last match is already over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179457077248
+    m_Localized: "Waiting for answers\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963328
+    m_Localized: Who do you trade with?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963329
+    m_Localized: Everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963330
+    m_Localized: Offer to everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963331
+    m_Localized: "Thinking\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963332
+    m_Localized: Declined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963333
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963334
+    m_Localized: Withdraw offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963335
+    m_Localized: '{0} offers everyone {1} {2} for {3} {4}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963336
+    m_Localized: '{0} traded with {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963337
+    m_Localized: Nobody accepted the offer from {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963338
+    m_Localized: '{0} withdrew the offer'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

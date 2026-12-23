@@ -59,70 +59,105 @@ namespace Camitan.Presentation.UI
     }
 
     /// <summary>
-    /// Domestic offer builder (one resource type for another). The offer can only be proposed when it is exactly one of
-    /// the session's legal <see cref="ProposeDomesticTradeCommand"/>s.
+    /// Offer builder for one rival or everyone (one resource type for another). The offer can only be proposed when it is
+    /// exactly one of the session's legal <see cref="ProposeDomesticTradeCommand"/>s or <see cref="ProposeOpenTradeCommand"/>s.
     /// </summary>
     public sealed class HudDomesticOffer
     {
-        private IReadOnlyList<ProposeDomesticTradeCommand> _legal;
+        private IReadOnlyList<Option> _legal = Array.Empty<Option>();
 
-        public HudDomesticOffer(IReadOnlyList<ProposeDomesticTradeCommand> legal)
+        public HudDomesticOffer(IReadOnlyList<ProposeDomesticTradeCommand> legal, IReadOnlyList<ProposeOpenTradeCommand>? toEveryone = null)
         {
-            _legal = legal ?? throw new ArgumentNullException(nameof(legal));
+            _legal = Options(legal, toEveryone);
+            ToEveryone = CanAskEveryone;
             Normalize();
         }
 
+        /// <summary>True while the offer goes to every rival at once.</summary>
+        public bool ToEveryone { get; private set; }
+        /// <summary>The single rival asked; null while the offer goes to everyone.</summary>
         public PlayerId? Target { get; private set; }
         public ResourceType? Offered { get; private set; }
         public int OfferedAmount { get; private set; }
         public ResourceType? Requested { get; private set; }
         public int RequestedAmount { get; private set; }
 
+        public bool CanAskEveryone => _legal.Any(option => !option.Target.HasValue);
+
         /// <summary>Rivals that can receive at least one legal offer, in first-seen order.</summary>
-        public IReadOnlyList<PlayerId> Targets => _legal.Select(command => command.Target).Distinct().ToArray();
+        public IReadOnlyList<PlayerId> Targets => _legal.Where(option => option.Target.HasValue).Select(option => option.Target!.Value).Distinct().ToArray();
 
-        public bool CanOffer(ResourceType resource) => Target.HasValue && _legal.Any(command => command.Target == Target && command.OfferedResource == resource);
+        public bool CanOffer(ResourceType resource) => Audience.Any(option => option.Offered == resource);
 
-        public bool CanRequest(ResourceType resource) => Target.HasValue && Offered.HasValue &&
-            _legal.Any(command => command.Target == Target && command.OfferedResource == Offered && command.RequestedResource == resource);
+        public bool CanRequest(ResourceType resource) => Audience.Any(option => option.Offered == Offered && option.Requested == resource);
 
-        public int MaxOfferedAmount => Target.HasValue && Offered.HasValue
-            ? _legal.Where(command => command.Target == Target && command.OfferedResource == Offered).Select(command => command.OfferedAmount).DefaultIfEmpty(0).Max()
-            : 0;
+        public int MaxOfferedAmount => Audience.Where(option => option.Offered == Offered).Select(option => option.OfferedAmount).DefaultIfEmpty(0).Max();
 
-        public int MaxRequestedAmount => Target.HasValue && Offered.HasValue && Requested.HasValue
-            ? _legal.Where(command => command.Target == Target && command.OfferedResource == Offered && command.RequestedResource == Requested)
-                .Select(command => command.RequestedAmount).DefaultIfEmpty(0).Max()
-            : 0;
+        public int MaxRequestedAmount => Audience.Where(option => option.Offered == Offered && option.Requested == Requested)
+            .Select(option => option.RequestedAmount).DefaultIfEmpty(0).Max();
 
-        public ProposeDomesticTradeCommand? MatchingCommand => _legal.FirstOrDefault(command =>
-            command.Target == Target && command.OfferedResource == Offered && command.OfferedAmount == OfferedAmount &&
-            command.RequestedResource == Requested && command.RequestedAmount == RequestedAmount);
+        public GameCommand? MatchingCommand => Audience.FirstOrDefault(option =>
+            option.Offered == Offered && option.OfferedAmount == OfferedAmount && option.Requested == Requested && option.RequestedAmount == RequestedAmount)?.Command;
 
         /// <summary>Re-targets the builder at a new legal list, keeping as much of the current offer as is still legal.</summary>
-        public void Update(IReadOnlyList<ProposeDomesticTradeCommand> legal)
+        public void Update(IReadOnlyList<ProposeDomesticTradeCommand> legal, IReadOnlyList<ProposeOpenTradeCommand>? toEveryone = null)
         {
-            _legal = legal ?? throw new ArgumentNullException(nameof(legal));
+            _legal = Options(legal, toEveryone);
             Normalize();
         }
 
-        public void SelectTarget(PlayerId target) { Target = target; Normalize(); }
+        public void SelectEveryone() { ToEveryone = true; Normalize(); }
+        public void SelectTarget(PlayerId target) { ToEveryone = false; Target = target; Normalize(); }
         public void SelectOffered(ResourceType resource) { Offered = resource; Normalize(); }
         public void SelectRequested(ResourceType resource) { Requested = resource; Normalize(); }
         public void ChangeOfferedAmount(int delta) { OfferedAmount += delta; Normalize(); }
         public void ChangeRequestedAmount(int delta) { RequestedAmount += delta; Normalize(); }
 
+        /// <summary>The legal offers for whoever is being asked.</summary>
+        private IEnumerable<Option> Audience => _legal.Where(option => option.Target == Target && option.Target.HasValue != ToEveryone);
+
         private void Normalize()
         {
+            if (ToEveryone && !CanAskEveryone) ToEveryone = false;
             var targets = Targets;
-            if (!Target.HasValue || !targets.Contains(Target.Value)) Target = targets.Count > 0 ? targets[0] : (PlayerId?)null;
+            if (ToEveryone) Target = null;
+            else if (!Target.HasValue || !targets.Contains(Target.Value)) Target = targets.Count > 0 ? targets[0] : (PlayerId?)null;
             if (!Offered.HasValue || !CanOffer(Offered.Value)) Offered = HudResources.All.Where(CanOffer).Select(r => (ResourceType?)r).FirstOrDefault();
             if (!Requested.HasValue || !CanRequest(Requested.Value)) Requested = HudResources.All.Where(CanRequest).Select(r => (ResourceType?)r).FirstOrDefault();
             OfferedAmount = Clamp(OfferedAmount, MaxOfferedAmount);
             RequestedAmount = Clamp(RequestedAmount, MaxRequestedAmount);
         }
 
+        private static IReadOnlyList<Option> Options(IReadOnlyList<ProposeDomesticTradeCommand> legal, IReadOnlyList<ProposeOpenTradeCommand>? toEveryone)
+        {
+            if (legal == null) throw new ArgumentNullException(nameof(legal));
+            return (toEveryone ?? Array.Empty<ProposeOpenTradeCommand>())
+                .Select(offer => new Option(offer, null, offer.OfferedResource, offer.OfferedAmount, offer.RequestedResource, offer.RequestedAmount))
+                .Concat(legal.Select(offer => new Option(offer, offer.Target, offer.OfferedResource, offer.OfferedAmount, offer.RequestedResource, offer.RequestedAmount)))
+                .ToArray();
+        }
+
         private static int Clamp(int value, int max) => max <= 0 ? 0 : Math.Max(1, Math.Min(max, value));
+
+        private sealed class Option
+        {
+            public Option(GameCommand command, PlayerId? target, ResourceType offered, int offeredAmount, ResourceType requested, int requestedAmount)
+            {
+                Command = command;
+                Target = target;
+                Offered = offered;
+                OfferedAmount = offeredAmount;
+                Requested = requested;
+                RequestedAmount = requestedAmount;
+            }
+
+            public GameCommand Command { get; }
+            public PlayerId? Target { get; }
+            public ResourceType Offered { get; }
+            public int OfferedAmount { get; }
+            public ResourceType Requested { get; }
+            public int RequestedAmount { get; }
+        }
     }
 
     /// <summary>Bountiful year picker: two resource slots that may repeat; confirms only a legal pair.</summary>

@@ -129,6 +129,8 @@
 /* ---- notices, gains, flights ---- */
 .hud-notices { position: absolute; left: 0; right: 0; top: 40px; align-items: center; }
 .hud-notices > .cm-toast { max-width: 640px; }
+.hud-connection { margin-bottom: 12px; background-color: var(--cm-pink); }
+.hud-seat--away .hud-seat__cat { opacity: 0.35; }
 .hud-message { margin-top: 12px; background-color: var(--cm-yellow); }
 .hud-tile-gain { position: absolute; width: 84px; margin-left: -42px; margin-top: -26px; padding: 4px 0; border-width: 4px; border-color: var(--cm-ink); border-radius: 24px; color: var(--cm-white); font-size: 26px; -unity-text-align: middle-center; }
 .hud-tile-gain.player-2 { color: var(--cm-ink); }
@@ -198,3 +200,14 @@
 .hud-pause__pair { flex-direction: row; }
 .hud-pause__half { flex-grow: 1; flex-basis: 0; height: 88px; padding: 0 8px; font-size: 24px; }
 .hud-pause__half--last { margin-left: 18px; }
+
+/* ---- own offer to everyone ---- */
+.hud-answers__title { margin: 0 0 22px 0; }
+.hud-answers__summary { margin-top: 0; margin-bottom: 10px; }
+.hud-answer { flex-direction: row; align-items: center; width: 720px; height: 104px; margin-top: 12px; padding: 0 20px; border-width: 5px; border-color: var(--cm-lilac); border-radius: 30px; background-color: var(--cm-lilac); }
+.hud-answer--accepted { background-color: var(--cm-yellow); border-color: var(--cm-ink); }
+.hud-answer--declined { opacity: 0.5; }
+.hud-answer > .cm-cat { width: 84px; height: 79px; margin-right: 18px; }
+.hud-answer__name { flex-grow: 1; flex-shrink: 1; font-size: 28px; }
+.hud-answer__state { font-size: 24px; color: var(--cm-muted); -unity-text-align: middle-right; }
+.hud-answer__choose { min-height: 70px; height: 70px; padding: 0 30px; font-size: 26px; }

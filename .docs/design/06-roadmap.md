@@ -73,6 +73,6 @@ Exit (**v1**): a polished single-player match vs adaptive bots, Windows build, w
 - Cross-match bot adaptation (player profile)
 - E2E PlayMode tests with screenshots
 - Mobile release (Android / iOS)
-- Online multiplayer (server, real-time + async, persistence)
+- Online multiplayer: asynchronous play, persistence, and accounts (real-time matches are done, ADR 0021)
 - New board layouts, 5–6 players, expansions as plug-in packages
 - Audio direction

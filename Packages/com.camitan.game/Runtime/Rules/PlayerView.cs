@@ -59,7 +59,8 @@ namespace Camitan.Game.Rules
             int victoryPoints = 0,
             IReadOnlyDictionary<DevelopmentCardType, int>? ownDevelopmentCards = null,
             IReadOnlyDictionary<DevelopmentCardType, int>? ownNewDevelopmentCards = null,
-            RulesConfig? rules = null)
+            RulesConfig? rules = null,
+            OpenTradeOffer? pendingOpenTrade = null)
         {
             Viewer = viewer;
             Board = board;
@@ -72,6 +73,7 @@ namespace Camitan.Game.Rules
             OwnResources = new ReadOnlyDictionary<ResourceType, int>(new Dictionary<ResourceType, int>(ownResources));
             BankCards = new ReadOnlyDictionary<ResourceType, int>(new Dictionary<ResourceType, int>(bankCards));
             PendingDomesticTrade = pendingDomesticTrade;
+            PendingOpenTrade = pendingOpenTrade;
             BanditPosition = banditPosition;
             LongestRoadHolder = longestRoadHolder;
             LargestArmyHolder = largestArmyHolder;
@@ -92,7 +94,10 @@ namespace Camitan.Game.Rules
         public IReadOnlyList<PublicPlayerView> Players { get; }
         public IReadOnlyDictionary<ResourceType, int> OwnResources { get; }
         public IReadOnlyDictionary<ResourceType, int> BankCards { get; }
+        /// <summary>The offer waiting for one player's answer. An offer to everyone appears here for each player who still has to answer it.</summary>
         public DomesticTradeOffer? PendingDomesticTrade { get; }
+        /// <summary>An offer to everyone with the answers so far, public to all.</summary>
+        public OpenTradeOffer? PendingOpenTrade { get; }
         public AxialCoord BanditPosition { get; }
         public PlayerId? LongestRoadHolder { get; }
         public PlayerId? LargestArmyHolder { get; }

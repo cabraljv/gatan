@@ -70,6 +70,18 @@ namespace Camitan.Presentation.UI
 
         // Trade modal
         public const string TradeWith = "hud.trade.with";
+        public const string PromptOpenTradeWait = "hud.prompt.openTradeWait";
+        public const string PromptOpenTradeChoose = "hud.prompt.openTradeChoose";
+        public const string TradeEveryone = "hud.trade.everyone";
+        public const string TradeProposeEveryone = "hud.trade.proposeEveryone";
+        public const string OpenTradeThinking = "hud.openTrade.thinking";
+        public const string OpenTradeDeclined = "hud.openTrade.declined";
+        public const string OpenTradeChoose = "hud.openTrade.choose";
+        public const string OpenTradeWithdraw = "hud.openTrade.withdraw";
+        public const string LogOpenTradeProposed = "hud.log.openTradeProposed";
+        public const string LogOpenTradeDone = "hud.log.openTradeDone";
+        public const string LogOpenTradeNobody = "hud.log.openTradeNobody";
+        public const string LogOpenTradeWithdrawn = "hud.log.openTradeWithdrawn";
         public const string TradeBank = "hud.trade.bank";
         /// <summary>{0} = rival name.</summary>
         public const string TradeProposeTo = "hud.trade.proposeTo";
@@ -105,6 +117,13 @@ namespace Camitan.Presentation.UI
         public const string PauseSave = "hud.pause.save";
         public const string PauseOptions = "hud.pause.options";
         public const string PauseQuit = "hud.pause.quit";
+        public const string PauseTitleOnline = "hud.pause.titleOnline";
+        public const string LeaveMatch = "hud.pause.leaveMatch";
+        public const string GameOverFindAnother = "hud.gameOver.findAnother";
+        public const string OnlineReconnecting = "hud.online.reconnecting";
+        public const string OnlineSeatAway = "hud.online.seatAway";
+        public const string OnlineSeatBack = "hud.online.seatBack";
+        public const string OnlineSeatLeft = "hud.online.seatLeft";
         public const string MessageSaved = "hud.message.saved";
         public const string MessageSaveFailed = "hud.message.saveFailed";
         public const string MessageActionRejected = "hud.message.actionRejected";

@@ -1,6 +1,6 @@
 # Multiplayer Direction
 
-- Status: Direction only. Nothing here is implemented in v1, but v1 must not block any of it.
+- Status: Real-time matches with a queue are implemented ([ADR 0021](../adr/0021-online-play.md), which replaces SignalR below with plain WebSockets). Persistence, asynchronous play, and accounts are still direction only.
 
 ## Goals
 

@@ -1018,6 +1018,166 @@ MonoBehaviour:
     m_Localized: 'Zoom nas jogadas: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 24942867796451328
+    m_Localized: A partida continua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948800
+    m_Localized: Sair da partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948801
+    m_Localized: Nova partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948802
+    m_Localized: "Conex\xE3o perdida. Reconectando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948803
+    m_Localized: "{0} perdeu a conex\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948804
+    m_Localized: '{0} voltou'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948805
+    m_Localized: '{0} saiu. Um bot assume o lugar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948806
+    m_Localized: Jogar online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948807
+    m_Localized: Jogar online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948808
+    m_Localized: Seu apelido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948809
+    m_Localized: "De 2 a 16 letras ou n\xFAmeros. Todos na partida v\xE3o ver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948810
+    m_Localized: Entrar na fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948811
+    m_Localized: "Conectando ao servidor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948812
+    m_Localized: "O servidor n\xE3o responde. Tentando de novo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948813
+    m_Localized: "Voltando para a sua partida\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948814
+    m_Localized: 'Procurando jogadores: {0} de {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948815
+    m_Localized: Livre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948816
+    m_Localized: "Ningu\xE9m por a\xED? Comece agora e bots ocupam os outros lugares."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948817
+    m_Localized: Bots ocupam os lugares livres em {0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948818
+    m_Localized: "{0} de {1} querem come\xE7ar com bots."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948819
+    m_Localized: "Come\xE7ar com bots"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948820
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948821
+    m_Localized: "Use de 2 a 16 letras ou n\xFAmeros, sem s\xEDmbolos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948822
+    m_Localized: O jogo foi atualizado. Recarregue para jogar online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948823
+    m_Localized: "Voc\xEA abriu o jogo em outra janela, e ela assumiu o lugar desta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948824
+    m_Localized: "O servidor est\xE1 cheio. Tente de novo em alguns minutos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948825
+    m_Localized: "O servidor encerrou a conex\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24942867871948826
+    m_Localized: "Sua \xFAltima partida j\xE1 terminou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179457077248
+    m_Localized: "Esperando as respostas\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963328
+    m_Localized: "Com quem voc\xEA fecha?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963329
+    m_Localized: Todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963330
+    m_Localized: Propor a todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963331
+    m_Localized: "Pensando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963332
+    m_Localized: Recusou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963333
+    m_Localized: Trocar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963334
+    m_Localized: Retirar proposta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963335
+    m_Localized: '{0} oferece a todos {1} {2} por {3} {4}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963336
+    m_Localized: '{0} fechou a troca com {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963337
+    m_Localized: "Ningu\xE9m aceitou a proposta de {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24947179540963338
+    m_Localized: '{0} retirou a proposta'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,12 @@
+<linker>
+  <!-- Json.NET fills save and network documents through reflection, which the IL2CPP linker cannot see. -->
+  <assembly fullname="Camitan.Session" preserve="all" />
+  <assembly fullname="Camitan.Online" preserve="all" />
+  <!-- GameObject.CreatePrimitive adds these by itself, which engine code stripping cannot see either. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all" />
+    <type fullname="UnityEngine.SphereCollider" preserve="all" />
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.MeshCollider" preserve="all" />
+  </assembly>
+</linker>

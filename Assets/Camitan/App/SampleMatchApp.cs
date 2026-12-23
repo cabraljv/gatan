@@ -6,6 +6,7 @@ using Camitan.Bots;
 using Camitan.Foundation.Geometry;
 using Camitan.Game.Board;
 using Camitan.Game.Rules;
+using Camitan.Online;
 using Camitan.Presentation.Audio;
 using Camitan.Presentation.Board;
 using Camitan.Presentation.UI;
@@ -21,7 +22,7 @@ namespace Camitan.App
     /// menu options, and bridges the board, HUD, menus, and animation queue. It never evaluates rules.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class SampleMatchApp : MonoBehaviour
+    public sealed partial class SampleMatchApp : MonoBehaviour
     {
         public const string SaveKey = "Camitan.LocalMatch.Save.v1";
         public const string RivalsKey = "Camitan.LocalMatch.Rivals.v1";
@@ -62,6 +63,8 @@ namespace Camitan.App
         private InputAction? selectBoardTarget;
         private InputAction? backAction;
         private IGameSession? session;
+        /// <summary>The seat played on this device: always the first one locally, any of them online.</summary>
+        private PlayerId localPlayer = HumanPlayer;
         private BotTurnScheduler? botScheduler;
         private BoardDefinition? board;
         private MatchOptions? currentOptions;
@@ -97,8 +100,13 @@ namespace Camitan.App
             BindClickSounds(uiDocument.rootVisualElement);
             BindClickSounds(menuDocument.rootVisualElement);
 
-            if (startMatchImmediately) StartNewMatch(new MatchOptions());
-            else ShowMainMenu();
+            if (startMatchImmediately)
+            {
+                StartNewMatch(new MatchOptions());
+                return;
+            }
+            ShowMainMenu();
+            StartOnline();
         }
 
         private void ResolveReferences()
@@ -187,9 +195,6 @@ namespace Camitan.App
 
         private void BeginMatch(IGameSession created, MatchOptions options)
         {
-            EndMatchState();
-            session = created;
-            currentOptions = options;
             var rivals = options.Rivals;
             var seats = new List<BotSeat>();
             var seatInfo = new List<SeatInfo> { new SeatInfo(HumanPlayer, true, null) };
@@ -199,9 +204,19 @@ namespace Camitan.App
                 seats.Add(new BotSeat(Players[index], new HeuristicBotStrategy(), 1103UL * (ulong)index + options.Seed, ToPersonality(style)));
                 seatInfo.Add(new SeatInfo(Players[index], false, style));
             }
-            botScheduler = new BotTurnScheduler(session, seats);
+            PresentMatch(created, HumanPlayer, seatInfo);
+            currentOptions = options;
+            botScheduler = new BotTurnScheduler(created, seats);
+            botWaitSeconds = NextBotDelay();
+        }
 
-            var view = session.GetPlayerView(HumanPlayer);
+        /// <summary>Puts a match on screen, whoever runs it.</summary>
+        private void PresentMatch(IGameSession match, PlayerId seat, IReadOnlyList<SeatInfo> seatInfo)
+        {
+            EndMatchState();
+            session = match;
+            localPlayer = seat;
+            var view = match.GetPlayerView(seat);
             board = view.Board;
             boardView!.Render(view);
             cameraRig?.ResetView(MatchFocus, MatchDistanceScale);
@@ -209,14 +224,13 @@ namespace Camitan.App
             if (cameraInput != null) cameraInput.enabled = true;
             menus!.HideAll();
             SetHudVisible(true);
-            hud!.Initialize(session, HumanPlayer, uiDocument);
+            hud!.Initialize(match, seat, uiDocument);
             hud.ConfigureSeats(seatInfo);
             hud.ConfigureTileProjection(hex => {
                 var screen = boardCamera!.WorldToScreenPoint(HexCenter(hex) + Vector3.up * 0.6f);
                 return new Vector2(screen.x, Screen.height - screen.y);
             });
             hud.Refresh();
-            botWaitSeconds = NextBotDelay();
         }
 
         private void EndMatchState()
@@ -240,12 +254,18 @@ namespace Camitan.App
 
         private void ReturnToMainMenu()
         {
+            if (session is RemoteGameSession) online?.LeaveMatch();
             PersistSave();
             ShowMainMenu();
         }
 
         private void Rematch()
         {
+            if (session is RemoteGameSession)
+            {
+                FindAnotherMatch();
+                return;
+            }
             var options = currentOptions ?? new MatchOptions();
             options.Seed = MatchOptions.NewRandomSeed();
             StartNewMatch(options);
@@ -271,7 +291,7 @@ namespace Camitan.App
         private void ApplyImmersion(GameSettings applied)
         {
             if (actionSequences != null) actionSequences.CameraFilter = player =>
-                applied.ActionCamera == ActionCameraMode.Everyone || applied.ActionCamera == ActionCameraMode.OwnActions && player == HumanPlayer;
+                applied.ActionCamera == ActionCameraMode.Everyone || applied.ActionCamera == ActionCameraMode.OwnActions && player == localPlayer;
             hud!.SetActionCamera(applied.ActionCamera);
             if (sounds != null) sounds.SoundEnabled = applied.Sound;
         }
@@ -330,7 +350,7 @@ namespace Camitan.App
             }
             animationQueue.AnimationStarted += gameEvent =>
             {
-                if (sounds != null) sounds.PlayEvent(gameEvent, HumanPlayer);
+                if (sounds != null) sounds.PlayEvent(gameEvent, localPlayer);
             };
             hud.ActionSkipRequested += SkipShot;
             hud.ActionCameraRequested += mode =>
@@ -381,6 +401,8 @@ namespace Camitan.App
 
         private void OnHumanEventsSubmitted(IReadOnlyList<GameEvent> events)
         {
+            // An online decision was only sent; its events come back with the server's next update.
+            if (session is RemoteGameSession) return;
             Present(events);
             var view = session!.GetPlayerView(HumanPlayer);
             boardView!.Render(view);
@@ -429,6 +451,7 @@ namespace Camitan.App
 
         private void Update()
         {
+            online?.Update(Time.unscaledDeltaTime);
             if (!InMatch)
             {
                 cameraRig?.Orbit(new Vector2(MenuOrbitDegreesPerSecond * Time.unscaledDeltaTime / 0.18f, 0f));
@@ -471,6 +494,7 @@ namespace Camitan.App
         // Kept separate from input so pacing can be verified with explicit elapsed time.
         private bool AdvanceMatchTime(float deltaSeconds)
         {
+            if (session is RemoteGameSession remote) return AdvanceOnlineMatch(remote, deltaSeconds);
             var view = session!.GetPlayerView(HumanPlayer);
             if (timedPlayer != view.CurrentPlayerId || timedSetupRound != view.SetupRound || timedSetup != (view.Phase == GamePhase.Setup))
             {
@@ -729,6 +753,7 @@ namespace Camitan.App
 
         private void OnDestroy()
         {
+            online?.Dispose();
             inputActions?.Disable();
             inputActions?.Dispose();
         }

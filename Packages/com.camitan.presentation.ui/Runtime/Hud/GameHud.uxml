@@ -97,6 +97,7 @@
 
     <!-- Last, so "saved" is readable over the pause menu -->
     <ui:VisualElement name="noticeArea" class="hud-notices" picking-mode="Ignore">
+      <ui:Label name="connectionNotice" class="cm-sticker cm-toast hud-connection cm-hidden" picking-mode="Ignore" />
       <ui:Label name="actionNotice" class="cm-sticker cm-toast cm-hidden" picking-mode="Ignore" />
       <ui:Label name="messageLabel" class="cm-sticker cm-toast hud-message cm-hidden" picking-mode="Ignore" />
     </ui:VisualElement>

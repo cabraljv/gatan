@@ -31,6 +31,9 @@ else
   done
 fi
 
+echo "==> Game server tests"
+"$dotnet_cmd" test server/Camitan.Server.Tests/Camitan.Server.Tests.csproj --configuration Release
+
 echo "==> Architecture checks"
 "$dotnet_cmd" run --project tools/Camitan.ArchTests/Camitan.ArchTests.csproj --configuration Release -- "$root"
 echo "==> Seeded simulator smoke batch"

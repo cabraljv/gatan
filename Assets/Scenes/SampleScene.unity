@@ -366,6 +366,7 @@ MonoBehaviour:
   _mainMenuAsset: {fileID: 9197481963319205126, guid: 6068f9acb735a3847bb1b76c80fbb23b, type: 3}
   _newGameAsset: {fileID: 9197481963319205126, guid: d5dcf7c4e86045141959f9e8b42c9a08, type: 3}
   _optionsAsset: {fileID: 9197481963319205126, guid: 926d531f00a7fa24d8c9201604a43079, type: 3}
+  _onlineAsset: {fileID: 9197481963319205126, guid: 74044b4adafe40c690dd03e11929c35f, type: 3}
 --- !u!114 &870898023
 MonoBehaviour:
   m_ObjectHideFlags: 0

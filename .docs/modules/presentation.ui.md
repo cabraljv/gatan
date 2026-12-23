@@ -13,6 +13,7 @@ The HUD follows the "Patada" direction ([ADR 0018](../adr/0018-gatan-sticker-ui.
 - **Main menu.** Paw wallpaper with a cat-shaped window onto the orbiting demo board (`Menu_Window.png` has the hole; the app keeps the board centered in it), logo, Continue (only with a save), New game, Options, Quit, version.
 - **New game.** Board cards (Starter / Balanced random), seed field (refilled with a random seed on every open; digits are the seed, other text hashes deterministically, blank picks a random seed) with a dice button, VP stepper 8–12, three rival rows with a four-style segmented choice and its one-line description, "You play Red" hint, Start, Back.
 - **Options.** Language (`pt-BR` by default, or `en`), default animation speed (1× / 2×), action camera (everyone / only me / nobody), sound, quality (`QualityTier.PC` / `Mobile`, resolved to the first QualitySettings name containing "PC" / "Mobile", else highest / lowest index), fullscreen on/off, Back. Each change saves through `ISettingsStore` (`PlayerPrefsSettingsStore` by default), calls `GameSettings.Apply()`, and raises `SettingsApplied`.
+- **Online.** `Online.uxml` has the nickname form and the waiting panel (one cat per seat). `ShowOnlineEntry(errorKey)` and `ShowOnlineQueue(OnlineMenuState)` switch between them; `QueueRequested(nickname)`, `QueueLeft`, and `StartWithBotsRequested(bool)` report intents. The module knows nothing about connections.
 - **Data.** `MatchOptions` (settable `Board`, `Seed`, `VictoryPointTarget`, `Rivals`; defaults Starter / `NewRandomSeed()` / 10 / Balanced, Builder, Merchant; `Validate()`, `IsValid`, `Clone()`, `ParseSeed`). `GameSettings` (`LocaleCode`, `AnimationSpeed`, `QualityLevel` with `-1` = keep current, `Fullscreen`, `ActionCamera`, `Sound`; `Load`, `Save`, `Apply`, `ResolveQualityLevel`).
 - **Text.** Keys in `MenuTextKeys`, EN/PT-BR defaults in `MenuStrings`; Back, On/Off, rival names ("Rival n"), and language names reuse `CommonTextKeys`. Texts bind through `LocalizedString` on the `Camitan UI` table and update on locale change.
 - **Tests.** `Tests/Editor/MenuDataTests.cs` (options, settings round-trip, string parity) and `MenuControllerTests.cs` (screen flow and events on the real UXML without a panel, through internal seams for the settings store, apply, and text binding).
@@ -27,6 +28,10 @@ The HUD follows the "Patada" direction ([ADR 0018](../adr/0018-gatan-sticker-ui.
 - `SetCinematic(true)` slides hand, paw, and prompt out of the picture while the board shows an action; seats and playback controls stay.
 - `SetAnimationSpeed` shows the speed the app already plays at, without raising `AnimationSpeedRequested`. One speed button is visible at a time and switches to the other speed.
 - An incoming offer opens its modal only when accepting is legal; the app declines the others. At the deadline, the app submits legal mandatory choices and ends the turn as soon as `EndTurn` is legal. Menus pause the clock.
+
+## Online matches
+
+`SeatInfo.Name` replaces the built-in rival names. After `Initialize`, `SetOnline(true)` hides save and pause and rewords leaving and the rematch. `SetSeatAway`, `AnnounceSeatLeft`, `SetConnectionLost`, and `ShowActionRejected` report what happens to the connection.
 
 ## Assets
 

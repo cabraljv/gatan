@@ -306,7 +306,9 @@ namespace Camitan.Session.Tests
                 new PlayYearOfPlentyCommand(player, ResourceType.Wool, ResourceType.Ore),
                 new PlayMonopolyCommand(player, ResourceType.Grain),
                 new ProposeDomesticTradeCommand(player, Player(1), ResourceType.Wood, 2, ResourceType.Ore, 1),
-                new RespondDomesticTradeCommand(Player(1), true)
+                new RespondDomesticTradeCommand(Player(1), true),
+                new ProposeOpenTradeCommand(player, ResourceType.Wood, 2, ResourceType.Ore, 1),
+                new CloseOpenTradeCommand(player, Player(2))
             };
 
             var encoded = GameSessionSave.Serialize(CreateSetup(), Players(), commands);
@@ -318,7 +320,8 @@ namespace Camitan.Session.Tests
                 "setup-settlement", "setup-road", "roll-dice", "end-turn", "build-road",
                 "build-settlement", "upgrade-settlement-to-city", "buy-development-card", "maritime-trade",
                 "discard-resources", "move-bandit", "play-knight", "play-road-building",
-                "play-year-of-plenty", "play-monopoly", "propose-domestic-trade", "respond-domestic-trade"
+                "play-year-of-plenty", "play-monopoly", "propose-domestic-trade", "respond-domestic-trade",
+                "propose-open-trade", "close-open-trade"
             }));
             Assert.That((string?)encodedCommands[8]!["give"], Is.EqualTo("Wood"));
             Assert.That((string?)encodedCommands[8]!["receive"], Is.EqualTo("Brick"));

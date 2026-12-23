@@ -23,13 +23,13 @@ Camitan is a turn-based, hex-board strategy game in the tradition of classic res
 | Boards | Selectable: *Starter* (fixed layout) and *Balanced Random* (seeded generator). Pluggable layouts and generators. |
 | Bots | Heuristic bot first, then ISMCTS with opponent modelling, 3 difficulties, and personalities. See [02-bots-ai.md](02-bots-ai.md). |
 | Presentation | Graybox first, then the art-as-code pipeline. Event-driven animation queue. |
-| Platforms | Windows build shipped. Mobile-ready input, UI, and quality profile; periodic Android smoke builds. |
+| Platforms | Browser ([ADR 0020](../adr/0020-web-player.md)) and Windows builds. Mobile-ready input, UI, and quality profile; periodic Android smoke builds. |
 | Languages | UI localized from day one: PT-BR and EN. Code and docs in English. |
 | Saves | Save/load as seed + command log (replay-based). |
 
 ## Explicit non-goals for v1
 
-- Online multiplayer (the architecture is prepared; see [05-multiplayer-direction.md](05-multiplayer-direction.md)).
+- Asynchronous online play, accounts, and rankings. Real-time online matches exist ([ADR 0021](../adr/0021-online-play.md)).
 - Expansions, 5–6 player boards, and house rules.
 - Cross-match bot adaptation (learning the human's style).
 - End-to-end (PlayMode) automated tests.

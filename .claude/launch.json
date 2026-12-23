@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gatan-server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "server/Camitan.Server", "-c", "Release", "--", "--Urls", "http://localhost:8080", "--WebPlayer", "../../Builds/Web"],
+      "port": 8080
+    }
+  ]
+}

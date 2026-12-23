@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Camitan.Presentation.UI
 {
     /// <summary>Which decision modal is showing.</summary>
-    public enum HudModalKind { None, Trade, Discard, Victim, BountifulYear, Monopoly, IncomingTrade, GameOver, Cards }
+    public enum HudModalKind { None, Trade, Discard, Victim, BountifulYear, Monopoly, IncomingTrade, GameOver, Cards, OpenTrade }
 
     /// <summary>Decision modals. Every choice is built from the current legal command list.</summary>
     public sealed partial class GameHudController
@@ -65,6 +65,7 @@ namespace Camitan.Presentation.UI
             if (model.LegalDiscards.Count > 0) return HudModalKind.Discard;
             // An offer the human cannot pay leaves nothing to decide; the app declines it.
             if (model.LegalDomesticTradeResponses.Any(response => response.Accept)) return HudModalKind.IncomingTrade;
+            if (model.PendingOpenTrade?.Proposer == model.Viewer) return HudModalKind.OpenTrade;
             if (_victimHex.HasValue) return HudModalKind.Victim;
             switch (_userModal)
             {
@@ -100,6 +101,7 @@ namespace Camitan.Presentation.UI
                 case HudModalKind.BountifulYear: RenderBountifulYear(modal, model); break;
                 case HudModalKind.Monopoly: RenderMonopoly(modal, model); break;
                 case HudModalKind.IncomingTrade: RenderIncoming(modal, model, seats); break;
+                case HudModalKind.OpenTrade: RenderOpenTrade(modal, model, seats); break;
                 case HudModalKind.GameOver: RenderGameOver(modal, model, seats); break;
             }
             if (ActiveModal != HudModalKind.None && ActiveModal != before) HudMotion.Pop(modal);
@@ -109,8 +111,8 @@ namespace Camitan.Presentation.UI
 
         private void RenderTrade(VisualElement modal, GameHudModel model, HudSeats seats)
         {
-            if (_offer == null) _offer = new HudDomesticOffer(model.LegalDomesticTradeProposals);
-            else _offer.Update(model.LegalDomesticTradeProposals);
+            if (_offer == null) _offer = new HudDomesticOffer(model.LegalDomesticTradeProposals, model.LegalOpenTradeProposals);
+            else _offer.Update(model.LegalDomesticTradeProposals, model.LegalOpenTradeProposals);
             var offer = _offer;
             if (offer.Targets.Count == 0) _withBank = true;
             else if (model.LegalTrades.Count == 0) _withBank = false;
@@ -118,6 +120,8 @@ namespace Camitan.Presentation.UI
             AddCats(modal, _player, _withBank ? null : offer.Target);
             modal.Add(Title(new HudText(GameHudTextKeys.TradeWith)));
             var partners = Element("hud-pills");
+            if (offer.CanAskEveryone)
+                partners.Add(Pill(new HudText(GameHudTextKeys.TradeEveryone), () => { _withBank = false; offer.SelectEveryone(); RenderModal(); }, !_withBank && offer.ToEveryone));
             foreach (var rival in model.Opponents)
             {
                 var id = rival.Id;
@@ -165,9 +169,11 @@ namespace Camitan.Presentation.UI
                 modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, new HudText(CommonTextKeys.Confirm), null));
                 return;
             }
-            modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeSummary, match.OfferedAmount, HudEventLog.Resource(match.OfferedResource),
-                match.RequestedAmount, HudEventLog.Resource(match.RequestedResource)), "hud-summary"));
-            modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, new HudText(GameHudTextKeys.TradeProposeTo, seats.NameOf(match.Target)), match));
+            modal.Add(TextLabel(new HudText(GameHudTextKeys.TradeSummary, offer.OfferedAmount, HudEventLog.Resource(offer.Offered!.Value),
+                offer.RequestedAmount, HudEventLog.Resource(offer.Requested!.Value)), "hud-summary"));
+            modal.Add(Footer(CloseUserModal, CommonTextKeys.Close, offer.Target.HasValue
+                ? new HudText(GameHudTextKeys.TradeProposeTo, seats.NameOf(offer.Target.Value))
+                : new HudText(GameHudTextKeys.TradeProposeEveryone), match));
         }
 
         // ---- held development cards ----
@@ -318,6 +324,46 @@ namespace Camitan.Presentation.UI
             modal.Add(footer);
         }
 
+        // ---- own offer to everyone ----
+
+        /// <summary>One row per rival, filling in as they answer; whoever accepted gets a button to trade with them.</summary>
+        private void RenderOpenTrade(VisualElement modal, GameHudModel model, HudSeats seats)
+        {
+            var offer = model.PendingOpenTrade!;
+            var title = Title(new HudText(model.Phase == GamePhase.ChoosingTradePartner ? GameHudTextKeys.PromptOpenTradeChoose : GameHudTextKeys.PromptOpenTradeWait));
+            // No cats in the corners here; without their margins the dialog keeps its width when the title changes.
+            title.AddToClassList("hud-answers__title");
+            modal.Add(title);
+            var summary = TextLabel(new HudText(GameHudTextKeys.TradeSummary, offer.OfferedAmount, HudEventLog.Resource(offer.OfferedResource),
+                offer.RequestedAmount, HudEventLog.Resource(offer.RequestedResource)), "hud-summary");
+            summary.AddToClassList("hud-answers__summary");
+            modal.Add(summary);
+            foreach (var answer in offer.Answers)
+            {
+                var row = Element("hud-answer");
+                row.EnableInClassList("hud-answer--accepted", answer.Accepted == true);
+                row.EnableInClassList("hud-answer--declined", answer.Accepted == false);
+                row.Add(Cat(answer.Player));
+                row.Add(TextLabel(seats.NameOf(answer.Player), "hud-answer__name", "cm-display"));
+                if (answer.Accepted == true)
+                {
+                    var command = model.LegalOpenTradeClosings.FirstOrDefault(closing => closing.Partner == answer.Player);
+                    var choose = TextButton(new HudText(GameHudTextKeys.OpenTradeChoose), () => { if (command != null) Submit(command); }, true);
+                    choose.AddToClassList("hud-answer__choose");
+                    choose.SetEnabled(command != null);
+                    row.Add(choose);
+                }
+                else row.Add(TextLabel(new HudText(answer.Accepted.HasValue ? GameHudTextKeys.OpenTradeDeclined : GameHudTextKeys.OpenTradeThinking), "hud-answer__state"));
+                modal.Add(row);
+            }
+            var withdraw = model.LegalOpenTradeClosings.FirstOrDefault(closing => !closing.Partner.HasValue);
+            var footer = Element("hud-footer");
+            var button = TextButton(new HudText(GameHudTextKeys.OpenTradeWithdraw), () => { if (withdraw != null) Submit(withdraw); }, false);
+            button.SetEnabled(withdraw != null);
+            footer.Add(button);
+            modal.Add(footer);
+        }
+
         private VisualElement OfferSide(ResourceType resource, int amount, string titleKey)
         {
             var card = Element("hud-offer__card");
@@ -358,7 +404,7 @@ namespace Camitan.Presentation.UI
             }
             var footer = Element("hud-footer");
             footer.Add(TextButton(new HudText(GameHudTextKeys.MainMenu), () => MainMenuRequested?.Invoke(), false));
-            footer.Add(TextButton(new HudText(GameHudTextKeys.GameOverPlayAgain), () => RematchRequested?.Invoke(), true));
+            footer.Add(TextButton(new HudText(_online ? GameHudTextKeys.GameOverFindAnother : GameHudTextKeys.GameOverPlayAgain), () => RematchRequested?.Invoke(), true));
             modal.Add(footer);
         }
 

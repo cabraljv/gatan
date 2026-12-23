@@ -10,6 +10,7 @@ namespace Camitan.Presentation.UI
     public sealed class HudSeats
     {
         private readonly Dictionary<PlayerId, int> _rivalNumbers = new Dictionary<PlayerId, int>();
+        private readonly Dictionary<PlayerId, string> _names = new Dictionary<PlayerId, string>();
         private readonly Dictionary<PlayerId, RivalStyle?> _styles = new Dictionary<PlayerId, RivalStyle?>();
 
         public HudSeats(PlayerId human, IEnumerable<PlayerId> seatOrder, IReadOnlyList<SeatInfo>? seats = null)
@@ -24,7 +25,11 @@ namespace Camitan.Presentation.UI
                 _rivalNumbers[player] = number++;
             }
             if (seats == null) return;
-            foreach (var seat in seats) _styles[seat.Player] = seat.Style;
+            foreach (var seat in seats)
+            {
+                _styles[seat.Player] = seat.Style;
+                if (!string.IsNullOrEmpty(seat.Name)) _names[seat.Player] = seat.Name!;
+            }
         }
 
         public static string FriendlyName(int number) => number == 1 ? "Milo" : number == 2 ? "Luna" : number == 3 ? "Pipoca" : "Nino " + number;
@@ -35,6 +40,7 @@ namespace Camitan.Presentation.UI
 
         public HudText NameOf(PlayerId player) => player == Human
             ? new HudText(CommonTextKeys.PlayerYou)
+            : _names.TryGetValue(player, out var name) ? new HudText(CommonTextKeys.PlayerBot, name)
             : _rivalNumbers.TryGetValue(player, out var number)
                 ? new HudText(CommonTextKeys.PlayerBot, FriendlyName(number))
                 : new HudText(CommonTextKeys.PlayerSeat, player.Value + 1);

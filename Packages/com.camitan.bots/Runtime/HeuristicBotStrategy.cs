@@ -53,6 +53,8 @@ namespace Camitan.Bots
                 case PlayMonopolyCommand monopoly: return ScoreMonopoly(situation, monopoly);
                 case ProposeDomesticTradeCommand proposal: return ScoreProposal(situation, proposal, personality);
                 case RespondDomesticTradeCommand response: return ScoreTradeResponse(view, situation, response, personality);
+                // Only reached when a bot takes over for someone in the middle of their offer: settle with the weakest partner.
+                case CloseOpenTradeCommand closing: return closing.Partner.HasValue ? 100 - situation.VictoryPointsOf(closing.Partner.Value) : 0;
                 case EndTurnCommand _: return 0;
                 default: return Never;
             }
@@ -207,6 +209,8 @@ namespace Camitan.Bots
                 return prefix + ":" + proposal.Target.Value.ToString(CultureInfo.InvariantCulture) + ":" +
                        ((int)proposal.OfferedResource).ToString(CultureInfo.InvariantCulture) + "=" + proposal.OfferedAmount.ToString(CultureInfo.InvariantCulture) + ":" +
                        ((int)proposal.RequestedResource).ToString(CultureInfo.InvariantCulture) + "=" + proposal.RequestedAmount.ToString(CultureInfo.InvariantCulture);
+            if (command is CloseOpenTradeCommand closing)
+                return prefix + ":" + (closing.Partner?.Value.ToString(CultureInfo.InvariantCulture) ?? "none");
             if (command is RespondDomesticTradeCommand response)
                 return prefix + ":" + (response.Accept ? "accept" : "reject");
             return prefix;
