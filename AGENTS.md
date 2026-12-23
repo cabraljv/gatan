@@ -2,7 +2,7 @@
 
 ## Project
 
-Gatan (code name Camitan) is a turn-based, hex-board strategy game (Catan is the design reference) presented as a living 2.5D diorama with Civilization VI–inspired lighting and camera. It runs in the browser (Unity Web) and on Windows, alone against 3 bots or online through `server/`; the architecture stays prepared for mobile. Start with [.docs/design/00-overview.md](.docs/design/00-overview.md).
+Gatan (code name Camitan) is a turn-based, hex-board strategy game (Catan is the design reference) presented as a living 2.5D diorama with Civilization VI–inspired lighting and camera. It runs in the browser (Unity Web) and on Windows, alone against 3 bots or online through `server/`; the architecture stays prepared for mobile. Releases are published at `gatan.cabraljv.dev` ([ADR 0022](.docs/adr/0022-releases-on-the-homelab.md)). Start with [.docs/design/00-overview.md](.docs/design/00-overview.md).
 
 ## Architecture (must follow)
 

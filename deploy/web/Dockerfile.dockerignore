@@ -1,0 +1,5 @@
+# Only the two finished builds; the Unity project is gigabytes.
+**
+!build/server
+!build/WebGL/gatan
+!Builds/Web

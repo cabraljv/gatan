@@ -23,33 +23,13 @@ Open `http://localhost:8080`. A browser is one player, because the identity is s
 
 In the Unity editor, *Play online* uses the server set in the `Online Server` field of `SampleMatchApp` (`ws://localhost:8080/ws` by default).
 
-## Host it at home
+## Host it
 
-The image holds the server and the player that was last built into `Builds/Web`. Build the web player first, then, from the repository root:
+Releases go to the homelab by themselves; [Publishing a release](web-deploy.md) explains that and how to build the same image by hand for any other machine.
 
-```powershell
-docker compose -f server/compose.yaml up -d --build
-```
+### Behind a proxy
 
-To build here and run on another machine without a registry:
-
-```powershell
-docker build -f server/Dockerfile -t gatan .
-docker save gatan -o gatan.tar
-```
-
-Copy `gatan.tar` over and run it there:
-
-```sh
-docker load -i gatan.tar
-docker run -d --name gatan --restart unless-stopped -p 8080:8080 gatan
-```
-
-The game is then at `http://<server address>:8080`.
-
-### Reaching it from the internet
-
-Put a reverse proxy or tunnel with https in front (Caddy, Traefik, nginx, Cloudflare Tunnel). It must forward WebSocket upgrades on `/ws`; the client switches to `wss` by itself when the page is https. With nginx:
+The homelab uses Traefik and a Cloudflare tunnel, which pass WebSockets on without settings. Another proxy must forward WebSocket upgrades on `/ws`; the client switches to `wss` by itself when the page is https. With nginx:
 
 ```nginx
 location / {
@@ -81,6 +61,4 @@ The server limits message size, message rate, and the total number of connection
 
 `/healthz` reports connected players, the queue, and running matches. Matches live in memory: restarting the container ends them, so update when it shows none.
 
-## Release a new version
-
-Build the web player and the image together. Clients with an older protocol are asked to reload the page.
+The player and the server come from the same version. A browser still showing an older page is asked to reload when it goes online.

@@ -61,7 +61,7 @@ dotnet run --project server/Camitan.Server -c Release -- --Urls http://localhost
 
 Then open <http://localhost:8080>. The first build imports the whole project and takes a while; later ones take minutes.
 
-To host it for your friends, the same server ships as a container. [Web player and server](.docs/guides/web-and-server.md) covers Docker, https, and every setting.
+[Web player and server](.docs/guides/web-and-server.md) covers every server setting. Each GitHub release is built and published at `gatan.cabraljv.dev`; [Publishing a release](.docs/guides/web-deploy.md) explains how, and how to run the same container elsewhere.
 
 To work on the game itself, open the folder in Unity Hub, load `Assets/Scenes/SampleScene.unity`, and press Play.
 
@@ -87,7 +87,7 @@ Online, the server decides everything and sends each player only what that playe
 |---|---|
 | [`Packages/com.camitan.*`](.docs/modules/README.md) | The modules: rules, bots, sessions, online protocol, board, UI, audio, and content |
 | `Assets/Camitan/App` | The thin layer that connects them |
-| [`server/`](server/AGENTS.md) | Matchmaking and online matches, with its container files |
+| [`server/`](server/AGENTS.md) | Matchmaking and online matches |
 | [`art/`](.docs/design/03-art-and-animation.md) | The art as code: Blender and Python scripts that generate the models, UI, and sounds |
 | `tools/` | Match simulator, architecture checks, and the coverage gate |
 

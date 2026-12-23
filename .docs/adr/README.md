@@ -29,3 +29,4 @@ Create each ADR as `NNNN-short-title.md` and include its status, context, decisi
 | [0019](0019-action-sequences-and-procedural-sound.md) | Action sequences and procedural sound | Accepted |
 | [0020](0020-web-player.md) | Browser player with Unity Web | Accepted |
 | [0021](0021-online-play.md) | Online play over WebSockets with an authoritative server | Accepted |
+| [0022](0022-releases-on-the-homelab.md) | Releases published on the homelab | Accepted |

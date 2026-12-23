@@ -31,7 +31,8 @@ camiatan/
 ├─ tools/
 │  ├─ Camitan.Simulator/             # tournaments, fuzzing, replays
 │  └─ Camitan.ArchTests/             # dependency rule tests
-├─ server/                           # game server (ASP.NET Core), its tests, and container files
+├─ server/                           # game server (ASP.NET Core) and its tests
+├─ deploy/web/                       # container image with the server and the web player
 └─ scripts/                          # test, build, art-export, new-module (ps1 + sh)
 ```
 

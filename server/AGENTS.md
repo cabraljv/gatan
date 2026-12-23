@@ -6,4 +6,5 @@
 - Treat every message as hostile: size, rate, and content are checked before the engine sees a command.
 - Settings live in `appsettings.json` under `Game` (`ServerOptions`); environment variables such as `Game__TurnSeconds` override them.
 - Run `dotnet test server/Camitan.Server.Tests`.
-- Build and hosting: `.docs/guides/web-and-server.md`.
+- It runs in a container with 128 MB of memory (`deploy/web`, ADR 0022): keep `/healthz`, port 8080, and a read-only file system working.
+- Running and hosting: `.docs/guides/web-and-server.md` and `.docs/guides/web-deploy.md`.
